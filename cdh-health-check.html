@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Instellars — CDH Health Check</title>
+<link rel="stylesheet" href="css/app.css" />
+<style>
+  html, body { height: 100%; }
+  body { margin: 0; }
+  #app { min-height: 100%; display: flex; flex-direction: column; }
+  .hc { max-width: 1180px; width: 100%; margin: 0 auto; padding: 1.2rem 1.5rem 3rem; box-sizing: border-box; }
+  .hc-card { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 1.1rem 1.2rem; margin-top: 1rem; }
+  .hc h1 { font-size: 1.5rem; margin: 0.2rem 0 0.3rem; }
+  .hc h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
+  .hc p { margin: 0 0 0.5rem; }
+  .hc-hint { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.45; }
+  .hc-intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.4rem; align-items: start; }
+  .hc-drop { display: grid; place-items: center; text-align: center; min-height: 150px; border: 2px dashed var(--rule); border-radius: 12px; background: var(--paper); padding: 1rem; cursor: pointer; transition: border-color .15s, background .15s; }
+  .hc-drop.over { border-color: var(--brass); background: var(--brass-soft); }
+  .hc-drop:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+  .hc-drop strong { display: block; font-size: 1.05rem; margin-bottom: 0.2rem; }
+  .hc-files { list-style: none; padding: 0; margin: 0.6rem 0 0; font-size: 0.82rem; }
+  .hc-files li { display: flex; justify-content: space-between; gap: 0.8rem; padding: 0.3rem 0; border-top: 1px solid var(--rule); }
+  .hc-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.7rem; }
+  .hc-btn { font: inherit; font-size: 0.85rem; padding: 0.5rem 1rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--white); color: var(--ink); cursor: pointer; }
+  .hc-btn:hover:not(:disabled) { border-color: var(--ink-soft); }
+  .hc-btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+  .hc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .hc-link { font-size: 0.78rem; color: var(--ink-soft); text-decoration: underline; cursor: pointer; background: none; border: 0; padding: 0; font-family: inherit; }
+  .hc-status { font-size: 0.82rem; min-height: 1.4em; margin-top: 0.6rem; color: var(--ink-soft); }
+  .hc-status.err { color: var(--danger); }
+  .hc-prog { height: 4px; border-radius: 2px; background: var(--paper-alt); overflow: hidden; margin-top: 0.4rem; }
+  .hc-prog i { display: block; height: 100%; width: 0; background: var(--brass); transition: width .4s; }
+
+  #hcRes { display: none; }
+  #hcRes.on { display: block; }
+  .hc-top { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.4rem; align-items: start; }
+  .hc-score .num { font-size: clamp(3.4rem, 8vw, 5.2rem); font-weight: 700; line-height: 1; }
+  .hc-score .num small { font-size: 1.3rem; color: var(--ink-soft); font-weight: 500; }
+  .hc-pill { display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.7rem; border-radius: 999px; white-space: nowrap; }
+  .hc-pill.Green, .hc-pill.Healthy { background: #DFF3E6; color: var(--success); }
+  .hc-pill.Amber, .hc-pill.Needs { background: #FFF2CC; color: #8A5E00; }
+  .hc-pill.Red, .hc-pill.At { background: #F8E1DF; color: var(--danger); }
+  .hc-meta { font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.8rem; line-height: 1.5; }
+  .hc-meta b { color: var(--ink); }
+  .hc-dim { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 3em; gap: 0.7rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--paper-alt); font-size: 0.88rem; }
+  .hc-track { height: 10px; border-radius: 5px; background: var(--paper-alt); overflow: hidden; }
+  .hc-track i { display: block; height: 100%; border-radius: 5px; }
+  .hc-dim .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .hc-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .hc-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); padding: 0.45rem 0.5rem; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+  .hc-table td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--paper-alt); vertical-align: top; }
+  .hc-table td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hc-table .ex { color: var(--ink-soft); font-size: 0.76rem; margin-top: 0.25rem; }
+  .hc-scroll { overflow-x: auto; }
+  @media (max-width: 760px) {
+    .hc-intro, .hc-top { grid-template-columns: 1fr; }
+    .hc-dim { grid-template-columns: minmax(0, 1fr) 3em; }
+    .hc-dim .hc-track { grid-column: 1 / -1; order: 3; }
+  }
+  @media (max-width: 520px) { .hc { padding: 0.8rem 0.75rem 2rem; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app" class="bnk-root"></div>
+
+<script src="js/data.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script>
+(function () {
+  /* CDH Health Check. Scores a Pega CDH Action Catalog export on 20 checks in 7 areas.
+     The checks are Python (health-check/cdh_health_check.py, health-check/glue.py) run in the
+     browser with Pyodide (pandas from the Pyodide CDN, openpyxl from health-check/site-packages.json),
+     so the catalog never leaves the browser. Origin: the "CDH Health Check" claude.ai artifact. */
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COL = { Green: "var(--success)", Amber: "#C98A00", Red: "var(--danger)" };
+  const SAMPLES = {
+    master: { file: "IREA_ActionCatalog_20261117T111407.427 GMT.xlsx", label: "the IREA master catalog" },
+    bank: { file: "gap-scan-sample-bank-cdh.xlsx", label: "the sample bank" },
+  };
+  let py = null, ready = false, picked = [], outBytes = null, outName = "";
+
+  document.getElementById("app").innerHTML = `
+    <div class="bnk-header">
+      <div class="bnk-brand" style="margin-bottom:0;">${icon("landmark", 20)}<span class="bnk-brand-word">Instellars</span></div>
+      <div class="bnk-header-right">
+        <span class="bnk-segment-pill">${icon("shieldCheck", 13)} CDH Health Check</span>
+        <a href="dashboard.html" style="font-size:0.85rem;color:var(--ink-soft);text-decoration:none;">← Back to dashboard</a>
+      </div>
+    </div>
+    <main class="hc">
+      <section class="hc-card hc-intro">
+        <div>
+          <h1>CDH Health Check</h1>
+          <p>Upload a Pega CDH Action Catalog and get a scored health check in about a minute: 20 checks across 7 areas, with a findings workbook to download.</p>
+          <p class="hc-hint">Accepts the Action Catalog export (.xlsx) or the four CatalogAction JSON dump zips. Files are processed in this browser and never uploaded anywhere. The first run downloads the analysis engine (about 20 to 40 seconds).</p>
+          <p class="hc-hint">Looking for what a bank is missing compared with iREA? That is the <a href="gap-scan.html">Gap Scan</a>.</p>
+        </div>
+        <div>
+          <label class="hc-drop" id="hcDrop" tabindex="0" for="hcPick">
+            <div><strong>Drop files here</strong>or click to choose · .xlsx or .zip</div>
+          </label>
+          <input type="file" id="hcPick" accept=".xlsx,.zip,.json" multiple hidden>
+          <ul class="hc-files" id="hcFiles"></ul>
+          <div class="hc-row">
+            <button class="hc-btn primary" id="hcRun" type="button" disabled>Run health check</button>
+            <button class="hc-btn" id="hcClear" type="button" hidden>Clear</button>
+            <button class="hc-link" id="hcSampleMaster" type="button">Try it on the IREA master catalog</button>
+            <button class="hc-link" id="hcSampleBank" type="button">Try it on the sample bank</button>
+          </div>
+          <div class="hc-status" id="hcStatus">Loading the analysis engine…</div>
+          <div class="hc-prog"><i id="hcProg"></i></div>
+        </div>
+      </section>
+
+      <section id="hcRes">
+        <div class="hc-card hc-top">
+          <div class="hc-score">
+            <div class="hc-hint">Overall score</div>
+            <div class="num" id="hcOv">0<small> / 100</small></div>
+            <span class="hc-pill" id="hcBand"></span>
+            <p class="hc-meta" id="hcMeta"></p>
+            <div class="hc-row"><button class="hc-btn primary" id="hcSave" type="button">Download results (.xlsx)</button></div>
+          </div>
+          <div>
+            <h2>Score by area</h2>
+            <div id="hcDims"></div>
+            <p class="hc-meta">Green 75–100 · Amber 50–74 · Red below 50. Each check scores 100 (green), 50 (amber) or 0 (red); areas average their checks and the overall score weights the areas.</p>
+          </div>
+        </div>
+        <div class="hc-card">
+          <h2>All checks</h2>
+          <div class="hc-scroll">
+            <table class="hc-table">
+              <thead><tr><th>Check</th><th>Area</th><th>Found</th><th>Rating</th><th>How to fix</th></tr></thead>
+              <tbody id="hcRows"></tbody>
+            </table>
+          </div>
+          <p class="hc-meta">The workbook adds per-action, per-treatment and policy findings, with thresholds and weights you can edit.</p>
+        </div>
+      </section>
+    </main>`;
+
+  function setStatus(t, p, err) {
+    $("hcStatus").textContent = t; $("hcStatus").className = "hc-status" + (err ? " err" : "");
+    if (p != null) $("hcProg").style.width = p + "%";
+  }
+
+  async function boot() {
+    try {
+      setStatus("Loading the analysis engine (first time takes 20–40 s)…", 10);
+      py = await loadPyodide();
+      setStatus("Loading pandas…", 35);
+      await py.loadPackage(["pandas"]);
+      setStatus("Loading Excel support and the checks…", 75);
+      const [lib, check, glue] = await Promise.all([
+        fetch("health-check/site-packages.json").then((r) => { if (!r.ok) throw new Error("Could not load the Excel library"); return r.json(); }),
+        fetch("health-check/cdh_health_check.py").then((r) => { if (!r.ok) throw new Error("Could not load the checks"); return r.text(); }),
+        fetch("health-check/glue.py").then((r) => { if (!r.ok) throw new Error("Could not load the checks"); return r.text(); }),
+      ]);
+      for (const [p, txt] of Object.entries(lib)) {
+        const full = "/" + p; py.FS.mkdirTree(full.slice(0, full.lastIndexOf("/"))); py.FS.writeFile(full, txt);
+      }
+      py.FS.mkdirTree("/app"); py.FS.writeFile("/app/cdh_health_check.py", check); py.FS.writeFile("/app/glue.py", glue);
+      py.FS.mkdirTree("/in"); py.FS.mkdirTree("/out");
+      py.runPython("import sys; sys.path[:0]=['/app','/site']; import warnings; warnings.filterwarnings('ignore'); import glue");
+      ready = true;
+      setStatus(picked.length ? "Ready. Press Run health check." : "Ready. Add the catalog file(s).", 100);
+      refresh();
+    } catch (e) { setStatus("Could not start the engine: " + e.message + ". Reload the page to try again. (It needs internet access to load Pyodide.)", 0, true); }
+  }
+
+  function refresh() {
+    $("hcFiles").innerHTML = picked.map((f) => `<li><span>${esc(f.name)}</span><span>${(f.size / 1024).toFixed(0)} KB</span></li>`).join("");
+    $("hcClear").hidden = !picked.length;
+    $("hcRun").disabled = !(ready && picked.length);
+  }
+  function add(list) {
+    for (const f of list) {
+      if (!/\.(xlsx|zip|json)$/i.test(f.name)) continue;
+      picked = picked.filter((p) => p.name !== f.name); picked.push(f);
+    }
+    if (ready) setStatus(picked.length ? "Ready. Press Run health check." : "Add the catalog file(s).");
+    refresh();
+  }
+  const drop = $("hcDrop");
+  $("hcPick").addEventListener("change", (e) => { add(e.target.files); e.target.value = ""; });
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("hcPick").click(); } });
+  ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => add(e.dataTransfer.files));
+  $("hcClear").addEventListener("click", () => { picked = []; refresh(); if (ready) setStatus("Add the catalog file(s)."); });
+
+  async function useSample(key) {
+    const s = SAMPLES[key];
+    try {
+      const res = await fetch(encodeURI(s.file), { cache: "no-store" });
+      if (!res.ok) throw new Error("status " + res.status);
+      picked = [new File([await res.blob()], s.file)];
+      refresh();
+      setStatus(ready ? "Loaded " + s.label + ". Press Run health check." : "Loaded " + s.label + ". Waiting for the engine…");
+    } catch (e) { setStatus("Could not load " + s.label + " (" + e.message + "). Serve the site over http rather than opening it as a file.", null, true); }
+  }
+  $("hcSampleMaster").addEventListener("click", () => useSample("master"));
+  $("hcSampleBank").addEventListener("click", () => useSample("bank"));
+
+  $("hcRun").addEventListener("click", async () => {
+    const xl = picked.filter((f) => /\.xlsx$/i.test(f.name));
+    const use = xl.length ? [xl[xl.length - 1]] : picked;   // one workbook wins; otherwise all the JSON dumps together
+    $("hcRun").disabled = true; setStatus("Running 20 checks…", 100);
+    await new Promise((r) => setTimeout(r, 30));
+    try {
+      for (const n of py.FS.readdir("/in")) if (n !== "." && n !== "..") py.FS.unlink("/in/" + n);
+      const paths = [];
+      for (const f of use) { const p = "/in/" + f.name.replace(/[^\w.\-]/g, "_"); py.FS.writeFile(p, new Uint8Array(await f.arrayBuffer())); paths.push(p); }
+      const base = xl.length ? xl[xl.length - 1].name.replace(/\.xlsx$/i, "") : "CatalogAction_JSON";
+      outName = base + "_HealthCheck.xlsx";
+      const label = xl.length ? xl[xl.length - 1].name : "JSON dumps (" + use.length + " files)";
+      py.globals.set("P", py.toPy(paths)); py.globals.set("L", label);
+      const res = JSON.parse(py.runPython("glue.run(list(P), L, '/out/result.xlsx')"));
+      outBytes = py.FS.readFile("/out/result.xlsx");
+      show(res, label);
+      setStatus("Done. Results below.");
+    } catch (e) {
+      const msg = String(e.message || e), last = msg.trim().split("\n").pop();
+      setStatus("Could not run the check: " + (/SystemExit/.test(msg) ? (msg.match(/SystemExit: (.*)/) || [])[1] || last : last), null, true);
+    }
+    refresh();
+  });
+
+  function show(r, label) {
+    $("hcRes").classList.add("on");
+    $("hcOv").innerHTML = r.overall + "<small> / 100</small>";
+    const b = $("hcBand"); b.textContent = r.band; b.className = "hc-pill " + r.band.split(" ")[0];
+    const mix = Object.entries(r.issues).sort((a, b) => b[1] - a[1]).map(([k, v]) => esc(k) + " " + v).join(" · ");
+    $("hcMeta").innerHTML = `<b>${esc(label)}</b><br>${r.actions} actions · ${r.treatments} treatments · ${r.flagged} actions with findings<br>${mix}`;
+    $("hcDims").innerHTML = r.dims.map((d) => `<div class="hc-dim"><span>${esc(d.dim)}</span><div class="hc-track"><i style="width:${Math.max(2, d.score)}%;background:${COL[d.rating]}"></i></div><span class="v">${Math.round(d.score)}</span></div>`).join("");
+    const order = { Red: 0, Amber: 1, Green: 2 };
+    $("hcRows").innerHTML = [...r.checks].sort((a, b) => order[a.rating] - order[b.rating]).map((c) => {
+      const found = c.unit === "%" ? `${c.affected} of ${c.base == null ? 0 : c.base} (${(c.metric * 100).toFixed(0)}%)` : `${c.affected}`;
+      return `<tr><td><b>${esc(c.title)}</b>${c.examples ? `<div class="ex">${esc(c.examples)}</div>` : ""}</td><td>${esc(c.dim)}</td><td class="n">${esc(found)}</td><td><span class="hc-pill ${c.rating}">${c.rating}</span></td><td>${esc(c.fix)}</td></tr>`;
+    }).join("");
+    $("hcRes").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("hcSave").addEventListener("click", () => {
+    if (!outBytes) return;
+    const url = URL.createObjectURL(new Blob([outBytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const a = document.createElement("a"); a.href = url; a.download = outName; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+
+  if (window.loadPyodide) boot(); else setStatus("Could not load the analysis engine. Check your connection and reload.", 0, true);
+})();
+</script>
+</body>
+</html>
