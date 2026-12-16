@@ -1,0 +1,5560 @@
+{
+ "about": {
+  "what": "All customer journeys of the Instellars IREA banking app, for recreating them in a customer CDH application. Used by Instellars_CDH_New_Customer_Setup_PROMPT.md.",
+  "source": "Read from live Pega, IREA 01.01.01 on instellars02, on 2026-12-16. No export files or website texts were used.",
+  "journeys": 21,
+  "stages": 73,
+  "actions": 131,
+  "excluded": [
+   "TestJourney1 and TestAction1 (test items)",
+   "EquipmentFinancingNudge and the Wealth and Investment copy of PreApprovedLoanOffer (in no journey)"
+  ],
+  "notes": [
+   "ireaId and ireaStageId are for reference. The new application generates its own identifiers.",
+   "description and benefits are the texts stored in Pega. null = the field is empty in IREA.",
+   "benefitsStatus: text = a real text; label = the field only holds an action name; empty = nothing stored. For label and empty a person must supply or approve a text.",
+   "checkAmounts = the text contains a price, rate or reward that the customer must replace or approve.",
+   "channelsInIREA = channels switched on for the action in IREA. webTreatments and otherTreatments hold the treatment names. An action has at most one treatment in each of the other channels.",
+   "No rules entry = the action has no rules of its own in IREA. rulesForManyActions still apply to it.",
+   "rules use IREA customer fields. Map each one to a field in the new application before use.",
+   "ruleWarnings lists rules in IREA that look wrong. They are copied as they are, not corrected."
+  ]
+ },
+ "channels": {
+  "where": "Next-Best-Action > Designer > Channels > Configure",
+  "storedIn": "ChannelSettings decision data rule, class Data-Decision-Request-Customer (Eligible true = active)",
+  "note": "The channels used by the treatments in this catalog. Match on name and direction. custom = not a standard CDH channel, so it usually has to be created. Inbound Retail is also active in IREA but no action here uses it.",
+  "items": [
+   {
+    "catalogName": "Web",
+    "name": "Web",
+    "identifier": "Web",
+    "channelType": "Web",
+    "direction": "Inbound",
+    "description": "Web channel",
+    "statusInIREA": "Active",
+    "custom": false
+   },
+   {
+    "catalogName": "Mobile",
+    "name": "Mobile",
+    "identifier": "Mobile",
+    "channelType": "Mobile",
+    "direction": "Inbound",
+    "description": "Mobile channel",
+    "statusInIREA": "Active",
+    "custom": false
+   },
+   {
+    "catalogName": "Push",
+    "name": "Push",
+    "identifier": "Push",
+    "channelType": "Push",
+    "direction": "Outbound",
+    "description": "Push notification channel",
+    "statusInIREA": "Active",
+    "custom": false
+   },
+   {
+    "catalogName": "SMS",
+    "name": "SMS",
+    "identifier": "SMS",
+    "channelType": "SMS",
+    "direction": "Outbound",
+    "description": "SMS channel",
+    "statusInIREA": "Active",
+    "custom": false
+   },
+   {
+    "catalogName": "Email",
+    "name": "Email",
+    "identifier": "Email",
+    "channelType": "Email",
+    "direction": "Outbound",
+    "description": "Email channel",
+    "statusInIREA": "Active",
+    "custom": false
+   },
+   {
+    "catalogName": "CallCenter",
+    "name": "Inbound Call Center",
+    "identifier": "CallCenter",
+    "channelType": "Assisted",
+    "direction": "Inbound",
+    "description": "Inbound Call center channel",
+    "statusInIREA": "Active",
+    "custom": false
+   },
+   {
+    "catalogName": "WhatsApp",
+    "name": "WhatsApp",
+    "identifier": "WhatsApp",
+    "channelType": "Other",
+    "direction": "Outbound",
+    "description": "WhatsApp channel",
+    "statusInIREA": "Active",
+    "custom": true
+   }
+  ]
+ },
+ "issuesAndGroups": {
+  "Acquire": [
+   "Recovery",
+   "Credit cards",
+   "Lending",
+   "Insurance",
+   "Wealth and Investment",
+   "SME_Cards",
+   "SME_CrossSell",
+   "SME_Lending",
+   "Cross_Sell"
+  ],
+  "Engage": [
+   "Onboarding Support",
+   "Resilience",
+   "Fraud Prevention",
+   "Payment Support",
+   "SME_Payment Support"
+  ],
+  "Nurture": [
+   "Celebrate and Nurture",
+   "Scam Education",
+   "Financial Health",
+   "SME_Digital Adoption",
+   "Digital Adoption",
+   "Wealth Adoption"
+  ],
+  "Retain": [
+   "Loyalty Rewards",
+   "Churn Prevention",
+   "Win_Back",
+   "SME_Loyalty Rewards"
+  ]
+ },
+ "journeyScope": "All issues / All groups",
+ "rulesForManyActions": [
+  {
+   "appliesTo": "every action",
+   "issue": "All",
+   "group": "All",
+   "rules": {
+    "eligibility": {
+     "logic": "(E1 AND E2 AND E3)",
+     "conditions": [
+      "E1: Is customer active (Customer.IsCustomerActive) is true",
+      "E2: Age (Customer.Age) is greater than or equal to 18",
+      "E3: Is deceased (Customer.IsDeceased) is false"
+     ]
+    }
+   }
+  },
+  {
+   "appliesTo": "every action in the group",
+   "issue": "Acquire",
+   "group": "Credit cards",
+   "rules": {
+    "eligibility": {
+     "logic": "(E1)",
+     "conditions": [
+      "E1: Is prospect (Customer.IsProspect) is true"
+     ]
+    }
+   }
+  },
+  {
+   "appliesTo": "every action in the group",
+   "issue": "Acquire",
+   "group": "Cross_Sell",
+   "rules": {
+    "suitability": {
+     "logic": "(E1)",
+     "conditions": [
+      "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+     ]
+    }
+   }
+  }
+ ],
+ "namedConditions": {
+  "IsInArrears": "Is in arrears is true",
+  "IsAccountActive": "Is account active is true",
+  "Accounts4": "Product type is in list \"Personal Loan\" AND Is account active is true",
+  "Accounts_Condition_4": "Product type is in list \"Credit Card\" AND Account description is equal to \"Recommended Card\"",
+  "AccountsCondition_2": "Is account active is false OR Status is equal to \"Pending eKYC\"",
+  "AccountsCondition_3": "Product type is in list \"Current\",\"Savings\" AND Is account active is true"
+ },
+ "ruleFields": {
+  "note": "The customer and account fields for a new lab, read from live IREA. Types are Pega property types. usedBy lists the actions (ireaId) whose rules use the field. A field that exists is not the same as a field with data: see the guidance file, section Add missing customer and account fields.",
+  "classesInIREA": {
+   "customer": "INS-IREA-Data-Customer",
+   "accounts": "INS-IREA-Data-Accounts"
+  },
+  "customFields": {
+   "note": "Added to the customer class for IREA. A new lab will usually not have them. Create the missing ones in the customer class of the lab.",
+   "items": [
+    {
+     "name": "ActiveApplicationStatus",
+     "label": "ActiveApplicationStatus",
+     "type": "Text",
+     "maxLength": 256,
+     "usedBy": [
+      "InSessionLoanCalculator"
+     ]
+    },
+    {
+     "name": "AnnualTurnover",
+     "label": "Annual Turnover",
+     "type": "Integer",
+     "usedBy": [
+      "WorkingCapitalOffer"
+     ]
+    },
+    {
+     "name": "AppInstalled",
+     "label": "AppInstalled",
+     "type": "TrueFalse",
+     "usedBy": [
+      "WelcomeAppDownload",
+      "FirstQRPaymentIncentive",
+      "SavingsGoalSetup"
+     ]
+    },
+    {
+     "name": "ApplicationCompletionPct",
+     "label": "Application Completion Percentage",
+     "type": "Decimal",
+     "usedBy": [
+      "ApplicationDropOffSMSNudge",
+      "ExitIntentSavePrompt",
+      "HighValueApplicationCallbackTask",
+      "MortgageRateLockReminder",
+      "ApplicationResumeDeepLink",
+      "StalledStepEmailFollowUp"
+     ]
+    },
+    {
+     "name": "ApplicationResumeLinkGenerated",
+     "label": "Application Resume Link Generated",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ApplicationResumeDeepLink"
+     ]
+    },
+    {
+     "name": "ApplicationType",
+     "label": "Application Type",
+     "type": "Text",
+     "maxLength": 256,
+     "usedBy": [
+      "MortgageRateLockReminder"
+     ]
+    },
+    {
+     "name": "AutoDebitCount",
+     "label": "AutoDebitCount",
+     "type": "Integer",
+     "usedBy": [
+      "BillPayAutoDebit"
+     ]
+    },
+    {
+     "name": "BereavementMarker",
+     "label": "BereavementMarker",
+     "type": "TrueFalse",
+     "typeInIREA": "Text",
+     "note": "IREA stores it as Text, but the rules ask for false. Create it as TrueFalse.",
+     "usedBy": [
+      "SavingsGoalSetup",
+      "MarketOpportunityAlert",
+      "TaxOptimisationReminder"
+     ]
+    },
+    {
+     "name": "BillerCount",
+     "label": "BillerCount",
+     "type": "Integer",
+     "usedBy": [
+      "BillPayAutoDebit"
+     ]
+    },
+    {
+     "name": "BulkUploadUsed",
+     "label": "Bulk Upload Used",
+     "type": "TrueFalse",
+     "usedBy": [
+      "BulkPaymentUploadNudge"
+     ]
+    },
+    {
+     "name": "BusinessType",
+     "label": "Business Type",
+     "type": "Text",
+     "maxLength": 256,
+     "usedBy": [
+      "POSMerchantSetup"
+     ]
+    },
+    {
+     "name": "BusinessVintageMonths",
+     "label": "Business Vintage Months",
+     "type": "Integer",
+     "usedBy": [
+      "WorkingCapitalOffer",
+      "OverdraftFacilityOffer"
+     ]
+    },
+    {
+     "name": "CallCenterOptOut",
+     "label": "Call Center Opt Out",
+     "type": "TrueFalse",
+     "usedBy": [
+      "HighValueApplicationCallbackTask"
+     ]
+    },
+    {
+     "name": "ChurnRiskScore",
+     "label": "ChurnRiskScore",
+     "type": "Integer",
+     "usedBy": [
+      "ChurnRiskIntervention",
+      "LoyaltyRewardFeeWaiver"
+     ]
+    },
+    {
+     "name": "ComplianceHoldingFlag",
+     "label": "Compliance Holding Flag",
+     "type": "TrueFalse",
+     "usedBy": [
+      "WinBackAfterInactivity",
+      "PayrollAccountSetup",
+      "TaxFilingReminder",
+      "BulkPaymentUploadNudge",
+      "BusinessInsuranceRenewalReminder",
+      "ApplicationDropOffSMSNudge",
+      "ExitIntentSavePrompt",
+      "HighValueApplicationCallbackTask",
+      "MortgageRateLockReminder",
+      "ApplicationResumeDeepLink"
+     ],
+     "replaces": "ComplianceHoldFlag"
+    },
+    {
+     "name": "CustomerMarket",
+     "label": "CustomerMarket",
+     "type": "Text",
+     "maxLength": 256,
+     "usedBy": [
+      "CreditHacks",
+      "EasyCredit",
+      "FlexiLoan",
+      "PersonalLoanOffer",
+      "SavingsGoalSetup",
+      "OpenANewInvestmentAccount",
+      "FDMaturityReinvestment",
+      "MarketOpportunityAlert",
+      "TaxOptimisationReminder"
+     ]
+    },
+    {
+     "name": "DaysSinceLastHealthCheck",
+     "label": "Days Since Last Health Check",
+     "type": "Integer",
+     "usedBy": [
+      "BusinessHealthCheckIn"
+     ]
+    },
+    {
+     "name": "DaysSinceLastTransaction",
+     "label": "DaysSinceLastTransaction",
+     "type": "Integer",
+     "usedBy": [
+      "WinBackAfterInactivity",
+      "DormancyPreventionAlert"
+     ]
+    },
+    {
+     "name": "DaysToGSTDeadline",
+     "label": "Days To GST Deadline",
+     "type": "Integer",
+     "usedBy": [
+      "TaxFilingReminder"
+     ]
+    },
+    {
+     "name": "DaysToInsuranceRenewal",
+     "label": "Days To Insurance Renewal",
+     "type": "Integer",
+     "usedBy": [
+      "BusinessInsuranceRenewalReminder"
+     ]
+    },
+    {
+     "name": "DepositMaturityWindow",
+     "label": "DepositMaturityWindow",
+     "type": "Text",
+     "maxLength": 256,
+     "usedBy": [
+      "FDMaturityReinvestment"
+     ]
+    },
+    {
+     "name": "DigitalBankingEnrolled",
+     "label": "Digital Banking Enrolled",
+     "type": "TrueFalse",
+     "usedBy": [
+      "BulkPaymentUploadNudge",
+      "CashFlowInsightAlert"
+     ]
+    },
+    {
+     "name": "DigitalTransactionsPerMonth",
+     "label": "DigitalTransactionsPerMonth",
+     "type": "Integer",
+     "usedBy": [
+      "BillPayAutoDebit"
+     ]
+    },
+    {
+     "name": "ExitIntentDetected",
+     "label": "ExitIntent Detected",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ExitIntentSavePrompt",
+      "DropOffReasonDiagnosticAlert",
+      "StalledStepEmailFollowUp"
+     ]
+    },
+    {
+     "name": "GSTFilingComplete",
+     "label": "GST Filing Complete",
+     "type": "TrueFalse",
+     "usedBy": [
+      "TaxFilingReminder"
+     ]
+    },
+    {
+     "name": "GoalProgress",
+     "label": "GoalProgress",
+     "type": "Decimal",
+     "usedBy": [
+      "GoalProgressCelebration"
+     ]
+    },
+    {
+     "name": "HasBusinessCard",
+     "label": "Has BusinessCard",
+     "type": "TrueFalse",
+     "usedBy": [
+      "CorporateCardRewardNudge",
+      "SMECreditCard"
+     ]
+    },
+    {
+     "name": "HasBusinessInsurance",
+     "label": "Has Business Insurance",
+     "type": "TrueFalse",
+     "usedBy": [
+      "BusinessInsuranceRenewalReminder"
+     ]
+    },
+    {
+     "name": "HasOptInWhatsApp",
+     "label": "HasOptInWhatsApp",
+     "type": "TrueFalse",
+     "usedBy": [
+      "FestiveRateOffer"
+     ]
+    },
+    {
+     "name": "HasOverdraftFacility",
+     "label": "Has Overdraft Facility",
+     "type": "TrueFalse",
+     "usedBy": [
+      "OverdraftFacilityOffer"
+     ]
+    },
+    {
+     "name": "HasPOSTerminal",
+     "label": "Has POS Terminal",
+     "type": "TrueFalse",
+     "usedBy": [
+      "POSMerchantSetup"
+     ]
+    },
+    {
+     "name": "HasPayrollAccountLinked",
+     "label": "Has Payroll Account Linked",
+     "type": "TrueFalse",
+     "usedBy": [
+      "PayrollAccountSetup"
+     ]
+    },
+    {
+     "name": "HasQRMerchantCode",
+     "label": "Has QR Merchant Code",
+     "type": "TrueFalse",
+     "usedBy": [
+      "POSMerchantSetup"
+     ]
+    },
+    {
+     "name": "HasWorkingCapitalFacility",
+     "label": "Has Working Capital Facility",
+     "type": "TrueFalse",
+     "usedBy": [
+      "WorkingCapitalOffer"
+     ]
+    },
+    {
+     "name": "ISGSTRegistered",
+     "label": "IS GST Registered",
+     "type": "TrueFalse",
+     "usedBy": [
+      "TaxFilingReminder",
+      "InvoiceDiscountingOffer"
+     ]
+    },
+    {
+     "name": "InstJourney",
+     "label": "instJourney",
+     "type": "Text",
+     "maxLength": 256,
+     "note": "Holds the journey identifier. The Instellars demo website fills it.",
+     "usedBy": [
+      "ProspectLeadScoringOutreach",
+      "NewtoBankTargetedOffer",
+      "AbandonedApplicationRetarget"
+     ]
+    },
+    {
+     "name": "IsAccountAnniversaryMonth",
+     "label": "Is Account Anniversary Month",
+     "type": "TrueFalse",
+     "usedBy": [
+      "SMEAnniversary"
+     ]
+    },
+    {
+     "name": "IsApplicationInProgress",
+     "label": "Is Application In Progress",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ApplicationDropOffSMSNudge",
+      "ExitIntentSavePrompt",
+      "DropOffReasonDiagnosticAlert",
+      "HighValueApplicationCallbackTask",
+      "MortgageRateLockReminder",
+      "ApplicationResumeDeepLink",
+      "StalledStepEmailFollowUp"
+     ]
+    },
+    {
+     "name": "IsBusinessAccountActive",
+     "label": "Is Business Account Active",
+     "type": "TrueFalse",
+     "usedBy": [
+      "PayrollAccountSetup",
+      "POSMerchantSetup",
+      "SMECreditCard",
+      "BulkPaymentUploadNudge",
+      "CashFlowInsightAlert",
+      "InvoiceDiscountingOffer",
+      "WorkingCapitalOffer",
+      "OverdraftFacilityOffer",
+      "BusinessHealthCheckIn",
+      "SMEAnniversary"
+     ]
+    },
+    {
+     "name": "IsCardEligible",
+     "label": "IsCardEligible",
+     "type": "TrueFalse",
+     "usedBy": [
+      "LifestyleCardRecommendation"
+     ]
+    },
+    {
+     "name": "IsFraudCaseOpen",
+     "label": "IsFraudCaseOpen",
+     "type": "TrueFalse",
+     "usedBy": [
+      "EKYCCompletionNudge",
+      "WinBackAfterInactivity"
+     ]
+    },
+    {
+     "name": "IsInResilienceJourney",
+     "label": "IsInResilienceJourney",
+     "type": "TrueFalse",
+     "usedBy": [
+      "BillPayAutoDebit"
+     ]
+    },
+    {
+     "name": "IsPreApprovedPersonalLoan",
+     "label": "IsPreApprovedPersonalLoan",
+     "type": "TrueFalse",
+     "usedBy": [
+      "InSessionLoanCalculator",
+      "PreApprovedLoanOffer",
+      "FestiveRateOffer"
+     ]
+    },
+    {
+     "name": "JobChangeNotified",
+     "label": "JobChangeNotified",
+     "type": "TrueFalse",
+     "usedBy": [
+      "SalaryDiversionDetection"
+     ]
+    },
+    {
+     "name": "KYCStatus",
+     "label": "KYCStatus",
+     "type": "TrueFalse",
+     "usedBy": [
+      "EKYCCompletionNudge",
+      "SMECreditCard",
+      "InvoiceDiscountingOffer",
+      "WorkingCapitalOffer",
+      "OverdraftFacilityOffer"
+     ]
+    },
+    {
+     "name": "LastAppLoginDate",
+     "label": "LastAppLoginDate",
+     "type": "DateTime",
+     "usedBy": [
+      "BillPayAutoDebit"
+     ]
+    },
+    {
+     "name": "LastSalaryCreditDate",
+     "label": "LastSalaryCreditDate",
+     "type": "Date",
+     "usedBy": [
+      "SalaryCreditSetup",
+      "SalaryDiversionDetection"
+     ]
+    },
+    {
+     "name": "LoanAmountRequested",
+     "label": "Loan Amount Requested",
+     "type": "Decimal",
+     "usedBy": [
+      "HighValueApplicationCallbackTask"
+     ]
+    },
+    {
+     "name": "ManualPaymentCountIn30Days",
+     "label": "Manual Payment Count in 30 days",
+     "type": "Integer",
+     "usedBy": [
+      "BulkPaymentUploadNudge"
+     ]
+    },
+    {
+     "name": "MinutesSinceLastActivity",
+     "label": "Minutes Since Last Activity",
+     "type": "Integer",
+     "usedBy": [
+      "ApplicationDropOffSMSNudge",
+      "DropOffReasonDiagnosticAlert",
+      "HighValueApplicationCallbackTask",
+      "ApplicationResumeDeepLink"
+     ]
+    },
+    {
+     "name": "MissedPaymentInLast90Days",
+     "label": "Missed Payment In Last 90 Days",
+     "type": "TrueFalse",
+     "usedBy": [
+      "OverdraftFacilityOffer"
+     ]
+    },
+    {
+     "name": "MonthlyAvgBalance",
+     "label": "MonthlyAvgBalance",
+     "type": "Decimal",
+     "typeInIREA": "Text",
+     "note": "IREA stores it as Text, but the rules compare it with a number (more than 100000). Text may compare character by character. Create it as Decimal.",
+     "usedBy": [
+      "MarketOpportunityAlert",
+      "TaxOptimisationReminder"
+     ]
+    },
+    {
+     "name": "MonthlyCashFlowVariance",
+     "label": "Monthly Cash Flow Variance",
+     "type": "Decimal",
+     "usedBy": [
+      "OverdraftFacilityOffer"
+     ]
+    },
+    {
+     "name": "MonthlyCashFlowVarianceIn60days",
+     "label": "Monthly Cash Flow Variance in 60days",
+     "type": "Decimal",
+     "usedBy": [
+      "CashFlowInsightAlert"
+     ]
+    },
+    {
+     "name": "NPAFlag",
+     "label": "NPA Flag",
+     "type": "TrueFalse",
+     "usedBy": [
+      "HighValueApplicationCallbackTask",
+      "POSMerchantSetup",
+      "InvoiceDiscountingOffer",
+      "WorkingCapitalOffer",
+      "SMEAnniversary"
+     ]
+    },
+    {
+     "name": "NextExpectedSalaryDate",
+     "label": "NextExpectedSalaryDate",
+     "type": "Date",
+     "usedBy": [
+      "SalaryDiversionDetection"
+     ]
+    },
+    {
+     "name": "NumberOfEmployees",
+     "label": "Number of Employees",
+     "type": "Integer",
+     "usedBy": [
+      "PayrollAccountSetup"
+     ]
+    },
+    {
+     "name": "OnboardingChannel",
+     "label": "OnboardingChannel",
+     "type": "Text",
+     "maxLength": 256,
+     "usedBy": [
+      "WelcomeAppDownload"
+     ]
+    },
+    {
+     "name": "PhoneNumberVerified",
+     "label": "Phone Number Verified",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ApplicationDropOffSMSNudge"
+     ]
+    },
+    {
+     "name": "PreApprovedLoanAmount",
+     "label": "PreApprovedLoanAmount",
+     "type": "Decimal",
+     "usedBy": [
+      "PreApprovedLoanOffer"
+     ]
+    },
+    {
+     "name": "QRPaymentsIn30Days",
+     "label": "QRPaymentsIn30Days",
+     "type": "Integer",
+     "usedBy": [
+      "FirstQRPaymentIncentive"
+     ]
+    },
+    {
+     "name": "RateLockExpiryDate",
+     "label": "Rate Lock Expiry Date",
+     "type": "Integer",
+     "note": "A whole number in IREA although the name says date: check that it holds the days until expiry.",
+     "usedBy": [
+      "MortgageRateLockReminder"
+     ]
+    },
+    {
+     "name": "RecentDeclineFlag",
+     "label": "Recent Decline Flag",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ExitIntentSavePrompt",
+      "HighValueApplicationCallbackTask"
+     ]
+    },
+    {
+     "name": "RewardRedemptionRate",
+     "label": "Reward Redemption Rate",
+     "type": "Decimal",
+     "usedBy": [
+      "CorporateCardRewardNudge"
+     ]
+    },
+    {
+     "name": "SalaryAccountActive",
+     "label": "SalaryAccountActive",
+     "type": "TrueFalse",
+     "usedBy": [
+      "SavingsGoalSetup"
+     ]
+    },
+    {
+     "name": "SalaryCreditCount6M",
+     "label": "SalaryCreditCount6M",
+     "type": "Integer",
+     "usedBy": [
+      "PrimaryBankMilestone",
+      "SalaryDiversionDetection"
+     ]
+    },
+    {
+     "name": "SalaryCreditorFlag",
+     "label": "SalaryCreditorFlag",
+     "type": "TrueFalse",
+     "usedBy": [
+      "SalaryCreditSetup"
+     ]
+    },
+    {
+     "name": "SavingsGoalSet",
+     "label": "SavingsGoalSet",
+     "type": "TrueFalse",
+     "usedBy": [
+      "SavingsGoalSetup"
+     ]
+    },
+    {
+     "name": "Segment",
+     "label": "Segment",
+     "type": "Text",
+     "maxLength": 256,
+     "usedBy": [
+      "SalaryCreditSetup"
+     ]
+    },
+    {
+     "name": "TimeOnStepSeconds",
+     "label": "Time On Step Seconds",
+     "type": "Integer",
+     "usedBy": [
+      "StalledStepEmailFollowUp"
+     ]
+    },
+    {
+     "name": "IsRoundUpActive",
+     "label": "IsRoundUpActive",
+     "type": "TrueFalse",
+     "usedBy": [
+      "RoundUpSavingsActivation"
+     ],
+     "replaces": "RoundUpEnabled"
+    }
+   ]
+  },
+  "standardCustomerFields": {
+   "note": "Come with the Pega component 1:1 Financial Services Data Model (class PegaCDH-Data-FS-Customer), which the customer class inherits from. If they are missing, the component is probably missing too: ask the administrator to add it instead of creating them one by one.",
+   "items": [
+    {
+     "name": "Age",
+     "label": "Age",
+     "type": "Integer",
+     "usedBy": [
+      "PreApprovedLoanOffer",
+      "CreditHacks",
+      "EasyCredit",
+      "FlexiLoan",
+      "PersonalLoanOffer",
+      "rulesForManyActions: All"
+     ]
+    },
+    {
+     "name": "CLV",
+     "label": "CLV designation",
+     "type": "Text",
+     "usedBy": [
+      "MarketOpportunityAlert",
+      "TaxOptimisationReminder"
+     ]
+    },
+    {
+     "name": "CreditScore",
+     "label": "Credit score",
+     "type": "Integer",
+     "usedBy": [
+      "CreditHacks",
+      "EasyCredit",
+      "FlexiLoan",
+      "PersonalLoanOffer",
+      "OpenANewInvestmentAccount"
+     ]
+    },
+    {
+     "name": "DebtToIncomeRatio",
+     "label": "Debt-to-Income ratio",
+     "type": "Decimal",
+     "usedBy": [
+      "CreditHacks",
+      "EasyCredit",
+      "FlexiLoan",
+      "PersonalLoanOffer"
+     ]
+    },
+    {
+     "name": "IsCustomerActive",
+     "label": "Is customer active",
+     "type": "TrueFalse",
+     "usedBy": [
+      "WinBackAfterInactivity",
+      "OpenANewInvestmentAccount",
+      "FDMaturityReinvestment",
+      "rulesForManyActions: All"
+     ]
+    },
+    {
+     "name": "IsDeceased",
+     "label": "Is deceased",
+     "type": "TrueFalse",
+     "usedBy": [
+      "WinBackAfterInactivity",
+      "rulesForManyActions: All"
+     ]
+    },
+    {
+     "name": "IsFinanciallyVulnerable",
+     "label": "Is financially vulnerable",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ApplicationDropOffSMSNudge",
+      "ExitIntentSavePrompt",
+      "MortgageRateLockReminder",
+      "ApplicationResumeDeepLink",
+      "StalledStepEmailFollowUp",
+      "FirstQRPaymentIncentive",
+      "CreditHacks",
+      "EasyCredit",
+      "FlexiLoan",
+      "PersonalLoanOffer",
+      "OpenANewInvestmentAccount",
+      "CorporateCardRewardNudge",
+      "SMECreditCard",
+      "CashFlowInsightAlert",
+      "InvoiceDiscountingOffer",
+      "WorkingCapitalOffer",
+      "OverdraftFacilityOffer",
+      "BusinessHealthCheckIn",
+      "FDMaturityReinvestment",
+      "rulesForManyActions: Cross_Sell"
+     ]
+    },
+    {
+     "name": "IsInActiveComplaint",
+     "label": "Is in active complaint",
+     "type": "TrueFalse",
+     "usedBy": [
+      "DayHealthCheck",
+      "ChurnRiskIntervention",
+      "ServiceRecoveryOffer"
+     ]
+    },
+    {
+     "name": "IsProspect",
+     "label": "Is prospect",
+     "type": "TrueFalse",
+     "usedBy": [
+      "rulesForManyActions: Credit cards"
+     ]
+    },
+    {
+     "name": "NetWealth",
+     "label": "Net wealth",
+     "type": "Decimal",
+     "usedBy": [
+      "MarketOpportunityAlert",
+      "TaxOptimisationReminder"
+     ]
+    },
+    {
+     "name": "NumDepositAccount",
+     "label": "Count of deposit accounts",
+     "type": "Integer",
+     "usedBy": [
+      "FDMaturityReinvestment"
+     ]
+    },
+    {
+     "name": "NumInvestmentAccount",
+     "label": "Count of investment accounts",
+     "type": "Integer",
+     "usedBy": [
+      "OpenANewInvestmentAccount"
+     ]
+    },
+    {
+     "name": "NumLoanAccount",
+     "label": "Count of loan accounts",
+     "type": "Integer",
+     "usedBy": [
+      "CreditHacks",
+      "EasyCredit",
+      "FlexiLoan",
+      "PersonalLoanOffer"
+     ]
+    },
+    {
+     "name": "RelationshipLengthDays",
+     "label": "Relationship length in days",
+     "type": "Integer",
+     "usedBy": [
+      "WelcomeAppDownload",
+      "EKYCCompletionNudge",
+      "FirstQRPaymentIncentive",
+      "BillPayAutoDebit",
+      "SalaryCreditSetup",
+      "DayHealthCheck",
+      "ChurnRiskIntervention",
+      "BusinessHealthCheckIn",
+      "SMEAnniversary"
+     ]
+    },
+    {
+     "name": "HasOptInEmail",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ApplicationResumeDeepLink",
+      "StalledStepEmailFollowUp"
+     ],
+     "replaces": "ConsentToEmail"
+    },
+    {
+     "name": "HasOptInSMS",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ApplicationDropOffSMSNudge",
+      "ApplicationResumeDeepLink"
+     ],
+     "replaces": "ConsentToSMS"
+    },
+    {
+     "name": "HasOptInPushNotification",
+     "type": "TrueFalse",
+     "note": "Needed only for the push channel opt-in rule.",
+     "usedBy": []
+    }
+   ]
+  },
+  "standardAccountFields": {
+   "note": "Same component, class PegaCDH-Data-FS-Account.",
+   "items": [
+    {
+     "name": "ProductType",
+     "label": "Product type",
+     "type": "Text",
+     "usedBy": [
+      "SalaryCreditSetup",
+      "LifestyleCardRecommendation",
+      "PreApprovedLoanOffer",
+      "CardActivationReminder"
+     ]
+    },
+    {
+     "name": "IsAccountActive",
+     "label": "Is account active",
+     "type": "TrueFalse",
+     "usedBy": [
+      "EKYCCompletionNudge",
+      "SalaryCreditSetup",
+      "PrimaryBankMilestone",
+      "PreApprovedLoanOffer"
+     ]
+    },
+    {
+     "name": "Status",
+     "label": "Status",
+     "type": "Text",
+     "usedBy": [
+      "EKYCCompletionNudge"
+     ]
+    },
+    {
+     "name": "AccountDescription",
+     "label": "Account description",
+     "type": "Text",
+     "usedBy": [
+      "LifestyleCardRecommendation"
+     ]
+    },
+    {
+     "name": "IsInArrears",
+     "label": "Is in arrears",
+     "type": "TrueFalse",
+     "usedBy": [
+      "InSessionLoanCalculator",
+      "PreApprovedLoanOffer",
+      "FestiveRateOffer",
+      "LoyaltyRewardFeeWaiver"
+     ]
+    }
+   ]
+  },
+  "additionalCustomerFields": {
+   "note": "From the New Fields sheet of the IREA sample customers. They exist in IREA, but no rule in this catalog uses them yet. intendedFor says what they are planned for. Names and types match live IREA.",
+   "items": [
+    {
+     "name": "IsDoNotContact",
+     "label": "IsDoNotContact",
+     "type": "TrueFalse",
+     "description": "Global do-not-contact; only mandated and service messages",
+     "allowedValues": "true / false",
+     "intendedFor": "G3, all sales actions",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "ComplaintOpenedDate",
+     "label": "ComplaintOpenedDate",
+     "type": "Date",
+     "description": "Date the open complaint was raised",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "G6 14-day window, Service Recovery Offer",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "TransactionPauseUntil",
+     "label": "TransactionPauseUntil",
+     "type": "DateTime",
+     "description": "End of the 24-hour transaction pause (optional: can be derived from LastDeviceOrContactChangeTime + 24h)",
+     "allowedValues": "M/D/YYYY h:mm",
+     "intendedFor": "Transaction Pause Explainer, G5",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "IsDisputedFundsHold",
+     "label": "IsDisputedFundsHold",
+     "type": "TrueFalse",
+     "description": "Disputed funds are on temporary hold",
+     "allowedValues": "true / false",
+     "intendedFor": "Disputed Funds Hold Update, G5",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "LastDeclineProduct",
+     "label": "LastDeclineProduct",
+     "type": "Text",
+     "maxLength": 256,
+     "description": "Product of the most recent declined application",
+     "allowedValues": "Product name, e.g. Home Loan",
+     "intendedFor": "G7 30-day cool-off",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "LastDeclineDate",
+     "label": "LastDeclineDate",
+     "type": "Date",
+     "description": "Date of the most recent decline",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "G7 30-day cool-off",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "FirstAppLoginDate",
+     "label": "FirstAppLoginDate",
+     "type": "Date",
+     "description": "Date of first mobile-app login",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Scam Awareness Education and Kill Switch Awareness (new app users get the plain-language / priority treatment)",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "AuthenticationMethod",
+     "label": "AuthenticationMethod",
+     "type": "Text",
+     "maxLength": 256,
+     "description": "Method used to log in and approve transactions",
+     "allowedValues": "SMS OTP, Email OTP, Biometric",
+     "intendedFor": "Biometric Login Nudge",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "IsDeviceBiometricCapable",
+     "label": "IsDeviceBiometricCapable",
+     "type": "TrueFalse",
+     "description": "Customer's device supports biometrics",
+     "allowedValues": "true / false",
+     "intendedFor": "Biometric Login Nudge",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "TrustedDeviceCount",
+     "label": "TrustedDeviceCount",
+     "type": "Integer",
+     "description": "Number of trusted devices and linked apps",
+     "allowedValues": "0 or more",
+     "intendedFor": "Trusted Device Review Prompt",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "LastDeviceOrContactChangeTime",
+     "label": "LastDeviceOrContactChangeTime",
+     "type": "DateTime",
+     "description": "Last change of mobile number, email or device",
+     "allowedValues": "M/D/YYYY h:mm",
+     "intendedFor": "Transaction Pause Explainer (mandated), G5",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "HasTransferLimitsSet",
+     "label": "HasTransferLimitsSet",
+     "type": "TrueFalse",
+     "description": "Customer has set their own transfer limits",
+     "allowedValues": "true / false",
+     "intendedFor": "Set Your Transfer Limits Nudge",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "IsMoneyLockActive",
+     "label": "IsMoneyLockActive",
+     "type": "TrueFalse",
+     "description": "Money lock feature is in use",
+     "allowedValues": "true / false",
+     "intendedFor": "Money Lock Adoption Nudge",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "HasViewedKillSwitchGuide",
+     "label": "HasViewedKillSwitchGuide",
+     "type": "TrueFalse",
+     "description": "Customer has viewed the kill-switch guide",
+     "allowedValues": "true / false",
+     "intendedFor": "Kill Switch Awareness",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "CardPaymentsIn30Days",
+     "label": "CardPaymentsIn30Days",
+     "type": "Integer",
+     "description": "Card payments in the last 30 days",
+     "allowedValues": "0 or more",
+     "intendedFor": "Round-Up Savings Activation, Lifestyle Card Recommendation",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "IsPaperStatement",
+     "label": "IsPaperStatement",
+     "type": "TrueFalse",
+     "description": "Customer receives paper statements",
+     "allowedValues": "true / false",
+     "intendedFor": "Digital Statement Opt-In",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "SpendToIncomeRatio2M",
+     "label": "SpendToIncomeRatio2M",
+     "type": "Decimal",
+     "description": "Spending divided by income over the last 2 months",
+     "allowedValues": "Ratio, 2 decimals (1.00 = spending equals income)",
+     "intendedFor": "Budget Health Check-In",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "LowBalanceDaysIn30Days",
+     "label": "LowBalanceDaysIn30Days",
+     "type": "Integer",
+     "description": "Days in the last 30 with a low balance",
+     "allowedValues": "0-30",
+     "intendedFor": "Budget Health Check-In; Round-Up and FD Upsell exclusions",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "IsPaperStatementRequired",
+     "label": "IsPaperStatementRequired",
+     "type": "TrueFalse",
+     "description": "Customer must receive paper statements (legal or regulatory requirement)",
+     "allowedValues": "true / false",
+     "intendedFor": "Digital Statement Opt-In (skip if true)",
+     "filledBy": "Bank customer extract"
+    },
+    {
+     "name": "ActiveApplicationID",
+     "label": "ActiveApplicationID",
+     "type": "Text",
+     "maxLength": 256,
+     "description": "Current in-progress application (set by Pega from application events)",
+     "allowedValues": "Application reference",
+     "intendedFor": "Abandonment contact policy: once per application",
+     "filledBy": "Set by Pega from application events"
+    },
+    {
+     "name": "ActiveApplicationProduct",
+     "label": "ActiveApplicationProduct",
+     "type": "Text",
+     "maxLength": 256,
+     "description": "Product of the current application",
+     "allowedValues": "Product name",
+     "intendedFor": "Abandonment message content",
+     "filledBy": "Set by Pega from application events"
+    },
+    {
+     "name": "ActiveApplicationAmount",
+     "label": "ActiveApplicationAmount",
+     "type": "Decimal",
+     "description": "Amount applied for (loans)",
+     "allowedValues": "Amount, 2 decimals",
+     "intendedFor": "High-Value Application Callback Task",
+     "filledBy": "Set by Pega from application events"
+    },
+    {
+     "name": "ActiveApplicationStep",
+     "label": "ActiveApplicationStep",
+     "type": "Text",
+     "maxLength": 256,
+     "description": "Step the customer is on",
+     "allowedValues": "Step name",
+     "intendedFor": "Stalled Step Email Follow-Up",
+     "filledBy": "Set by Pega from application events"
+    },
+    {
+     "name": "ActiveApplicationChannel",
+     "label": "ActiveApplicationChannel",
+     "type": "Text",
+     "maxLength": 256,
+     "description": "Channel the application was started in",
+     "allowedValues": "App, Web, Branch",
+     "intendedFor": "Digital Application Nudge (started in branch)",
+     "filledBy": "Set by Pega from application events"
+    },
+    {
+     "name": "ActiveApplicationStartTime",
+     "label": "ActiveApplicationStartTime",
+     "type": "DateTime",
+     "description": "When the application was started",
+     "allowedValues": "M/D/YYYY h:mm",
+     "intendedFor": "Abandonment sequence timing",
+     "filledBy": "Set by Pega from application events"
+    },
+    {
+     "name": "ActiveApplicationLastActivityTime",
+     "label": "ActiveApplicationLastActivityTime",
+     "type": "DateTime",
+     "description": "Last event on the application",
+     "allowedValues": "M/D/YYYY h:mm",
+     "intendedFor": "Drop-off after 1 hour; stalled after 48 hours (inactivity check)",
+     "filledBy": "Set by Pega from application events"
+    }
+   ]
+  },
+  "additionalAccountFields": {
+   "note": "From the same sheet. Planned for the account class, but not found in IREA in December 2026, so the types come from the sheet only.",
+   "items": [
+    {
+     "name": "CardDispatchDate",
+     "label": "CardDispatchDate",
+     "type": "Date",
+     "description": "Date the card was sent to the customer",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Card Activation Reminder (day 3, 10, 21 after dispatch)",
+     "filledBy": "Bank account extract"
+    },
+    {
+     "name": "CardActivationDate",
+     "label": "CardActivationDate",
+     "type": "Date",
+     "description": "Date the card was activated (blank = not activated)",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Card Activation Reminder eligibility and stop condition",
+     "filledBy": "Bank account extract"
+    },
+    {
+     "name": "StatementCycleDate",
+     "label": "StatementCycleDate",
+     "type": "Date",
+     "description": "Start of the current statement cycle (last statement date)",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Credit Limit Warning: max 2 per statement cycle",
+     "filledBy": "Bank account extract"
+    },
+    {
+     "name": "DormancyDate",
+     "label": "DormancyDate",
+     "type": "Date",
+     "description": "Date the account becomes dormant if there is no customer transaction",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Dormancy Prevention Alert",
+     "filledBy": "Bank account extract"
+    }
+   ]
+  },
+  "structures": [
+   {
+    "name": "Accounts",
+    "type": "list of account records",
+    "usedBy": [
+     "EKYCCompletionNudge",
+     "SalaryCreditSetup",
+     "PrimaryBankMilestone",
+     "InSessionLoanCalculator",
+     "LifestyleCardRecommendation",
+     "PreApprovedLoanOffer",
+     "FestiveRateOffer",
+     "LoyaltyRewardFeeWaiver",
+     "CardActivationReminder"
+    ],
+    "note": "Links the customer to the accounts. Needs an account table and a link to it, so the administrator sets it up. Do not create it."
+   },
+   {
+    "name": "FSSummaryMLP.AbandonedApplication",
+    "type": "single record holding a whole number (Integer)",
+    "usedBy": [
+     "ApplicationDropOffSMSNudge",
+     "AbandonedApplicationRetarget"
+    ],
+    "note": "Summary of website behaviour, filled by a separate data process in IREA. The administrator sets it up. Do not create it."
+   }
+  ],
+  "replacedNames": {
+   "note": "IREA rules use these names, but no field with that name exists in IREA. Decision by Instellars: always use useInstead. The rules under journeys still show the original IREA names, so swap the name when you create the rule and keep the rest of the condition.",
+   "items": [
+    {
+     "name": "ComplianceHoldFlag",
+     "useInstead": "ComplianceHoldingFlag",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ApplicationDropOffSMSNudge",
+      "ExitIntentSavePrompt",
+      "HighValueApplicationCallbackTask",
+      "MortgageRateLockReminder",
+      "ApplicationResumeDeepLink"
+     ]
+    },
+    {
+     "name": "ConsentToEmail",
+     "useInstead": "HasOptInEmail",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ApplicationResumeDeepLink",
+      "StalledStepEmailFollowUp"
+     ]
+    },
+    {
+     "name": "ConsentToSMS",
+     "useInstead": "HasOptInSMS",
+     "type": "TrueFalse",
+     "usedBy": [
+      "ApplicationDropOffSMSNudge",
+      "ApplicationResumeDeepLink"
+     ]
+    },
+    {
+     "name": "RoundUpEnabled",
+     "useInstead": "IsRoundUpActive",
+     "type": "TrueFalse",
+     "usedBy": [
+      "RoundUpSavingsActivation"
+     ]
+    }
+   ]
+  }
+ },
+ "ruleWarnings": [
+  {
+   "actions": "All Credit cards actions",
+   "warning": "The group rule requires a prospect, but CardActivationReminder and LifestyleCardRecommendation need a customer who already has a card."
+  },
+  {
+   "actions": "StalledStepEmailFollowUp",
+   "warning": "Suitability requires a customer who IS financially vulnerable. Other actions require the opposite."
+  },
+  {
+   "actions": "ExitIntentSavePrompt",
+   "warning": "Eligibility requires application completion of exactly 20%."
+  },
+  {
+   "actions": "MortgageRateLockReminder",
+   "warning": "RateLockExpiryDate must be 5 or less. Its name says date, but in IREA it is a whole number. Check that it holds the days until expiry."
+  },
+  {
+   "actions": "WelcomeAppDownload",
+   "warning": "Targets customers without the app, but suitability requires onboarding through the app."
+  },
+  {
+   "actions": "SalaryCreditSetup",
+   "warning": "Targets customers without a recent salary credit, but suitability requires the salary credit flag."
+  },
+  {
+   "actions": "EKYCCompletionNudge",
+   "warning": "Suitability passes when there is no open fraud case OR KYC is complete. Eligibility already requires KYC not complete."
+  },
+  {
+   "actions": "BillPayAutoDebit",
+   "warning": "Shows only on day 21 of the relationship."
+  },
+  {
+   "actions": "DayHealthCheck",
+   "warning": "Eligibility allows days 25 to 35, but applicability allows only day 30."
+  },
+  {
+   "actions": "BusinessInsuranceRenewalReminder",
+   "warning": "Shows only when renewal is exactly 30 days away."
+  },
+  {
+   "actions": "DormancyPreventionAlert, WinBackAfterInactivity",
+   "warning": "Cover 21 to 29 and 61 to 180 days without a transaction. Nothing covers 30 to 60 days."
+  },
+  {
+   "actions": "RiskProfileReview",
+   "warning": "Its benefits text is the name of another action, Goal-Based Planning Prompt."
+  },
+  {
+   "actions": "MarketOpportunityAlert, TaxOptimisationReminder, SavingsGoalSetup",
+   "warning": "MonthlyAvgBalance and BereavementMarker are Text in IREA, but the rules treat them as a number and a true/false value. Create them with the types in ruleFields."
+  }
+ ],
+ "treatmentContent": {
+  "webTreatments": {
+   "storedInIREA": "Only a name, a label and an availability. The treatment form also has the fields below, but they are blank on all 99 treatments. There was no content to copy.",
+   "blankFields": [
+    "ImageURL",
+    "ClickThroughURL",
+    "ContentFormat",
+    "PlacementType",
+    "Height",
+    "Width",
+    "Language",
+    "StartDate",
+    "EndDate",
+    "TreatmentWeight",
+    "EligibilityConditions"
+   ],
+   "whatTheCustomerSees": "On the Instellars demo website the card title is the action's label and the card text is the action's description. Pictures come from the website's own files. Benefits is not shown on the card."
+  },
+  "emailTreatments": {
+   "note": "The three email treatments in IREA. Two are linked to an action and are in otherTreatments. ProspectLeadScoringOutreach is not linked, so it is not in the plan.",
+   "items": [
+    {
+     "action": "ProspectLeadScoringOutreach",
+     "subject": "New Card",
+     "body": null,
+     "status": "Pega sample template with placeholder text. Email is not switched on for this action."
+    },
+    {
+     "action": "AbandonedApplicationRetarget",
+     "subject": "Re target New Card",
+     "body": null,
+     "status": "Pega sample template with placeholder text."
+    },
+    {
+     "action": "LoanTopUpRefinance",
+     "subject": "LoanTopUpRefinance",
+     "body": "You have a Loan Top Up Offer",
+     "status": "Basic email with a logo and Accepted and Rejected links."
+    }
+   ]
+  },
+  "mobileTreatments": {
+   "count": 49,
+   "storedInIREA": "Only a name, a label and an availability. Like web: no image address, link or other usable content."
+  },
+  "pushTreatments": {
+   "count": 25,
+   "requiredField": "Push message",
+   "storedInIREA": "22 messages only repeat the action name. The 3 below describe the action for staff and are not written for customers. Every push treatment needs a message supplied or approved by a person.",
+   "staffDescriptions": [
+    {
+     "action": "CreditLimitWarning",
+     "text": "Notifies a customer as they approach a credit or overdraft limit, giving them time to act before a decline or fee."
+    },
+    {
+     "action": "AbandonedApplicationRetarget",
+     "text": "Re-engages prospects who started but didn't finish an application, based on the specific step where they dropped off."
+    },
+    {
+     "action": "DigitalSelfHelpGuideNudge",
+     "text": "Surfaces the right FAQ or self-help guide at the moment of friction, helping customers resolve issues and financial concerns without contacting support."
+    }
+   ],
+   "neverInIREA": [
+    "CreditLimitWarning"
+   ],
+   "channelEligibility": "In IREA all push treatments share one channel rule, HasOptInPushNotification. It is set once for the Push channel under Content > Treatments > Push, not on each treatment."
+  },
+  "smsTreatments": {
+   "count": 19,
+   "requiredField": "Message",
+   "storedInIREA": "Each SMS treatment is a record of its own that holds the message. 18 messages only repeat the action name. Each of those needs a message supplied or approved by a person.",
+   "realMessages": [
+    {
+     "action": "PreApprovedLoanOffer",
+     "group": "Lending",
+     "text": "Your pre-approved loan offer is ready click @here to see more details.",
+     "status": "@here is plain text, not a working link. Needs a real link or a rewrite."
+    }
+   ]
+  },
+  "whatsAppTreatments": {
+   "count": 5,
+   "templateType": "DB",
+   "template": "WhatsAppTemplate",
+   "storedInIREA": "Only a name, a label and an availability. IREA has no template stored on these five treatments. Instellars asked for WhatsAppTemplate to be used.",
+   "message": "The template sends the action's Benefits text. None of the five actions has a Benefits text written for customers: FDMaturityReinvestment, TaxOptimisationReminder and WealthMilestoneCelebration only repeat the name, and DigitalApplicationNudge and FinancialDistressOutreach describe the action for staff. A person must supply or approve each one."
+  },
+  "callCenterTreatments": {
+   "count": 1,
+   "storedInIREA": "Only a name, a label and an availability."
+  },
+  "availability": "All linked treatments in the other channels are Always in IREA except the CreditLimitWarning push treatment (Never). None has eligibility conditions of its own.",
+  "whatsAppTemplate": {
+   "name": "WhatsAppTemplate",
+   "where": "Content > Treatments > Database",
+   "kind": "Database output template (Rule-Obj-Template, class CDH-IREA)",
+   "issue": null,
+   "group": null,
+   "database": "ExternalMKTData",
+   "table": "WHATSAPPOUT",
+   "writingOption": "Append to existing data",
+   "finalizeAfterActionInitiation": false,
+   "scheduleEnabled": false,
+   "fields": [
+    {
+     "field": "WCustomerId",
+     "type": "Data Field",
+     "value": ".Customer.CustomerID"
+    },
+    {
+     "field": "WPhoneNo",
+     "type": "Data Field",
+     "value": ".Customer.PrimaryMobilePhone"
+    },
+    {
+     "field": "IWssue",
+     "type": "Data Field",
+     "value": ".OfferData.pyIssue"
+    },
+    {
+     "field": "WGrroup",
+     "type": "Data Field",
+     "value": ".OfferData.pyGroup"
+    },
+    {
+     "field": "WOfferName",
+     "type": "Data Field",
+     "value": ".OfferData.pyName"
+    },
+    {
+     "field": "WMessage",
+     "type": "Data Field",
+     "value": ".OfferData.Benefits"
+    },
+    {
+     "field": "WProcessed",
+     "type": "Text",
+     "value": "\"N\""
+    },
+    {
+     "field": "WStatus",
+     "type": "Text",
+     "value": null
+    },
+    {
+     "field": "WInteractionId",
+     "type": "Data Field",
+     "value": ".OfferData.pxInteractionID"
+    },
+    {
+     "field": "WMessageId",
+     "type": "Text",
+     "value": null
+    }
+   ],
+   "notes": [
+    "Do not create the table by hand. Pega creates it from these fields when the template is first used (per Pega support, not tested by Instellars).",
+    "Keep the spelling IWssue and WGrroup. The job that sends the messages in IREA may look for those names.",
+    "The sending job (WhatsAppNotification in IREA) and the WhatsApp connection are not created by the setup prompt."
+   ]
+  }
+ },
+ "journeys": [
+  {
+   "name": "Application Abandonment Recovery",
+   "ireaId": "ApplicationAbandonmentRecovery",
+   "description": "Application Abandonment Recovery",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Awareness",
+     "actions": [
+      {
+       "label": "Application Drop-Off SMS Nudge",
+       "ireaId": "ApplicationDropOffSMSNudge",
+       "issue": "Acquire",
+       "group": "Recovery",
+       "description": "Application Drop-Off SMS Nudge",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Application Drop Off SMS Nudge"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3 AND E4)",
+         "conditions": [
+          "E1: Is Application In Progress (Customer.IsApplicationInProgress) is true",
+          "E2: Consent To SMS (Customer.ConsentToSMS) is true",
+          "E3: Phone Number Verified (Customer.PhoneNumberVerified) is true",
+          "E4: AbandonedApplication (Customer.FSSummaryMLP.AbandonedApplication) is greater than or equal to 1"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Minutes Since Last Activity (Customer.MinutesSinceLastActivity) is greater than or equal to 30",
+          "E2: Minutes Since Last Activity (Customer.MinutesSinceLastActivity) is less than or equal to 1440",
+          "E3: Application Completion Percentage (Customer.ApplicationCompletionPct) is less than 100"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Compliance Hold Flag (Customer.ComplianceHoldFlag) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Exit-Intent Save Prompt",
+       "ireaId": "ExitIntentSavePrompt",
+       "issue": "Acquire",
+       "group": "Recovery",
+       "description": "Exit-Intent Save Prompt",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Exit Intent Save Prompt"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Is Application In Progress (Customer.IsApplicationInProgress) is true",
+          "E2: Application Completion Percentage (Customer.ApplicationCompletionPct) is equal to 20",
+          "E3: Compliance Hold Flag (Customer.ComplianceHoldFlag) is false"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ExitIntent Detected (Customer.ExitIntentDetected) is true",
+          "E2: Application Completion Percentage (Customer.ApplicationCompletionPct) is less than 100"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Recent Decline Flag (Customer.RecentDeclineFlag) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Drop Off Reason Diagnostic Alert",
+       "ireaId": "DropOffReasonDiagnosticAlert",
+       "issue": "Acquire",
+       "group": "Recovery",
+       "description": "Drop-Off Reason Diagnostic Alert",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Drop Off Reason Diagnostic Alert"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is Application In Progress (Customer.IsApplicationInProgress) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ExitIntent Detected (Customer.ExitIntentDetected) is true",
+          "E2: Minutes Since Last Activity (Customer.MinutesSinceLastActivity) is greater than or equal to 30"
+         ]
+        }
+       }
+      },
+      {
+       "label": "High Value Application Callback Task",
+       "ireaId": "HighValueApplicationCallbackTask",
+       "issue": "Acquire",
+       "group": "Recovery",
+       "description": "High-Value Application Callback Task",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "High Value Application Callback Task"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is Application In Progress (Customer.IsApplicationInProgress) is true",
+          "E2: Call Center Opt Out (Customer.CallCenterOptOut) is false"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Loan Amount Requested (Customer.LoanAmountRequested) is greater than or equal to 100000",
+          "E2: Application Completion Percentage (Customer.ApplicationCompletionPct) is greater than or equal to 50",
+          "E3: Minutes Since Last Activity (Customer.MinutesSinceLastActivity) is greater than or equal to 60"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Recent Decline Flag (Customer.RecentDeclineFlag) is false",
+          "E2: Compliance Hold Flag (Customer.ComplianceHoldFlag) is false",
+          "E3: NPA Flag (Customer.NPAFlag) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Mortgage Rate Lock Reminder",
+       "ireaId": "MortgageRateLockReminder",
+       "issue": "Acquire",
+       "group": "Recovery",
+       "description": "Mortgage Rate-Lock Reminder",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Mortgage Rate Lock Reminder"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Application Type (Customer.ApplicationType) is equal to \"Home Loan\"",
+          "E2: Is Application In Progress (Customer.IsApplicationInProgress) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Application Completion Percentage (Customer.ApplicationCompletionPct) is less than 100",
+          "E2: Rate Lock Expiry Date (Customer.RateLockExpiryDate) is less than or equal to 5"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Compliance Hold Flag (Customer.ComplianceHoldFlag) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Application Resume Deep Link",
+       "ireaId": "ApplicationResumeDeepLink",
+       "issue": "Acquire",
+       "group": "Recovery",
+       "description": "Application Resume Deep-Link",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Application Resume Deep Link"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Is Application In Progress (Customer.IsApplicationInProgress) is true",
+          "E2: Consent To SMS (Customer.ConsentToSMS) is true",
+          "E3: Consent To Email (Customer.ConsentToEmail) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Application Completion Percentage (Customer.ApplicationCompletionPct) is less than 100",
+          "E2: Minutes Since Last Activity (Customer.MinutesSinceLastActivity) is greater than or equal to 1440",
+          "E3: Application Resume Link Generated (Customer.ApplicationResumeLinkGenerated) is false"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Compliance Hold Flag (Customer.ComplianceHoldFlag) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Stalled Step Email Follow Up",
+       "ireaId": "StalledStepEmailFollowUp",
+       "issue": "Acquire",
+       "group": "Recovery",
+       "description": "Stalled Step Email Follow-Up",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Stalled Step Email Follow Up"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is Application In Progress (Customer.IsApplicationInProgress) is true",
+          "E2: Consent To Email (Customer.ConsentToEmail) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Time On Step Seconds (Customer.TimeOnStepSeconds) is greater than or equal to 180",
+          "E2: ExitIntent Detected (Customer.ExitIntentDetected) is false",
+          "E3: Application Completion Percentage (Customer.ApplicationCompletionPct) is less than 100"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is true"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cost Deflection & Self-Service",
+   "ireaId": "CostDeflectionSelfService",
+   "description": "Cost Deflection & Self-Service",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Awareness",
+     "actions": [
+      {
+       "label": "Digital Application Nudge",
+       "ireaId": "DigitalApplicationNudge",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Digital Application Nudge",
+       "benefits": "Guides prospects and new customers to apply and onboard through digital channels, avoiding agent-assisted interactions.",
+       "benefitsStatus": "text",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Digital Application Nudge"
+       ],
+       "otherTreatments": {
+        "WhatsApp": "Digital Application Nudge"
+       },
+       "channelsInIREA": [
+        "Web",
+        "WhatsApp"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Self-Service Deflection Prompt",
+       "ireaId": "SelfServiceDeflectionPrompt",
+       "issue": "Engage",
+       "group": "Onboarding Support",
+       "description": "Self-Service Deflection Prompt",
+       "benefits": "When a customer contacts support, prompts relevant digital self-service options before routing to an agent.",
+       "benefitsStatus": "text",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Self Service Deflection Prompt"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Digital Self-Help Guide Nudge",
+       "ireaId": "DigitalSelfHelpGuideNudge",
+       "issue": "Engage",
+       "group": "Resilience",
+       "description": "Digital Self-Help Guide Nudge",
+       "benefits": "Surfaces the right FAQ or self-help guide at the moment of friction, helping customers resolve issues and financial concerns without contacting support.",
+       "benefitsStatus": "text",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Digital Self Help Guide Nudge"
+       ],
+       "otherTreatments": {
+        "Push": "Digital Self Help Guide Nudge"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Push"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Digital Activation & Onboarding",
+   "ireaId": "DigitalActivationOnboarding",
+   "description": "Digital Activation & Onboarding",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "Welcome + App Download",
+       "ireaId": "WelcomeAppDownload",
+       "issue": "Engage",
+       "group": "Onboarding Support",
+       "description": "Welcome + App Download",
+       "benefits": "Welcome + App Download",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "WelcomeAppDownload"
+       ],
+       "otherTreatments": {
+        "Mobile": "WelcomeAppDownload",
+        "Push": "Welcome and App Download",
+        "SMS": "WelcomeAndAppDownload"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "Push",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: AppInstalled (Customer.AppInstalled) is false",
+          "E2: Relationship length in days (Customer.RelationshipLengthDays) is less than or equal to 7"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: OnboardingChannel (Customer.OnboardingChannel) is equal to App"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Activation",
+     "ireaStageId": "Activation",
+     "actions": [
+      {
+       "label": "eKYC Completion Nudge",
+       "ireaId": "EKYCCompletionNudge",
+       "issue": "Engage",
+       "group": "Onboarding Support",
+       "description": "eKYC Completion Nudge",
+       "benefits": "eKYC Completion Nudge",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "EKYCCompletionNudge"
+       ],
+       "otherTreatments": {
+        "Mobile": "eKYC Completion Nudge",
+        "SMS": "EKYCCompletionNudge"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes >= 1 instance(s) where AccountsCondition_2 is true (see namedConditions)",
+          "E2: KYCStatus (Customer.KYCStatus) is false"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Relationship length in days (Customer.RelationshipLengthDays) is less than or equal to 14"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 OR E2)",
+         "conditions": [
+          "E1: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is false",
+          "E2: KYCStatus (Customer.KYCStatus) is true"
+         ]
+        }
+       }
+      },
+      {
+       "label": "First QR Payment Incentive",
+       "ireaId": "FirstQRPaymentIncentive",
+       "issue": "Engage",
+       "group": "Onboarding Support",
+       "description": "First QR Payment Incentive",
+       "benefits": "First QR Payment Incentive",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "FirstQRPaymentIncentive"
+       ],
+       "otherTreatments": {
+        "Mobile": "First QR Payment Incentive"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: AppInstalled (Customer.AppInstalled) is true",
+          "E2: QRPaymentsIn30Days (Customer.QRPaymentsIn30Days) is equal to 0"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Relationship length in days (Customer.RelationshipLengthDays) is greater than or equal to 7",
+          "E2: Relationship length in days (Customer.RelationshipLengthDays) is less than or equal to 30"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Bill Pay & Auto-Debit",
+       "ireaId": "BillPayAutoDebit",
+       "issue": "Engage",
+       "group": "Onboarding Support",
+       "description": "Bill Pay & Auto-Debit",
+       "benefits": "Bill Pay & Auto-Debit",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "BillPayAutoDebit"
+       ],
+       "otherTreatments": {
+        "Mobile": "Bill Pay and Auto Debit"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(((E1 OR E2) AND (E3 AND E4)))",
+         "conditions": [
+          "E1: DigitalTransactionsPerMonth (Customer.DigitalTransactionsPerMonth) is greater than or equal to 1",
+          "E2: BillerCount (Customer.BillerCount) is less than 2",
+          "E3: AutoDebitCount (Customer.AutoDebitCount) is less than 2",
+          "E4: LastAppLoginDate (Customer.LastAppLoginDate) is before Last 30 days"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Relationship length in days (Customer.RelationshipLengthDays) is equal to 21"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Salary Credit Setup",
+       "ireaId": "SalaryCreditSetup",
+       "issue": "Engage",
+       "group": "Onboarding Support",
+       "description": "Salary Credit Setup",
+       "benefits": "Salary Credit Setup",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "SalaryCreditSetup"
+       ],
+       "otherTreatments": {
+        "Mobile": "Salary Credit Setup",
+        "Push": "Salary Credit Setup"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "Push"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "((E1 AND (E2 OR E3) AND E4))",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes >= 1 instance(s) where AccountsCondition_3 is true (see namedConditions)",
+          "E2: LastSalaryCreditDate (Customer.LastSalaryCreditDate) is empty",
+          "E3: LastSalaryCreditDate (Customer.LastSalaryCreditDate) is before Last 60 days",
+          "E4: Segment (Customer.Segment) is not in list \"Pensioner\",\"Student\""
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Relationship length in days (Customer.RelationshipLengthDays) is greater than or equal to 7",
+          "E2: Relationship length in days (Customer.RelationshipLengthDays) is less than or equal to 60"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: SalaryCreditorFlag (Customer.SalaryCreditorFlag) is true"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "30-Day Health Check",
+       "ireaId": "DayHealthCheck",
+       "issue": "Nurture",
+       "group": "Celebrate and Nurture",
+       "description": "30-Day Health Check",
+       "benefits": "30-Day Health Check",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "DayHealthCheck"
+       ],
+       "otherTreatments": {
+        "Mobile": "Day Health Check",
+        "SMS": "DayHealthCheck"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Relationship length in days (Customer.RelationshipLengthDays) is greater than or equal to 25",
+          "E2: Relationship length in days (Customer.RelationshipLengthDays) is less than or equal to 35"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Relationship length in days (Customer.RelationshipLengthDays) is equal to 30"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is in active complaint (Customer.IsInActiveComplaint) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Primary Bank Milestone",
+       "ireaId": "PrimaryBankMilestone",
+       "issue": "Nurture",
+       "group": "Celebrate and Nurture",
+       "description": "Primary Bank Milestone",
+       "benefits": "Primary Bank Milestone",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "PrimaryBankMilestone"
+       ],
+       "otherTreatments": {
+        "Mobile": "Primary Bank Milestone",
+        "SMS": "PrimaryBankMilestone"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: SalaryCreditCount6M (Customer.SalaryCreditCount6M) is greater than or equal to 2",
+          "E2: Accounts (Customer.Accounts) includes >= 2 instance(s) where IsAccountActive is true (see namedConditions)"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fraud & Scam Awareness",
+   "ireaId": "FraudScamAwareness",
+   "description": "Fraud & Scam Awareness",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "Scam Awareness Education",
+       "ireaId": "ScamAwarenessEducation",
+       "issue": "Nurture",
+       "group": "Scam Education",
+       "description": "Scam Awareness Education",
+       "benefits": "Scam Awareness Education",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "channelsInIREA": []
+      },
+      {
+       "label": "Unusual Activity Alert",
+       "ireaId": "UnusualActivityAlert",
+       "issue": "Engage",
+       "group": "Fraud Prevention",
+       "description": "Unusual Activity Alert",
+       "benefits": "Unusual Activity Alert",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Unusual Activity Alert"
+       },
+       "channelsInIREA": [
+        "Push"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": []
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": []
+    }
+   ]
+  },
+  {
+   "name": "In-Market Card Intent",
+   "ireaId": "InMarketCardIntent",
+   "description": "In-Market Card Intent",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Awareness",
+     "actions": [
+      {
+       "label": "Rewards Page Dwell-Time Nudge",
+       "ireaId": "RewardsPageDwellTimeNudge",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Rewards Page Dwell-Time Nudge",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Rewards Page Dwell Time Nudge"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "EMI Calculator Cashback Nudge",
+       "ireaId": "EMICalculatorCashbackNudge",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "EMI Calculator Cashback Nudge",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "EMI Calculator Cashback Nudge"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Rewards Estimator Cashback Match",
+       "ireaId": "RewardsEstimatorCashbackMatch",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Rewards Estimator Cashback Match",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Rewards Estimator Cashback Match"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Travel Calculator Miles Card Offer",
+       "ireaId": "TravelCalculatorMilesCardOffer",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Travel Calculator Miles Card Offer",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Travel Calculator Miles Card Offer"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Balance Transfer Calculator Trigger",
+       "ireaId": "BalanceTransferCalculatorTrigger",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Balance Transfer Calculator Trigger",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Balance Transfer Calculator Trigger"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "In-Market Loan Intent",
+   "ireaId": "InMarketLoanIntent",
+   "description": "In-Market Loan Intent",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Awareness",
+     "actions": [
+      {
+       "label": "Personal Loan Comparison Nudge",
+       "ireaId": "PersonalLoanComparisonNudge",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Personal Loan Comparison Nudge",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Personal Loan Comparison Nudge"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Home Loan Pre-Qualification Offer",
+       "ireaId": "HomeLoanPreQualificationOffer",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Home Loan Pre-Qualification Offer",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Home Loan Pre Qualification Offer"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Home Loan Refinance Offer",
+       "ireaId": "HomeLoanRefinanceOffer",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Home Loan Refinance Offer",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Home Loan Refinance Offer"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Personal Loan Re-Engagement",
+       "ireaId": "PersonalLoanReEngagement",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Personal Loan Re-Engagement",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Personal Loan Re Engagement"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Insurance & Protection",
+   "ireaId": "InsuranceProtection",
+   "description": "Insurance & Protection",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "Home Insurance Cross-Sell",
+       "ireaId": "HomeInsuranceCrossSell",
+       "issue": "Acquire",
+       "group": "Insurance",
+       "description": "Home Insurance Cross-Sell",
+       "benefits": "Home Insurance Cross-Sell",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Home Insurance Cross Sell",
+        "Push": "Home Insurance Cross Sell"
+       },
+       "channelsInIREA": [
+        "Mobile",
+        "Push"
+       ]
+      },
+      {
+       "label": "Life Insurance Nudge",
+       "ireaId": "LifeInsuranceNudge",
+       "issue": "Acquire",
+       "group": "Insurance",
+       "description": "Life Insurance Nudge",
+       "benefits": "Life Insurance Nudge",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Life Insurance Nudge",
+        "SMS": "LifeInsuranceNudge"
+       },
+       "channelsInIREA": [
+        "Push",
+        "SMS"
+       ]
+      },
+      {
+       "label": "Motor Insurance Renewal",
+       "ireaId": "MotorInsuranceRenewal",
+       "issue": "Retain",
+       "group": "Loyalty Rewards",
+       "description": "Motor Insurance Renewal",
+       "benefits": "Motor Insurance Renewal",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "SMS": "MotorInsuranceRenewal"
+       },
+       "channelsInIREA": [
+        "SMS"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": []
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": []
+    }
+   ]
+  },
+  {
+   "name": "Loyalty & Lifecycle Celebration",
+   "ireaId": "LoyaltyLifecycleCelebration",
+   "description": "Loyalty & Lifecycle Celebration",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "Account Anniversary",
+       "ireaId": "AccountAnniversary",
+       "issue": "Nurture",
+       "group": "Celebrate and Nurture",
+       "description": "Account Anniversary",
+       "benefits": "Account Anniversary",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Account Anniversary",
+        "SMS": "AccountAnniversary"
+       },
+       "channelsInIREA": [
+        "Push",
+        "SMS"
+       ]
+      },
+      {
+       "label": "Birthday Greeting",
+       "ireaId": "BirthdayGreeting",
+       "issue": "Nurture",
+       "group": "Celebrate and Nurture",
+       "description": "Birthday Greeting",
+       "benefits": "Birthday Greeting",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Birthday Greeting",
+        "Push": "Birthday Greeting"
+       },
+       "channelsInIREA": [
+        "Mobile",
+        "Push"
+       ]
+      },
+      {
+       "label": "Festive Greeting",
+       "ireaId": "FestiveGreeting",
+       "issue": "Nurture",
+       "group": "Celebrate and Nurture",
+       "description": "Festive Greeting",
+       "benefits": "Festive Greeting",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Festive Greeting",
+        "SMS": "FestiveGreeting"
+       },
+       "channelsInIREA": [
+        "Push",
+        "SMS"
+       ]
+      },
+      {
+       "label": "Loan Repayment Milestone",
+       "ireaId": "LoanRepaymentMilestone",
+       "issue": "Retain",
+       "group": "Loyalty Rewards",
+       "description": "Loan Repayment Milestone",
+       "benefits": "Loan Repayment Milestone",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Loan Repayment Milestone"
+       },
+       "channelsInIREA": [
+        "Push"
+       ]
+      },
+      {
+       "label": "Savings Goal Achieved",
+       "ireaId": "SavingsGoalAchieved",
+       "issue": "Nurture",
+       "group": "Celebrate and Nurture",
+       "description": "Savings Goal Achieved",
+       "benefits": "Savings Goal Achieved",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Savings Goal Achieved",
+        "SMS": "SavingsGoalAchieved"
+       },
+       "channelsInIREA": [
+        "Push",
+        "SMS"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": []
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": []
+    }
+   ]
+  },
+  {
+   "name": "New Customer Acquisition",
+   "ireaId": "NewCustomerAcquisition",
+   "description": "New Customer Acquisition",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Awareness",
+     "actions": [
+      {
+       "label": "Prospect Lead Scoring & Outreach",
+       "ireaId": "ProspectLeadScoringOutreach",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Prospect Lead Scoring & Outreach",
+       "benefits": "Builds a cohort of warm prospects most likely to convert and triggers timely, personalized follow-up",
+       "benefitsStatus": "text",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "ProspectLeadScoringOutreach"
+       ],
+       "otherTreatments": {
+        "Mobile": "ProspectLeadScoringOutreach"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: instJourney (Customer.InstJourney) is equal to \"NewCustomerAcquisition\""
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "New-to-Bank Targeted Offer",
+       "ireaId": "NewtoBankTargetedOffer",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "New-to-Bank Targeted Offer",
+       "benefits": "Targets the right prospects with a relevant offer and channel to optimize click-through and conversion.",
+       "benefitsStatus": "text",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "New to Bank Targeted Offer"
+       ],
+       "otherTreatments": {
+        "Mobile": "NewtoBankTargetedOffer"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: instJourney (Customer.InstJourney) is equal to \"NewCustomerAcquisition\""
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Abandoned Application Retarget",
+       "ireaId": "AbandonedApplicationRetarget",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Abandoned Application Retarget",
+       "benefits": "Re-engages prospects who started but didn't finish an application, based on the specific step where they dropped off.",
+       "benefitsStatus": "text",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "AbandonedApplicationRetarget"
+       ],
+       "otherTreatments": {
+        "Mobile": "Abandoned Application Retarget",
+        "Push": "Abandoned Application Retarget",
+        "Email": "AbandonedApplicationRetarget"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "Push",
+        "Email"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: instJourney (Customer.InstJourney) is equal to \"NewCustomerAcquisition\"",
+          "E2: AbandonedApplication (Customer.FSSummaryMLP.AbandonedApplication) is greater than 0"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "OFW Family",
+   "ireaId": "OFWFamily",
+   "description": "OFW Family",
+   "stages": [
+    {
+     "name": "Receive",
+     "ireaStageId": "Receive",
+     "actions": [
+      {
+       "label": "Remittance Loyalty Reward",
+       "ireaId": "RemittanceLoyaltyReward",
+       "issue": "Retain",
+       "group": "Loyalty Rewards",
+       "description": "Remittance Loyalty Reward",
+       "benefits": "Remittance Loyalty Reward",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Remittance Loyalty Reward"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Remittance Received Alert",
+       "ireaId": "RemittanceReceivedAlert",
+       "issue": "Engage",
+       "group": "Onboarding Support",
+       "description": "Remittance Received Alert",
+       "benefits": "Remittance Received Alert",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Remittance Received Alert"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Save & invest",
+     "ireaStageId": "SaveInvest",
+     "actions": [
+      {
+       "label": "Remittance-to-Savings Goal",
+       "ireaId": "RemittancetoSavingsGoal",
+       "issue": "Nurture",
+       "group": "Financial Health",
+       "description": "Remittance-to-Savings Goal",
+       "benefits": "Remittance-to-Savings Goal",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Remittance to Savings Goal"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Time Deposit",
+       "ireaId": "TimeDeposit",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Time Deposit",
+       "benefits": "Time Deposit",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Time Deposit"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Protect & borrow",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Family Protection Insurance",
+       "ireaId": "FamilyProtectionInsurance",
+       "issue": "Acquire",
+       "group": "Insurance",
+       "description": "Family Protection Insurance",
+       "benefits": "Family Protection Insurance",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Family Protection Insurance"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "OFW Housing Loan Pre-Qual",
+       "ireaId": "OFWHousingLoanPreQual",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "OFW Housing Loan Pre-Qual",
+       "benefits": "OFW Housing Loan Pre-Qual",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "OFW Housing Loan Pre Qual"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Personal Loan & Card Cross-Sell",
+   "ireaId": "PersonalLoanCardCrossSell",
+   "description": "Personal Loan & Card Cross-Sell",
+   "stages": [
+    {
+     "name": "Prospect",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "In-Session Loan Calculator",
+       "ireaId": "InSessionLoanCalculator",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "In-Session Loan Calculator",
+       "benefits": "In-Session Loan Calculator",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "InSessionLoanCalculator"
+       ],
+       "otherTreatments": {
+        "Mobile": "In Session Loan Calculator"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsPreApprovedPersonalLoan (Customer.IsPreApprovedPersonalLoan) is true"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is empty",
+          "E2: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Lifestyle Card Recommendation",
+       "ireaId": "LifestyleCardRecommendation",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Lifestyle Card Recommendation",
+       "benefits": "Lifestyle Card Recommendation",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Never",
+       "webTreatments": [
+        "LifestyleCardRecommendation"
+       ],
+       "otherTreatments": {
+        "Mobile": "Lifestyle Card Recommendation"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: IsCardEligible (Customer.IsCardEligible) is true",
+          "E2: Accounts (Customer.Accounts) includes >= 1 instance(s) where Accounts_Condition_4 is true (see namedConditions)"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Pre-Approved Loan Offer",
+       "ireaId": "PreApprovedLoanOffer",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Pre-Approved Loan Offer",
+       "benefits": "Pre-Approved Loan Offer",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "PreApprovedLoanOffer"
+       ],
+       "otherTreatments": {
+        "Mobile": "PreApprovedLoanOffer",
+        "Push": "Pre Approved Loan Offer",
+        "SMS": "PreApprovedLoanOffer"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "Push",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3 AND E4 AND E5)",
+         "conditions": [
+          "E1: IsPreApprovedPersonalLoan (Customer.IsPreApprovedPersonalLoan) is true",
+          "E2: PreApprovedLoanAmount (Customer.PreApprovedLoanAmount) is greater than 0",
+          "E3: Accounts (Customer.Accounts) includes >= 1 instance(s) where Accounts4 is true (see namedConditions)",
+          "E4: Age (Customer.Age) is greater than 21",
+          "E5: Age (Customer.Age) is less than or equal to 60"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Credit Hacks",
+       "ireaId": "CreditHacks",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Credit Hacks",
+       "benefits": "Credit Hacks",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Credit Hacks"
+       ],
+       "otherTreatments": {
+        "Mobile": "Credit Hacks"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Count of loan accounts (Customer.NumLoanAccount) is equal to 0",
+          "E2: Credit score (Customer.CreditScore) is greater than or equal to 750",
+          "E3: Age (Customer.Age) is greater than or equal to 21"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\""
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Easy Credit",
+       "ireaId": "EasyCredit",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Easy Credit",
+       "benefits": "Easy Credit",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Easy Credit"
+       ],
+       "otherTreatments": {
+        "Mobile": "Easy Credit"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Count of loan accounts (Customer.NumLoanAccount) is equal to 0",
+          "E2: Credit score (Customer.CreditScore) is greater than or equal to 750",
+          "E3: Age (Customer.Age) is greater than or equal to 21"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\""
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Festive Rate Offer",
+       "ireaId": "FestiveRateOffer",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Festive Rate Offer",
+       "benefits": "Festive Rate Offer",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "SMS": "FestiveRateOffer"
+       },
+       "channelsInIREA": [
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: IsPreApprovedPersonalLoan (Customer.IsPreApprovedPersonalLoan) is true",
+          "E2: HasOptInWhatsApp (Customer.HasOptInWhatsApp) is true"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Flexi Loan",
+       "ireaId": "FlexiLoan",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Flexi Loan",
+       "benefits": "Flexi Loan",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Flexi Loan"
+       ],
+       "otherTreatments": {
+        "Mobile": "Flexi Loan"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Count of loan accounts (Customer.NumLoanAccount) is equal to 0",
+          "E2: Credit score (Customer.CreditScore) is greater than or equal to 750",
+          "E3: Age (Customer.Age) is greater than or equal to 21"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\""
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Personal Loan Offer",
+       "ireaId": "PersonalLoanOffer",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Personal Loan Offer",
+       "benefits": "Personal Loan Offer",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Personal Loan Offer"
+       ],
+       "otherTreatments": {
+        "Mobile": "Personal Loan Offer"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Count of loan accounts (Customer.NumLoanAccount) is equal to 0",
+          "E2: Credit score (Customer.CreditScore) is greater than or equal to 750",
+          "E3: Age (Customer.Age) is greater than or equal to 21"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\""
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Conversion",
+     "ireaStageId": "Conversion",
+     "actions": [
+      {
+       "label": "Card Activation Reminder",
+       "ireaId": "CardActivationReminder",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Card Activation Reminder",
+       "benefits": "Card Activation Reminder",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "CardActivationReminder",
+        "Push": "Card Activation Reminder",
+        "SMS": "CardActivationReminder"
+       },
+       "channelsInIREA": [
+        "Mobile",
+        "Push",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Credit Card\""
+         ]
+        }
+       }
+      },
+      {
+       "label": "Loan Disbursement Confirmation",
+       "ireaId": "LoanDisbursementConfirmation",
+       "issue": "Acquire",
+       "group": "Credit cards",
+       "description": "Loan Disbursement Confirmation",
+       "benefits": "Loan Disbursement Confirmation",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "LoanDisbursementConfirmation"
+       ],
+       "otherTreatments": {
+        "Mobile": "Loan Disbursement Confirmation"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Deepening",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Loan Top-Up / Refinance",
+       "ireaId": "LoanTopUpRefinance",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Loan Top-Up / Refinance",
+       "benefits": "Loan Top-Up / Refinance",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "LoanTopUpRefinance"
+       ],
+       "otherTreatments": {
+        "Mobile": "LoanTopUpRefinance",
+        "Email": "LoanTopUpRefinance"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "Email"
+       ]
+      },
+      {
+       "label": "Lost Card Replacement",
+       "ireaId": "LostCardReplacement",
+       "issue": "Acquire",
+       "group": "Lending",
+       "description": "Lost Card Replacement",
+       "benefits": "Lost Card Replacement",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Lost Card Replacement"
+       ],
+       "otherTreatments": {
+        "Mobile": "Lost Card Replacement"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Resilience & Financial Hardship",
+   "ireaId": "ResilienceFinancialHardshipJourney",
+   "description": "Resilience & Financial Hardship",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Awareness",
+     "actions": []
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Credit Limit Warning",
+       "ireaId": "CreditLimitWarning",
+       "issue": "Engage",
+       "group": "Resilience",
+       "description": "Credit Limit Warning",
+       "benefits": "Notifies a customer as they approach a credit or overdraft limit, giving them time to act before a decline or fee.",
+       "benefitsStatus": "text",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Credit Limit Warning"
+       },
+       "channelsInIREA": [
+        "Push"
+       ]
+      },
+      {
+       "label": "Financial Distress Outreach",
+       "ireaId": "FinancialDistressOutreach",
+       "issue": "Engage",
+       "group": "Resilience",
+       "description": "Financial Distress Outreach",
+       "benefits": "Proactively reaches customers showing early signs of financial distress with supportive, distress-triggered guidance — not a sales offer.",
+       "benefitsStatus": "text",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Financial Distress Outreach",
+        "WhatsApp": "Financial Distress Outreach"
+       },
+       "channelsInIREA": [
+        "Mobile",
+        "WhatsApp"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Budget Health Check-In",
+       "ireaId": "BudgetHealthCheckIn",
+       "issue": "Engage",
+       "group": "Resilience",
+       "description": "Budget Health Check-In",
+       "benefits": "A guided budgeting nudge for customers with at-risk spending patterns, helping them build resilience before a shortfall occurs.",
+       "benefitsStatus": "text",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Budget Health Check In"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Retention & Win-Back",
+   "ireaId": "RetentionWinBack",
+   "description": "Retention & Win-Back",
+   "stages": [
+    {
+     "name": "At Risk",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "Churn Risk Intervention",
+       "ireaId": "ChurnRiskIntervention",
+       "issue": "Retain",
+       "group": "Churn Prevention",
+       "description": "Churn Risk Intervention",
+       "benefits": "Churn Risk Intervention",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Churn Risk Intervention",
+        "SMS": "ChurnRiskIntervention"
+       },
+       "channelsInIREA": [
+        "Mobile",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ChurnRiskScore (Customer.ChurnRiskScore) is greater than or equal to 90",
+          "E2: Relationship length in days (Customer.RelationshipLengthDays) is greater than 180"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is in active complaint (Customer.IsInActiveComplaint) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Loyalty Reward / Fee Waiver",
+       "ireaId": "LoyaltyRewardFeeWaiver",
+       "issue": "Retain",
+       "group": "Churn Prevention",
+       "description": "Loyalty Reward / Fee Waiver",
+       "benefits": "Loyalty Reward / Fee Waiver",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Loyalty Reward  or Fee Waiver",
+        "Push": "Loyalty Reward  or Fee Waiver"
+       },
+       "channelsInIREA": [
+        "Mobile",
+        "Push"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ChurnRiskScore (Customer.ChurnRiskScore) is greater than or equal to 80"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Disengaging",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Salary Diversion Detection",
+       "ireaId": "SalaryDiversionDetection",
+       "issue": "Retain",
+       "group": "Churn Prevention",
+       "description": "Salary Diversion Detection",
+       "benefits": "Salary Diversion Detection",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Salary Diversion Detection",
+        "SMS": "SalaryDiversionDetection"
+       },
+       "channelsInIREA": [
+        "Push",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: SalaryCreditCount6M (Customer.SalaryCreditCount6M) is greater than or equal to 3",
+          "E2: LastSalaryCreditDate (Customer.LastSalaryCreditDate) is before Customer.NextExpectedSalaryDate"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: JobChangeNotified (Customer.JobChangeNotified) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Win-Back After Inactivity",
+       "ireaId": "WinBackAfterInactivity",
+       "issue": "Retain",
+       "group": "Win_Back",
+       "description": "Win-Back After Inactivity",
+       "benefits": "Win-Back After Inactivity",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "SMS": "WinBackAfterInactivity"
+       },
+       "channelsInIREA": [
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: DaysSinceLastTransaction (Customer.DaysSinceLastTransaction) is greater than 60",
+          "E2: DaysSinceLastTransaction (Customer.DaysSinceLastTransaction) is less than or equal to 180",
+          "E3: Is customer active (Customer.IsCustomerActive) is true"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Is deceased (Customer.IsDeceased) is false",
+          "E2: Compliance Holding Flag (Customer.ComplianceHoldingFlag) is false",
+          "E3: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Recovery",
+     "ireaStageId": "Recovery",
+     "actions": [
+      {
+       "label": "Service Recovery Offer",
+       "ireaId": "ServiceRecoveryOffer",
+       "issue": "Engage",
+       "group": "Payment Support",
+       "description": "Service Recovery Offer",
+       "benefits": "Service Recovery Offer",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Service Recovery Offer",
+        "SMS": "ServiceRecoveryOffer"
+       },
+       "channelsInIREA": [
+        "Mobile",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is in active complaint (Customer.IsInActiveComplaint) is true"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Celebrate",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": []
+    }
+   ]
+  },
+  {
+   "name": "Savings & Financial Wellness",
+   "ireaId": "SavingsFinancialWellness",
+   "description": "Savings & Financial Wellness",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "Round-Up Savings Activation",
+       "ireaId": "RoundUpSavingsActivation",
+       "issue": "Nurture",
+       "group": "Financial Health",
+       "description": "Round-Up Savings Activation",
+       "benefits": "Round-Up Savings Activation",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Round Up Savings Activation"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: RoundUpEnabled (Customer.RoundUpEnabled) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Savings Goal Setup",
+       "ireaId": "SavingsGoalSetup",
+       "issue": "Nurture",
+       "group": "Financial Health",
+       "description": "Savings Goal Setup",
+       "benefits": "Savings Goal Setup",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Savings Goal Setup"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: SalaryAccountActive (Customer.SalaryAccountActive) is true",
+          "E2: SavingsGoalSet (Customer.SavingsGoalSet) is false",
+          "E3: AppInstalled (Customer.AppInstalled) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\""
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: BereavementMarker (Customer.BereavementMarker) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Building",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Spend Insight Alert",
+       "ireaId": "SpendInsightAlert",
+       "issue": "Nurture",
+       "group": "Financial Health",
+       "description": "Spend Insight Alert",
+       "benefits": "Spend Insight Alert",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Spend Insight Alert",
+        "Push": "Spend Insight Alert"
+       },
+       "channelsInIREA": [
+        "Mobile",
+        "Push"
+       ]
+      },
+      {
+       "label": "Surplus → FD Upsell",
+       "ireaId": "SurplusFDUpsell",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Surplus → FD Upsell",
+       "benefits": "Surplus → FD Upsell",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Surplus FD Upsell"
+       ],
+       "otherTreatments": {
+        "Push": "Surplus FD Upsell"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Push"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Progressing",
+     "ireaStageId": "Progressing",
+     "actions": [
+      {
+       "label": "Goal Progress Celebration",
+       "ireaId": "GoalProgressCelebration",
+       "issue": "Nurture",
+       "group": "Celebrate and Nurture",
+       "description": "Goal Progress Celebration",
+       "benefits": "Goal Progress Celebration",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Goal Progress Celebration",
+        "SMS": "GoalProgressCelebration"
+       },
+       "channelsInIREA": [
+        "Push",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: GoalProgress (Customer.GoalProgress) is equal to 100"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Sustained",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Dormancy Prevention Alert",
+       "ireaId": "DormancyPreventionAlert",
+       "issue": "Retain",
+       "group": "Churn Prevention",
+       "description": "Dormancy Prevention Alert",
+       "benefits": "Dormancy Prevention Alert",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Push": "Dormancy Prevention Alert",
+        "SMS": "DormancyPreventionAlert"
+       },
+       "channelsInIREA": [
+        "Push",
+        "SMS"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: DaysSinceLastTransaction (Customer.DaysSinceLastTransaction) is greater than or equal to 21",
+          "E2: DaysSinceLastTransaction (Customer.DaysSinceLastTransaction) is less than 30"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Scratch & Win",
+   "ireaId": "ScratchWin",
+   "description": "Scratch & Win",
+   "stages": [
+    {
+     "name": "Discover",
+     "ireaStageId": "Discover",
+     "actions": [
+      {
+       "label": "Register to Win Exciting Gifts",
+       "ireaId": "RegisterToWinExcitingGifts",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Register to Win Exciting Gifts",
+       "benefits": "Register to Win Exciting Gifts",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Register to Win Exciting Gifts"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Register",
+     "ireaStageId": "Registration",
+     "actions": [
+      {
+       "label": "Bank More with Us",
+       "ireaId": "BankMoreWithUs",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Bank More with Us",
+       "benefits": "Bank More with Us",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Bank More with Us"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Scratch & Win Enrollment Invite",
+       "ireaId": "ScratchWinEnrollmentInvite",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Scratch & Win Enrollment Invite",
+       "benefits": "Scratch & Win Enrollment Invite",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Scratch and Win Enrollment Invite"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ]
+      },
+      {
+       "label": "Spread the Word",
+       "ireaId": "SpreadTheWord",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Spread the Word",
+       "benefits": "Spread the Word",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Spread the Word"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Engage",
+     "ireaStageId": "Missions",
+     "actions": [
+      {
+       "label": "Daily Check-In Reminder",
+       "ireaId": "DailyCheckInReminder",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Daily Check-In Reminder",
+       "benefits": "Daily Check-In Reminder",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "DailyCheckInReminder"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ]
+      },
+      {
+       "label": "Open a New Investment Account",
+       "ireaId": "OpenANewInvestmentAccount",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Open a New Investment Account",
+       "benefits": "Open a New Investment Account",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Open a New Investment Account"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Is customer active (Customer.IsCustomerActive) is true",
+          "E2: Count of investment accounts (Customer.NumInvestmentAccount) is equal to 0",
+          "E3: CreditScore (Customer.CreditScore) is greater than 700"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: CustomerMarket (Customer.CustomerMarket) is equal to All"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Quest Completion Nudge",
+       "ireaId": "QuestCompletionNudge",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Quest Completion Nudge",
+       "benefits": "Quest Completion Nudge",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Quest Completion Nudge"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ]
+      },
+      {
+       "label": "Refer your Buddy",
+       "ireaId": "ReferYourBuddy",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Refer your Buddy",
+       "benefits": "Refer your Buddy",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Refer your Buddy"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Upgrade to Priority Banking",
+       "ireaId": "UpgradeToPriorityBanking",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Upgrade to Priority Banking",
+       "benefits": "Upgrade to Priority Banking",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Upgrade to Priority Banking"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Earn",
+     "ireaStageId": "DailyPlay",
+     "actions": [
+      {
+       "label": "Mission Completed",
+       "ireaId": "MissionCompleted",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Mission Completed",
+       "benefits": "Mission Completed",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Mission Completed"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Mission Completed Spread the Word",
+       "ireaId": "MissionCompletedSpreadTheWord",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Mission Completed Spread the Word",
+       "benefits": "Mission Completed Spread the Word",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Mission Completed Spread the Word"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Scratch Card Ready Alert",
+       "ireaId": "ScratchCardReadyAlert",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Scratch Card Ready Alert",
+       "benefits": "Scratch Card Ready Alert",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Scratch Card Ready Alert"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ]
+      },
+      {
+       "label": "Track your Progress",
+       "ireaId": "TrackYourProgress",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Track your Progress",
+       "benefits": "Track your Progress",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Track your Progress"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Track your Progress for Spread the Word",
+       "ireaId": "TrackYourProgressForSpreadTheWord",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Track your Progress for Spread the Word",
+       "benefits": "Track your Progress for Spread the Word",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Track your Progress for Spread the Word"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Scratch",
+     "ireaStageId": "Scratch",
+     "actions": [
+      {
+       "label": "This is Your First Scratch Card",
+       "ireaId": "ThisIsYourFirstScratchCard",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "This is Your First Scratch Card",
+       "benefits": "This is Your First Scratch Card",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "This is Your First Scratch Card"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Your Second Scratch Card, Keep It Up",
+       "ireaId": "YourSecondScratchCardKeepItUp",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Your Second Scratch Card, Keep It Up",
+       "benefits": "Your Second Scratch Card, Keep It Up",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Your Second Scratch Card Keep It Up"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Your Third Scratch Card, Looks Like You're a Pro",
+       "ireaId": "YourThirdScratchCardLooksLikeYoureAPro",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Your Third Scratch Card, Looks Like You're a Pro",
+       "benefits": "Your Third Scratch Card, Looks Like You're a Pro",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Your Third Scratch Card Looks Like You are a Pro"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Win",
+     "ireaStageId": "Win",
+     "actions": [
+      {
+       "label": "500 points Earned",
+       "ireaId": "PointsEarned",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "500 points Earned",
+       "benefits": "500 points Earned",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "points Earned 500"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "2000 points Earned",
+       "ireaId": "PointsEarned2000",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "2000 points Earned",
+       "benefits": "2000 points Earned",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "points Earned 2000"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "You Have a 3% Cashback Voucher on Travel Spends",
+       "ireaId": "YouHaveA3CashbackVoucherOnTravelSpends",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "You Have a 3% Cashback Voucher on Travel Spends",
+       "benefits": "You Have a 3% Cashback Voucher on Travel Spends",
+       "benefitsStatus": "label",
+       "checkAmounts": true,
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "You Have a Cashback Voucher on Travel Spends"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Fulfil",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Card Allocation Confirmation",
+       "ireaId": "CardAllocationConfirmation",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Card Allocation Confirmation",
+       "benefits": "Card Allocation Confirmation",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Card Allocation Confirmation"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ]
+      },
+      {
+       "label": "More Info on How Points Can be Redeemed",
+       "ireaId": "MoreInfoOnHowPointsCanBeRedeemed",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "More Info on How Points Can be Redeemed",
+       "benefits": "More Info on How Points Can be Redeemed",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "More Info on How Points Can be Redeemed"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Prize Reveal Notification",
+       "ireaId": "PrizeRevealNotification",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Prize Reveal Notification",
+       "benefits": "Prize Reveal Notification",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [],
+       "otherTreatments": {
+        "Mobile": "Prize Reveal Notification"
+       },
+       "channelsInIREA": [
+        "Mobile"
+       ]
+      },
+      {
+       "label": "Travel expense categories that Qualify for your Cashback voucher",
+       "ireaId": "TravelExpenseCategoriesThatQualifyForYourCashbackVoucher",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Travel expense categories that Qualify for your Cashback voucher",
+       "benefits": "Travel expense categories that Qualify for your Cashback voucher",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Travel expense categories that Qualify for your Cashback voucher"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SME Cards & Payments",
+   "ireaId": "SMECardsPayments",
+   "description": "SME Cards & Payments",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Awareness",
+     "actions": [
+      {
+       "label": "Corporate Card Reward Nudge",
+       "ireaId": "CorporateCardRewardNudge",
+       "issue": "Acquire",
+       "group": "SME_Cards",
+       "description": "Corporate Card Reward Nudge",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Corporate Card Reward Nudge"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Has BusinessCard (Customer.HasBusinessCard) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Reward Redemption Rate (Customer.RewardRedemptionRate) is less than 20"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Accounting Software Integration",
+       "ireaId": "AccountingSoftwareIntegration",
+       "issue": "Nurture",
+       "group": "SME_Digital Adoption",
+       "description": "Accounting Software Integration",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Accounting Software Integration"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "API Banking Onboarding",
+       "ireaId": "APIBankingOnboarding",
+       "issue": "Nurture",
+       "group": "SME_Digital Adoption",
+       "description": "API Banking Onboarding",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "API Banking Onboarding"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Multi-User Card Controls",
+       "ireaId": "MultiUserCardControls",
+       "issue": "Acquire",
+       "group": "SME_Cards",
+       "description": "Multi-User Card Controls",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Multi User Card Controls"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Payroll Account Setup",
+       "ireaId": "PayrollAccountSetup",
+       "issue": "Engage",
+       "group": "SME_Payment Support",
+       "description": "Payroll Account Setup",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Payroll Account Setup"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: Number of Employees (Customer.NumberOfEmployees) is greater than or equal to 1"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Has Payroll Account Linked (Customer.HasPayrollAccountLinked) is false"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Compliance Holding Flag (Customer.ComplianceHoldingFlag) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "POS Merchant Setup",
+       "ireaId": "POSMerchantSetup",
+       "issue": "Engage",
+       "group": "SME_Payment Support",
+       "description": "POS Merchant Setup",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "POS Merchant Setup"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: Business Type (Customer.BusinessType) is equal to \"Retail/Merchant\""
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Has POS Terminal (Customer.HasPOSTerminal) is false",
+          "E2: Has QR Merchant Code (Customer.HasQRMerchantCode) is false"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: NPA Flag (Customer.NPAFlag) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Bulk Salary Disbursement Setup",
+       "ireaId": "BulkSalaryDisbursementSetup",
+       "issue": "Engage",
+       "group": "SME_Payment Support",
+       "description": null,
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Bulk Salary Disbursement Setup"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "SME Credit Card",
+       "ireaId": "SMECreditCard",
+       "issue": "Acquire",
+       "group": "SME_Cards",
+       "description": "SME Credit Card",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "SME Credit Card"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: KYCStatus (Customer.KYCStatus) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Has BusinessCard (Customer.HasBusinessCard) is false"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SME Digital Banking & Cash Flow",
+   "ireaId": "SMEDigitalBankingCashFlow",
+   "description": "SME Digital Banking & Cash Flow",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Awareness",
+     "actions": [
+      {
+       "label": "Tax Filing Reminder",
+       "ireaId": "TaxFilingReminder",
+       "issue": "Nurture",
+       "group": "SME_Digital Adoption",
+       "description": "Tax Filing Reminder",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Tax Filing Reminder"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IS GST Registered (Customer.ISGSTRegistered) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: GST Filing Complete (Customer.GSTFilingComplete) is false",
+          "E2: Days To GST Deadline (Customer.DaysToGSTDeadline) is less than or equal to 7"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Compliance Holding Flag (Customer.ComplianceHoldingFlag) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Bulk Payment Upload Nudge",
+       "ireaId": "BulkPaymentUploadNudge",
+       "issue": "Nurture",
+       "group": "SME_Digital Adoption",
+       "description": "Bulk Payment Upload Nudge",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Bulk Payment Upload Nudge"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: Digital Banking Enrolled (Customer.DigitalBankingEnrolled) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Manual Payment Count in 30 days (Customer.ManualPaymentCountIn30Days) is greater than or equal to 15",
+          "E2: Bulk Upload Used (Customer.BulkUploadUsed) is false"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Compliance Holding Flag (Customer.ComplianceHoldingFlag) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Cash Flow Insight Alert",
+       "ireaId": "CashFlowInsightAlert",
+       "issue": "Nurture",
+       "group": "SME_Digital Adoption",
+       "description": "Cash Flow Insight Alert",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Cash Flow Insight Alert"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: Digital Banking Enrolled (Customer.DigitalBankingEnrolled) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Monthly Cash Flow Variance in 60days (Customer.MonthlyCashFlowVarianceIn60days) is greater than 25"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Digital Invoicing Activation",
+       "ireaId": "DigitalInvoicingActivation",
+       "issue": "Nurture",
+       "group": "SME_Digital Adoption",
+       "description": "Digital Invoicing Activation",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Digital Invoicing Activation"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SME Lending & Working Capital",
+   "ireaId": "SMEBusinessBanking",
+   "description": "SME Lending & Working Capital",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "Invoice Discounting Offer",
+       "ireaId": "InvoiceDiscountingOffer",
+       "issue": "Acquire",
+       "group": "SME_CrossSell",
+       "description": "Invoice Discounting Offer",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Invoice Discounting Offer"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: KYCStatus (Customer.KYCStatus) is true",
+          "E3: IS GST Registered (Customer.ISGSTRegistered) is true"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: NPA Flag (Customer.NPAFlag) is false",
+          "E2: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Term Loan Top-Up Nudge",
+       "ireaId": "TermLoanTopUpNudge",
+       "issue": "Acquire",
+       "group": "SME_CrossSell",
+       "description": null,
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Term Loan TopUp Nudge"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Trade Finance / LC Nudge",
+       "ireaId": "TradeFinanceLCNudge",
+       "issue": "Acquire",
+       "group": "SME_CrossSell",
+       "description": null,
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "TradeFinanceLCNudge"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Working Capital Offer",
+       "ireaId": "WorkingCapitalOffer",
+       "issue": "Acquire",
+       "group": "SME_Lending",
+       "description": "Working Capital Offer",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Working Capital Offer"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: KYCStatus (Customer.KYCStatus) is true",
+          "E3: Business Vintage Months (Customer.BusinessVintageMonths) is greater than or equal to 6"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Has Working Capital Facility (Customer.HasWorkingCapitalFacility) is false",
+          "E2: Annual Turnover (Customer.AnnualTurnover) is greater than or equal to 500000"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: NPA Flag (Customer.NPAFlag) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Overdraft Facility Offer",
+       "ireaId": "OverdraftFacilityOffer",
+       "issue": "Acquire",
+       "group": "SME_Lending",
+       "description": "Overdraft Facility Offer",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Overdraft Facility Offer"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: KYCStatus (Customer.KYCStatus) is true",
+          "E3: Business Vintage Months (Customer.BusinessVintageMonths) is greater than or equal to 3"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Has Overdraft Facility (Customer.HasOverdraftFacility) is false",
+          "E2: Monthly Cash Flow Variance (Customer.MonthlyCashFlowVariance) is greater than 20"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Missed Payment In Last 90 Days (Customer.MissedPaymentInLast90Days) is false"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SME Loyalty & Protection",
+   "ireaId": "SMELoyaltyProtection",
+   "description": "SME Loyalty & Protection",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Awareness",
+     "actions": [
+      {
+       "label": "Business Insurance Renewal Reminder",
+       "ireaId": "BusinessInsuranceRenewalReminder",
+       "issue": "Retain",
+       "group": "SME_Loyalty Rewards",
+       "description": "Business Insurance Renewal Reminder",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Business Insurance Renewal Reminder"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Has Business Insurance (Customer.HasBusinessInsurance) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Days To Insurance Renewal (Customer.DaysToInsuranceRenewal) is equal to 30"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Compliance Holding Flag (Customer.ComplianceHoldingFlag) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "SME Advisory Session Booking",
+       "ireaId": "SMEAdvisorySessionBooking",
+       "issue": "Retain",
+       "group": "SME_Loyalty Rewards",
+       "description": "SME Advisory Session Booking",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "SME Advisory Session Booking"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Business Health Check-In",
+       "ireaId": "BusinessHealthCheckIn",
+       "issue": "Retain",
+       "group": "SME_Loyalty Rewards",
+       "description": "Business Health Check-In",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Business Health CheckIn"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: Relationship length in days (Customer.RelationshipLengthDays) is greater than or equal to 180"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Days Since Last Health Check (Customer.DaysSinceLastHealthCheck) is greater than or equal to 180"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Business Insurance",
+       "ireaId": "BusinessInsurance",
+       "issue": "Retain",
+       "group": "SME_Loyalty Rewards",
+       "description": "Business Insurance",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Business Insurance"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Decision",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Referral Reward for SME",
+       "ireaId": "ReferralRewardForSME",
+       "issue": "Retain",
+       "group": "SME_Loyalty Rewards",
+       "description": "Referral Reward for SME",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Referral Reward for SME"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "SME Anniversary",
+       "ireaId": "SMEAnniversary",
+       "issue": "Retain",
+       "group": "SME_Loyalty Rewards",
+       "description": "SME Anniversary",
+       "benefits": null,
+       "benefitsStatus": "empty",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "SME Anniversary"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E2: Relationship length in days (Customer.RelationshipLengthDays) is greater than or equal to 365"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is Account Anniversary Month (Customer.IsAccountAnniversaryMonth) is true"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: NPA Flag (Customer.NPAFlag) is false"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Transaction & Digital Deepening",
+   "ireaId": "TransactionDigitalDeepening",
+   "description": "Transaction & Digital Deepening",
+   "stages": [
+    {
+     "name": "Low Digital",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "Cashback on Digital Txn",
+       "ireaId": "CashbackOnDigitalTxn",
+       "issue": "Nurture",
+       "group": "Financial Health",
+       "description": "Cashback on Digital Txn",
+       "benefits": "Cashback on Digital Txn",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Cashback on Digital Txn"
+       ],
+       "otherTreatments": {
+        "Mobile": "Cashback on Digital Txn"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Active",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "Super-App Wallet Link",
+       "ireaId": "SuperAppWalletLink",
+       "issue": "Acquire",
+       "group": "Cross_Sell",
+       "description": "Super-App Wallet Link",
+       "benefits": "Super-App Wallet Link",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "SuperApp Wallet Link"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "QR Spend Challenge",
+       "ireaId": "QRSpendChallenge",
+       "issue": "Nurture",
+       "group": "Digital Adoption",
+       "description": "QR Spend Challenge",
+       "benefits": "QR Spend Challenge",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "QRSpendChallenge"
+       ],
+       "otherTreatments": {
+        "Mobile": "QR Spend Challenge"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Engaged",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Bill Pay Reminder & Setup",
+       "ireaId": "BillPayReminderSetup",
+       "issue": "Engage",
+       "group": "Payment Support",
+       "description": "Bill Pay Reminder & Setup",
+       "benefits": "Bill Pay Reminder & Setup",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "Bill Pay Reminder Setup"
+       ],
+       "channelsInIREA": [
+        "Web"
+       ]
+      },
+      {
+       "label": "Digital Statement Opt-In",
+       "ireaId": "DigitalStatementOptIn",
+       "issue": "Nurture",
+       "group": "Digital Adoption",
+       "description": "Digital Statement Opt-In",
+       "benefits": "Digital Statement Opt-In",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "DigitalStatementOptIn"
+       ],
+       "otherTreatments": {
+        "Mobile": "Digital Statement Opt In"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wealth Management & Advisory",
+   "ireaId": "WealthManagementAdvisory",
+   "description": "Wealth Management & Advisory",
+   "stages": [
+    {
+     "name": "Awareness",
+     "ireaStageId": "Start",
+     "actions": [
+      {
+       "label": "FD Maturity Reinvestment",
+       "ireaId": "FDMaturityReinvestment",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "FD Maturity Reinvestment",
+       "benefits": "FD Maturity Reinvestment",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "FDMaturityReinvestment"
+       ],
+       "otherTreatments": {
+        "Mobile": "FD Maturity Reinvestment",
+        "Push": "FD Maturity Reinvestment",
+        "SMS": "FDMaturityReinvestment",
+        "WhatsApp": "FD Maturity Reinvestment",
+        "CallCenter": "FDMaturityReinvestment"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "Push",
+        "SMS",
+        "WhatsApp",
+        "CallCenter"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Is customer active (Customer.IsCustomerActive) is true",
+          "E2: Count of deposit accounts (Customer.NumDepositAccount) is greater than 1",
+          "E3: DepositMaturityWindow (Customer.DepositMaturityWindow) is in list \"10\",\"20\""
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: CustomerMarket (Customer.CustomerMarket) is equal to All"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Consideration",
+     "ireaStageId": "Consideration",
+     "actions": [
+      {
+       "label": "SIP / Regular Investment",
+       "ireaId": "SIPRegularInvestment",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "SIP / Regular Investment",
+       "benefits": "SIP / Regular Investment",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "SIPRegularInvestment"
+       ],
+       "otherTreatments": {
+        "Mobile": "SIP Regular Investment",
+        "Push": "SIP Regular Investment"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "Push"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Planning",
+     "ireaStageId": "Planning",
+     "actions": [
+      {
+       "label": "Goal-Based Planning Prompt",
+       "ireaId": "GoalBasedPlanningPrompt",
+       "issue": "Nurture",
+       "group": "Wealth Adoption",
+       "description": "Goal-Based Planning Prompt",
+       "benefits": "Goal-Based Planning Prompt",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "GoalBasedPlanningPrompt"
+       ],
+       "otherTreatments": {
+        "Mobile": "Goal Based Planning Prompt"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ]
+      },
+      {
+       "label": "Portfolio Health Check",
+       "ireaId": "PortfolioHealthCheck",
+       "issue": "Nurture",
+       "group": "Wealth Adoption",
+       "description": "Portfolio Health Check",
+       "benefits": "Portfolio Health Check",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "PortfolioHealthCheck"
+       ],
+       "otherTreatments": {
+        "Mobile": "Portfolio Health Check"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Advisory",
+     "ireaStageId": "Advisory",
+     "actions": [
+      {
+       "label": "Market Opportunity Alert",
+       "ireaId": "MarketOpportunityAlert",
+       "issue": "Nurture",
+       "group": "Wealth Adoption",
+       "description": "Market Opportunity Alert",
+       "benefits": "Market Opportunity Alert",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "MarketOpportunityAlert"
+       ],
+       "otherTreatments": {
+        "Mobile": "Market Opportunity Alert",
+        "Push": "Market Opportunity Alert"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "Push"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Net wealth (Customer.NetWealth) is greater than 500000",
+          "E2: MonthlyAvgBalance (Customer.MonthlyAvgBalance) is greater than 100000"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\"",
+          "E2: CLV designation (Customer.CLV) is in list \"High\""
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: BereavementMarker (Customer.BereavementMarker) is false"
+         ]
+        }
+       }
+      },
+      {
+       "label": "Tax-Optimisation Reminder",
+       "ireaId": "TaxOptimisationReminder",
+       "issue": "Acquire",
+       "group": "Wealth and Investment",
+       "description": "Tax-Optimisation Reminder",
+       "benefits": "Tax-Optimisation Reminder",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "TaxOptimisationReminder"
+       ],
+       "otherTreatments": {
+        "Mobile": "Tax Optimization Reminder",
+        "WhatsApp": "Tax Optimisation Reminder"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "WhatsApp"
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Net wealth (Customer.NetWealth) is greater than 500000",
+          "E2: MonthlyAvgBalance (Customer.MonthlyAvgBalance) is greater than 100000"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\"",
+          "E2: CLV designation (Customer.CLV) is equal to High"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: BereavementMarker (Customer.BereavementMarker) is false"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Advocacy",
+     "endStage": true,
+     "ireaStageId": "Complete",
+     "actions": [
+      {
+       "label": "Risk Profile Review",
+       "ireaId": "RiskProfileReview",
+       "issue": "Nurture",
+       "group": "Wealth Adoption",
+       "description": "Risk Profile Review",
+       "benefits": "Goal-Based Planning Prompt",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "RiskProfileReview"
+       ],
+       "otherTreatments": {
+        "Mobile": "Risk Profile Review"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile"
+       ]
+      },
+      {
+       "label": "Wealth Milestone Celebration",
+       "ireaId": "WealthMilestoneCelebration",
+       "issue": "Nurture",
+       "group": "Celebrate and Nurture",
+       "description": "Wealth Milestone Celebration",
+       "benefits": "Wealth Milestone Celebration",
+       "benefitsStatus": "label",
+       "availabilityInIREA": "Always",
+       "webTreatments": [
+        "WealthMilestoneCelebration"
+       ],
+       "otherTreatments": {
+        "Mobile": "Wealth Milestone Celebration",
+        "Push": "Wealth Milestone Celebration",
+        "WhatsApp": "Wealth Milestone Celebration"
+       },
+       "channelsInIREA": [
+        "Web",
+        "Mobile",
+        "Push",
+        "WhatsApp"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,613 @@
+---
+name: pega-cdh-mlp-instellars
+description: Guidance for configuring the Instellars Pega Customer Decision Hub (CDH) MLP. Use when someone wants to check, activate or create channels, to add business issues or groups, or to create, name, stage, verify or troubleshoot a customer journey, create an action or a treatment (web, mobile, push, SMS, WhatsApp, email or call center), add missing customer or account fields, or set eligibility, applicability or suitability rules in Pega CDH Next-Best-Action Designer.
+---
+
+# Instellars Pega CDH MLP: configuration guidance
+
+This guide is for anyone setting up customer journeys, actions and engagement rules in their own Pega Customer Decision Hub
+(CDH) application, with or without an AI assistant. Replace anything in `<angle brackets>` with your own values.
+
+**Topics covered:**
+
+- [Check and create channels](#check-and-create-channels)
+- [Create issues and groups](#create-issues-and-groups)
+- [Create a customer journey](#create-a-customer-journey)
+- [Add treatments for other channels](#add-treatments-for-other-channels)
+- [Add missing customer and account fields](#add-missing-customer-and-account-fields)
+- [Set eligibility, applicability and suitability rules](#set-eligibility-applicability-and-suitability-rules)
+
+**Tested on:** Pega Infinity 26.1.1, Customer Decision Hub '26, December 2026. Labels may differ in other versions.
+*Check and create channels*, *Create issues and groups* and *Add treatments for other channels* were only viewed, on Infinity 25.1.
+*Add missing customer and account fields* follows Pega's own instructions and hasn't been tried.
+
+---
+
+## Check and create channels
+
+A treatment needs its **channel** to exist and be active. Check this before you create any treatments.
+
+> **Seen, but not tested.** We opened these screens in an Infinity 25.1 application in December 2026 and cancelled without
+> saving. Change one channel first and check the result before you do the rest.
+
+### The channels IREA uses
+
+| Name | Identifier | Channel type | Direction |
+|---|---|---|---|
+| Web | `Web` | Web | Inbound |
+| Mobile | `Mobile` | Mobile | Inbound |
+| Inbound Call Center | `CallCenter` | Assisted | Inbound |
+| Push | `Push` | Push | Outbound |
+| SMS | `SMS` | SMS | Outbound |
+| Email | `Email` | Email | Outbound |
+| WhatsApp | `WhatsApp` | **Other** | **Outbound** |
+
+The first six normally come with CDH. WhatsApp usually has to be created. IREA also has Inbound Retail switched on, but no
+journey action uses it.
+
+### Step 1: See what is there
+
+1. Go to **Next-Best-Action → Designer** and select the **Channels** card. *Active channels* shows what is switched on. The names
+   may be cut off on a narrow screen.
+2. Next to *Don't see your channel?*, select **Configure**. If it isn't shown, select **Edit** first. The *Configurations* page opens
+   on its **Channels** tab.
+3. Find each channel you need by name **and** direction. Call center exists twice, as inbound and outbound. The status is
+   **Active** or **Inactive**.
+
+If everything you need is there and active, stop here.
+
+### Step 2: Activate a channel that is Inactive
+
+1. Select **Edit**, and check the application and ruleset shown next to it.
+2. On the channel's row, open the three-dot menu and select **Activate**. The same menu has **Delete**, so check before you click.
+
+> **This affects the whole application.** Existing actions that are available and already have a treatment in that channel may
+> start to be offered there. Look for them, and agree the change with the other teams first.
+
+### Step 3: Create a channel that is missing
+
+1. Select **Edit** if you haven't yet, then **Create channel**. The *Create custom channel* window opens.
+2. Fill in the form. For WhatsApp:
+   - **Name:** `WhatsApp`. Check that the **Identifier** is also `WhatsApp`. The pencil icon changes it.
+   - **Description:** `WhatsApp channel`
+   - **Channel type:** **Other**
+   - **Direction:** **Outbound**. This field appears after you pick the type, and **it starts as Inbound**.
+   - **Use treatment processing:** leave it ticked.
+3. Select **Submit**. If the new channel shows as Inactive, activate it as in step 2.
+
+### Step 4: Save and check
+
+1. Select **Save** once and wait for the button to change back to **Edit**. To drop your changes, select **Cancel** instead.
+2. Open the **Channels** card again and check that the channel is under *Active channels*.
+3. Go to **Content → Treatments → Create** and check that the channel is in the *Inbound* or *Outbound* submenu.
+4. **Optional rule check:** the list is stored in the decision data rule `ChannelSettings` (class `Data-Decision-Request-Customer`). An
+   active channel has `Eligible` = true. In IREA, WhatsApp has `ChannelGroup` Other, `pyDirection` Outbound and `SettingName` WhatsApp.
+
+An active channel can be used for treatments, but it can't send anything by itself. Accounts, providers and connections for push,
+SMS, email and WhatsApp are set up separately by your CDH administrator.
+
+---
+
+## Create issues and groups
+
+Every action belongs to an **issue** (the business goal, such as Acquire) and a **group** inside it (such as Lending). They must
+exist before you can create the action. They are managed on the **Business structure** tab of the Taxonomy screen.
+
+> **Seen, but not tested.** We opened these windows in an Infinity 25.1 application in December 2026 and cancelled without
+> saving. The fields and buttons are confirmed. What happens after **Apply** and **Save** is not, so add one group first and
+> check the result before adding the rest.
+
+### Before you start
+
+- Check the list first and add only what is missing. Use the exact spelling and capitals you need.
+- Choose names carefully. Pega makes an identifier from the name by removing spaces: `Credit cards` becomes `Creditcards`, and
+  `Wealth and Investment` becomes `WealthandInvestment`. Underscores stay: `SME_Cards`. Avoid long dashes (—) and other symbols.
+- The advice on access, environment, ruleset and other editors under
+  [Create a customer journey](#create-a-customer-journey) applies here too. It is the same screen and the same **Save**.
+
+### Step 1: Open the Business structure
+
+1. In the CDH portal, select **Next-Best-Action → Designer**, then the **Taxonomy** card.
+2. Stay on the first tab, **Business structure**. It lists each issue with its groups below it.
+3. Select **Edit**. A gear icon appears next to *Business structure*, and a three-dot menu on every row.
+
+### Step 2: Add a missing issue
+
+1. Select the **gear icon**. The *Configure Business Issues* window opens. Issues in use are blue with a check mark. Others are
+   grey.
+2. If the issue is in the list but grey, select it to make it active.
+3. If it isn't in the list, scroll to the bottom, select **+ Create** and type the name in the new blue box. The trash icon next
+   to it removes it again.
+4. Select **Apply**.
+
+> **Don't select an issue or group that is already blue.** That probably switches it off (not tested).
+
+### Step 3: Add the missing groups
+
+Do this once for each issue:
+
+1. On the issue's row, open the three-dot menu and select **Configure groups**. The *Configure `<Issue>` groups* window opens.
+2. If the group is in the list but grey, select it. Pega lists some groups that aren't in use yet.
+3. If it isn't in the list, scroll down, select **+ Create** and type the name. Repeat for each missing group.
+4. Select **Apply**.
+
+### Step 4: Add descriptions (optional)
+
+On the row's three-dot menu, select **Edit issue** or **Edit group**. For a group you can fill in a **Short description**, a
+**Full description**, and the names used for its actions (required, normally `Action` and `Actions`). Then select **Submit**.
+
+### Step 5: Save and check
+
+1. Check that the new issues and groups are listed, and that none has disappeared. Select **Save** once and wait until the
+   button changes back to **Edit**. To drop your changes, select **Cancel** instead.
+2. Go to **Content → Actions**, start a new action, and check that the issue and group can be picked. Then cancel.
+3. **Optional rule check:** these are the rules IREA has for its group Acquire / SME_CrossSell:
+
+| Rule | Example |
+|---|---|
+| Two classes | `<App>-SR-Acquire-SME_CrossSell` and `CDH-<App>-Acquire-SME_CrossSell` |
+| Decision data, which will hold the group's actions | `SME_CrossSell` in class `<App>-SR-Acquire-SME_CrossSell` |
+| Engagement policy filters | `NBA_Acquire_SME_CrossSell_E_Customer`, `_A_Customer`, `_S_Customer`, and the same for `_Account` |
+
+In IREA the filters were created more than an hour after the decision data, so they may not be there straight after this save.
+
+---
+
+## Create a customer journey
+
+A customer journey is a named, ordered set of stages, for example Awareness → Consideration → Decision. You create the
+journey first, then attach actions to its stages.
+
+### Before you start
+
+- **Access:** you need a login that can open the Customer Decision Hub portal and edit Next-Best-Action Designer. This guide
+  was tested with a CDH Administrator access group.
+- **Environment:** use a development environment, and check that the portal header shows the right application.
+- **Where it saves:** the Taxonomy header shows the ruleset and version, such as `<YourApp>-Artifacts: 01-01-01`. In our
+  test the journey was saved straight to that ruleset, **not** to the development branch attached to the application. If
+  your team needs changes to go through a branch or a change request, agree the process before you save.
+- **Other editors:** Save rewrites the whole journey list, so make sure nobody else is editing Taxonomy.
+
+Decide these values first:
+
+| Value | Guidance | Example |
+|---|---|---|
+| Journey name | Required. Pega generates the identifier from it, removing spaces and symbols | `Travel Insurance Cross-Sell` → `TravelInsuranceCrossSell` |
+| Description | Optional, but useful to others | `Cross-sell travel cover to existing customers` |
+| Issue / Group | The part of the business structure the journey belongs to. The Instellars MLP uses **All issues / All groups** for every journey | `All issues / All groups` |
+| Availability | Always, Never, or Within a defined time period | `Always` |
+| Stages | In order, with the final stage last | `Awareness`, `Consideration`, `Decision` |
+
+### Step 1: Open the Customer journeys screen
+
+1. Open the **Customer Decision Hub** portal. From Infinity Studio, use the **Preview App** icon in the top bar. The portal
+   opens in a new window, so allow popups.
+2. In the left menu, select **Next-Best-Action → Designer**.
+3. Select the **Taxonomy** card.
+4. Select the **Customer journeys** tab.
+5. Select **Edit**. An *Editing* label appears on the Taxonomy card.
+
+### Step 2: Add the journey
+
+1. Select **+ Add customer journey**.
+2. Enter the **Name**, and a **Description** if you want one.
+3. Under **Issue / Group**, pick the issue, then the group.
+4. Choose the **Availability**.
+5. Select **Submit**.
+
+Submit only adds the journey to your unsaved edit. Nothing is stored until you select **Save** in step 4.
+
+### Step 3: Set up the stages
+
+Expand the Issue / Group heading and scroll to your journey. New journeys are added at the bottom of the list while you are
+editing. Pega starts each one with a blank stage and an end stage called **Complete**.
+
+For Awareness → Consideration → Decision:
+
+1. Type `Awareness` in the blank stage and press **Tab**.
+2. Select **+ Add stage** on the journey's row. The new stage appears before the end stage.
+3. Type `Consideration` and press **Tab**.
+4. On the **Complete** stage, open the three-dot menu and select **Edit stage name**. Replace the text with `Decision` and
+   press **Tab**.
+
+> **Rename the Complete stage; don't delete it.** It is the journey's end stage. After renaming, Pega shows "Decision" on
+> screen but still stores the stage as `Complete`. This is expected.
+
+Repeat steps 2 and 3 for each extra stage.
+
+### Step 4: Review and save
+
+1. Check the spelling, the stage order, and that no other journey has changed.
+2. Scroll up and select **Save**. This can take up to a minute, so don't select it again or close the page.
+3. The save is finished when the **Save** button changes back to **Edit**.
+
+To drop your changes instead, select **Cancel** before saving.
+
+### Step 5: Check the result
+
+- **Taxonomy → Customer journeys:** the journey is listed with the right stages, in the right order.
+- **Engagement policy → Business structure → `<Issue>` → `<Group>`:** the journey is listed there too, with its status.
+- **Optional rule check:** open the decision data rule `JourneyStages` (class `Data-Decision-Request-Customer`). It should
+  have one new row per stage, and every row that was there before:
+
+| Field | First stage | Middle stage | End stage |
+|---|---|---|---|
+| `JourneyLabel` | TestJourney1 | TestJourney1 | TestJourney1 |
+| `pyJourney` | TestJourney1 | TestJourney1 | TestJourney1 |
+| `StageIndex` | 1 | 2 | 3 |
+| `StageLabel` | Awareness | Consideration | Decision |
+| `pyStage` | Awareness | Consideration | **Complete** |
+| `StageType` | *(not set)* | *(not set)* | **END** |
+| `pyIsPropositionActive` | Always | Always | Always |
+
+Saving also updates the timestamps on every journey and may fill blank weight settings on existing ones with defaults
+(0 for weights and duration, 1 for interval). We saw this in our test.
+
+### Step 6: Attach actions to the stages
+
+A new journey has no actions. The action must exist first, so create it if you need to.
+
+**Create the action**
+
+1. Go to **Content → Actions**, then select **Create → Action**.
+2. Enter the **Label**, then pick the **Issue** and **Group**. These are set when the action is created, so choose carefully.
+3. Under **Context**, choose where to save. The form may preselect a development branch. To save straight to the application,
+   pick **[No branch]**, then check the ruleset and version.
+4. Select **Create and open**. Fill in **Description** and **Benefits**, check **Availability**, then select **Save**.
+
+**Add a web treatment**
+
+1. On the action, open the **Treatments** tab and select **Check out**.
+2. Select **Add channel → Inbound → Web**. Hover over *Inbound* to open its submenu; clicking it closes the menu.
+3. Select **+ Create**, enter the treatment **Name**, check the **Availability**, then select **Create**. To reuse an existing
+   treatment, skip this.
+4. Search for the treatment, select **Add**, then **Apply**.
+5. Select **Save**, then **Check in**, and enter a comment. Until you check in, only you can see the change.
+
+For mobile, push, SMS and the rest, see [Add treatments for other channels](#add-treatments-for-other-channels).
+
+**Add the action to a stage**
+
+1. In Next-Best-Action Designer, select the **Engagement policy** card.
+2. Under **Business structure**, expand the issue and group, then select your journey. Check the name in the page heading.
+3. Select **Edit**. On the stage's three-dot menu, select **Add/remove actions**.
+4. Select **Add** next to the action, then **Apply**. The action appears under its stage.
+5. Select **Save**, and wait for the button to change back to **Edit**.
+
+**Check the result**
+
+| Decision data rule (class `Data-Decision-Request-Customer`) | What it should gain |
+|---|---|
+| `WebTreatments` | One row for the new treatment |
+| `OfferTreatmentsJoin` | One row linking the action and treatment, with channel `Web` |
+| `JourneyActions` | One row linking the action, journey and stage |
+
+> **An action set to Always can be offered to customers straight away.** In our test, a new action with no eligibility rules
+> was ranked first or second for all three customers we tried. Use **Never** until you are ready, or
+> [set its rules](#set-eligibility-applicability-and-suitability-rules) first.
+
+---
+
+## Add treatments for other channels
+
+A **treatment** is what the customer sees in one channel. The journey steps above cover web. Use this section for mobile, push, SMS,
+WhatsApp, email and call center. Do the work in two parts: create the treatment, then add it to its action.
+
+> **Seen, but not tested.** We opened these forms in an Infinity 25.1 application in December 2026 and closed them without
+> creating anything. Adding a web treatment to an action is tested. Doing the same for the other channels is not, so do one
+> treatment per channel first and check it.
+
+### Before you start
+
+- **The channel must be active.** See [Check and create channels](#check-and-create-channels).
+- **Every form starts with Availability set to Always.** Change it to **Never** until the content and rules are approved.
+- Creating a treatment doesn't send anything. Sending push, SMS, email or WhatsApp messages also needs channel settings,
+  such as accounts and a provider, from your CDH administrator. That isn't covered here.
+- Have the final text ready. Don't use the action's name as a customer message.
+
+### Step 1: Create the treatment
+
+Go to **Content → Treatments** and open the **Create** menu. Hover over *Inbound* or *Outbound* to open its submenu.
+
+| Channel | Create menu | You must fill in |
+|---|---|---|
+| Mobile | Inbound → Mobile | Name |
+| Call center | Inbound → Inbound Call Center | Name |
+| Push | Outbound → Push | Name, **Push message** |
+| WhatsApp | Outbound → WhatsApp | Name, **Template type** `DB`, and the template `WhatsAppTemplate` |
+| SMS | Outbound → SMS → Internal | Description, issue, group, then the message |
+| Email | Outbound → Email → Internal | Description, issue, group, then the subject and body |
+
+**Mobile, call center, push and WhatsApp** use one form:
+
+1. Enter the **Name** and set **Availability** to **Never**.
+2. Fill in the required content. Image address, click-through link, placement and language are optional where the form has them.
+3. For WhatsApp, scroll to **Content** and set **Template type** to **DB**. Select the gear icon next to *DB template*, select
+   **Add** next to `WhatsAppTemplate`, then **Apply**. If it isn't listed, see
+   [The WhatsApp database template](#the-whatsapp-database-template).
+4. Select **Create**. To drop the form, select the **X** instead.
+
+**SMS and email** are separate records, so they take more steps:
+
+1. Enter a short description. Pega makes the identifier from it. Pick the same **Issue** and **Group** as the action.
+2. Under **Context**, check the branch, ruleset and version.
+3. Select **Create and open**. To drop it, select **Cancel** instead.
+4. On the **Content** tab, enter the SMS message, or the email subject and body. The SMS editor counts down the remaining
+   characters, and the limit appears to be 160. Paste as plain text: several IREA messages contain hidden formatting copied
+   from a slide.
+5. On the **Details** tab, set **Availability** to **Never**. Then select **Save**, and **Check in** if the button is shown.
+
+### The WhatsApp database template
+
+WhatsApp treatments in Instellars use the **database template** `WhatsAppTemplate`. It doesn't send anything itself. For each
+customer who gets the action, Pega writes one row to a database table, and a separate job sends it.
+
+> **The customer sees the action's Benefits text as the message.** Write it for the customer, and fill it in on the action. The
+> template has no text of its own.
+
+**Check whether it exists.** Go to **Content → Treatments** and open the **Database** tab. If it isn't visible, use the arrow at the
+right end of the tabs. If `WhatsAppTemplate` is listed, use it and don't change it: all WhatsApp treatments share it.
+
+**If it is missing,** create it once. **Don't create the database table yourself.** According to Pega support, Pega creates it from the
+template's fields, with extra columns of its own, and a table made by hand can make the template fail. This happens when the
+template is first used, not necessarily when you save it. Pega's database user needs permission to create tables.
+
+1. Select **Create → Database** and enter `WhatsAppTemplate` as the description. Leave Issue and Group empty, as in IREA.
+2. Check the branch and ruleset under **Context**, then select **Create and open**.
+3. On the **Definition** tab, set the database, the table and the writing option **Append to existing data**. IREA uses database
+   `ExternalMKTData`, which is part of the standard CDH installation, and table `WHATSAPPOUT`. If a table with that name already
+   exists, use a new name. Leave *Finalize template after Action initiation* unticked.
+4. On the **Fields** tab, add the fields below. Pega names the table's columns after them. Keep the spelling `IWssue` and `WGrroup`, because
+   the job that sends the messages in IREA may look for those names.
+5. On the **Finalize** tab, leave the schedule off, as in IREA. Then select **Save**, and **Check in** if the button is shown.
+
+| Field | Value |
+|---|---|
+| `WCustomerId` | `.Customer.CustomerID` |
+| `WPhoneNo` | `.Customer.PrimaryMobilePhone` |
+| `IWssue` | `.OfferData.pyIssue` |
+| `WGrroup` | `.OfferData.pyGroup` |
+| `WOfferName` | `.OfferData.pyName` |
+| `WMessage` | `.OfferData.Benefits` (the message) |
+| `WProcessed` | Text `"N"` |
+| `WStatus` | Text, empty |
+| `WInteractionId` | `.OfferData.pxInteractionID` |
+| `WMessageId` | Text, empty |
+
+In IREA, the background job `WhatsAppNotification` is meant to send the rows. The job and the WhatsApp connection behind it
+aren't part of this guide. The CDH administrator must set them up before any message can go out.
+
+### Step 2: Add it to the action
+
+1. On the action, open the **Treatments** tab and select **Check out**.
+2. Select **Add channel**, then the same channel as in step 1.
+3. Search for the treatment, select **Add**, then **Apply**.
+4. Repeat for the action's other channels, then select **Save** and **Check in**.
+
+### Step 3: Check the result
+
+Each channel has two decision data rules in class `Data-Decision-Request-Customer`. Both should gain one row:
+
+| Channel | Treatments | Links to actions |
+|---|---|---|
+| Mobile | `MobileTreatments` | `MobileTreatmentsJoin` |
+| Push | `PushTreatments` | `PushTreatmentsJoin` |
+| SMS | `SMSTreatments` | `SMSTreatmentsJoin` |
+| Email | `EmailTreatments` | `EmailTreatmentsJoin` |
+| WhatsApp | `OtherTreatments` | `OtherTreatmentsJoin` |
+| Call center | `AssistTreatments` | `AssistTreatmentsJoin` |
+
+An SMS message is stored in its own rule of type `Rule-Obj-Corr-SMS`, in class `CDH-<App>-<Issue>-<Group>`.
+
+### Channel treatment eligibility
+
+Each channel's tab under **Content → Treatments** has a **Channel treatment eligibility** box. A rule set there applies to every
+treatment in that channel that has **Apply** ticked. In IREA only push has one, `HasOptInPushNotification`, which checks that the
+customer agreed to push messages. Changing it affects existing treatments too, so agree it with the other teams first.
+
+---
+
+## Add missing customer and account fields
+
+A rule can only use a field that exists on the customer or on their accounts. Pega calls a field a **property**. Use this section
+when a field you need isn't there.
+
+> **Not tested by Instellars.** These steps follow two Pega Academy exercises,
+> [for Infinity '26](https://academy.pega.com/challenge/adding-new-property-existing-entity/v7) and
+> [for '25](https://academy.pega.com/challenge/use-case-adding-new-property-existing-entity/v5). Add one field first and check it.
+
+### Before you start
+
+- **You need developer access.** Fields are added in Dev Studio (called Infinity Studio in '26), not in the CDH portal. If you
+  don't have it, give your administrator the list of fields.
+- **Look for the field first, including inherited ones.** Many fields, such as Age and Credit score, come with Pega's
+  *1:1 Financial Services Data Model* component. If most of those are missing, ask your administrator to add the component
+  instead of creating them one by one.
+- **Look for the same thing under another name.** If the customer record already has it, use that field in the rule.
+- **Get the type right.** It can't normally be changed after the first save. Use Decimal or Integer for anything compared with a
+  number, Date or DateTime for dates, and TrueFalse for yes or no.
+- **Create it in your own customer or account class,** for example `<Org>-<App>-Data-Customer`. Never change Pega's classes.
+
+### Step 1: Add the field and its column
+
+1. In Dev Studio, open **Data types** (*Data Objects* in '26) and select **Customer**, or **Account** for an account field.
+2. Open the **Records** tab. Under *Source*, open **Actions** and select **Edit Columns**.
+3. Add a row with the field's name and type, then select **Submit**. This creates the database column and the Pega property.
+
+If *Edit Columns* isn't offered, the table is managed elsewhere. The administrator then adds the column, and the property is created
+with **Create → Data Model → Property** in the customer class.
+
+### Step 2: Map the column
+
+1. From the customer data type, open the **class record** and then its **External Mapping** tab.
+2. Add a row: the column name in lower case, and the property name with a dot in front, for example `kycstatus` and `.KYCStatus`.
+3. Save. On the **General** tab, select **Test connection** and check that there are no errors.
+
+Change only your own rows. Every customer is read through this record, so a mistake here affects the whole application.
+
+### Step 3: Make it available in rules
+
+1. Go to **Configure → Application → Inventory → Relevant Records** and select the customer or account class.
+2. Add the new property as a relevant record for the engagement rules that need it.
+3. In the CDH portal, open an action's **Engagement policy** tab, start a condition and check that the field is in the list. Cancel.
+
+### Step 4: Check that it has data
+
+A new field is **empty for every customer** until your data feed, or the channel that calls Pega, fills it.
+
+| Field type | While it has no data | What the rule does |
+|---|---|---|
+| TrueFalse | Counts as **false** | *is true* removes everyone. ***is false* lets everyone through** |
+| Number, text or date | Blank | Usually removes everyone, but don't rely on it |
+
+> **Important:** rules such as *Is fraud case open is false* or *NPA flag is false* protect customers. With an empty field they pass
+> for everyone, including the people they should stop. Keep the action set to **Never** until the field has real data.
+
+---
+
+## Set eligibility, applicability and suitability rules
+
+These rules decide which customers an action can be offered to. Together with the contact policy, they make up the action's
+**engagement policy**.
+
+| Rule | Question it answers | Insurance example |
+|---|---|---|
+| **Eligibility** | Does the customer qualify for this action? | The customer must be at least 18 |
+| **Applicability** | Is the action relevant to them right now? | Leave out customers who already have this cover |
+| **Suitability** | Is it appropriate, and in their interest? | Don't offer extra cover to someone behind on premiums |
+
+The **contact policy** is separate. It limits how often an action is shown, and isn't covered here.
+
+### Choose where to set the rule
+
+| Level | Applies to | Where |
+|---|---|---|
+| **Action** | One action | The action's **Engagement policy** tab |
+| **Group** | Every action in the group, or only its customer or product actions | Next-Best-Action Designer → **Engagement policy** |
+
+Each action also inherits its group's rules by default. Put shared rules on the group, and only the exceptions on the action.
+
+Before you start, write each rule as field, comparison and value, for example "Age, at least, 18".
+If the field doesn't exist, see [Add missing customer and account fields](#add-missing-customer-and-account-fields).
+Then check that your customers have values for it:
+
+1. Go to **Data → Profile Data Sources** and open **Customer**.
+2. Open the **Records** tab and find the field's column.
+
+> **Check this first.** In our test, Age was blank for every customer, so the rule `Age is equal to 30` removed the action for
+> all of them. Not every column can be used in a rule either: Customer ID was not in the rule's field list.
+
+### Update one action
+
+1. Go to **Content → Actions** and open the action.
+2. Open the **Engagement policy** tab, then select **Check out**. The **+** buttons appear only after you check out.
+3. Next to **Eligibility**, **Applicability** or **Suitability**, select **+**. All three work the same way.
+4. Look at **Inherited from `<Group>`**. It shows the group's rules. Keep **Apply** selected to use them as well as your own.
+5. Fill in the condition from left to right:
+   1. **Context:** what the rule looks at, such as `Customer`.
+   2. **Field:** open the list, select **Fields**, then pick one. Each field shows its data type. The search box didn't filter
+      the list in our test, so you may need to scroll.
+   3. **Comparison:** starts as `is equal to`. Pick the one you need.
+   4. **Value:** the value to compare with.
+6. To add another condition, select **+** at the end of the row. Conditions are joined with **and**; use the dropdown between
+   the rows to change that. To remove a condition, select its trash icon.
+7. Repeat for the other rule types.
+8. Select **Save**, then **Check in**, and enter a comment. Until you check in, only you can see the change.
+
+To drop your changes, select **Discard** instead of checking in.
+
+The section's three-dot menu also has **Save to library** and **Clear all criteria**, which removes every condition in that
+section.
+
+#### What we tested
+
+We saved and checked in one Eligibility rule, `Age is equal to 30`, then removed it:
+
+| Step | Customers offered the action |
+|---|---|
+| No rules | 8 of 8 |
+| Rule checked in | 0 of 8, because Age was blank for all of them |
+| Rule cleared and saved, but not checked in | 0 of 8 |
+| Cleared rule checked in | 8 of 8 |
+
+Changes took effect at check-in, with no other publishing step, and no other offers were lost.
+
+> **Not tested:** a rule that some customers pass and others fail, comparisons other than `is equal to`, changing the **and**
+> dropdown, and checked-in Applicability or Suitability rules.
+
+### Update a whole group
+
+1. In Next-Best-Action Designer, select the **Engagement policy** card.
+2. Under **Business structure**, expand the issue and select the group.
+3. Expand **All actions**, **Customer actions** or **Product actions**. Each has its own rules, and the customer and product
+   rows show how many actions they cover.
+4. **Not tested:** select **Edit**, add the conditions, then select **Save**.
+
+Group rules affect every action they cover, so check that list before you save.
+
+### Check the result
+
+1. Reopen the action and confirm the conditions are correct.
+2. Test with at least two customers: one who meets the rules and one who doesn't. Only the first should be offered the action.
+   Try values on the boundary too, such as a customer aged exactly 18.
+3. Optionally, look at the generated proposition filter rules. There is one per group for each rule type and context, with a
+   row for each action that has an entry:
+
+| Rule type | Filter rule name | Example |
+|---|---|---|
+| Eligibility | `NBA_<Issue>_<Group>_E_<Context>` | `NBA_Nurture_DigitalAdoption_E_Customer` |
+| Applicability | `NBA_<Issue>_<Group>_A_<Context>` | `NBA_Nurture_DigitalAdoption_A_Customer` |
+| Suitability | `NBA_<Issue>_<Group>_S_<Context>` | `NBA_Nurture_DigitalAdoption_S_Customer` |
+
+Pega generates these rules and several actions share each one, so change them through the screens above, not directly.
+
+---
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| The portal doesn't open from Infinity Studio | Allow popups for your Pega site, then try again |
+| No **Edit** button, or journeys are read-only | Check your access. Also check the When rule `AreJourneysEnabledInOpsManager`: when it is true, journeys can only be edited in the **Operations Manager** portal |
+| The new journey isn't visible after **Submit** | Expand the Issue / Group heading and scroll to the bottom of the list |
+| The end stage is stored as `Complete` | Expected. `StageLabel` holds the name shown on screen |
+| The journey is active but has no effect | It has no actions yet. See step 6 |
+| There is no **+** next to Eligibility, Applicability or Suitability | Check out the action first |
+| The action is offered to nobody | Check its availability and treatment, then its own rules and the rules inherited from its group. Also check that the fields in the rule have values: in our test, a blank field failed the condition |
+| The action is offered to everyone | Check that the change was checked in, and that the action or its group has conditions |
+| Save keeps spinning | Wait at least a minute. If it still hasn't finished, open the portal again in another tab and check whether the journey was saved before you retry |
+
+---
+
+## For AI assistants
+
+- **Use the portal steps above to create or change journeys.** The Infinity Authoring plugin 0.2.4 has no guidance for
+  customer journeys, and `Rule-Decision-DecisionParameters` is not among its supported rule types. Do not use its
+  `create-rule` or `update-rule` tools on `JourneyStages`, `JourneyActions`, `ChannelSettings` or the `...Treatments` and `...TreatmentsJoin` rules: each one holds
+  entries for the whole application.
+- **The plugin can read the rules.** Find `JourneyStages` with `search`, then use `get-rule` with `detail="full"` before and
+  after the change. Compare the rows to confirm that only the intended ones were added.
+- **Let the user sign in.** Never ask for or enter their password.
+- **Use a tab you can control.** If the portal opens in a popup you can't control, open it in a regular browser tab.
+- **Use the portal for engagement rules too.** Change them on the action or group page, not in the generated
+  `NBA_..._E_`, `_A_` and `_S_` filter rules, which hold entries for several actions.
+- **Get a clear yes before selecting Save.** Show the journey name, Issue / Group, availability, stages, and the ruleset shown
+  on screen. Say if it won't go into a branch.
+- **Report what you checked** and anything else that the save changed.
+
+To use this file as a Claude skill, copy it to `.claude/skills/pega-cdh-mlp-instellars/SKILL.md` in your project.
+
+## Request template
+
+Copy this, fill it in, and give it to your CDH administrator or AI assistant:
+
+```text
+Create a customer journey in Pega CDH.
+Application and version: <app name> <version>
+Journey name: <name>
+Description: <optional>
+Issue / Group: <All issues / All groups, or a specific one>
+Availability: <Always | Never | dates>
+Stages, in order: <stage 1>, <stage 2>, <end stage>
+Actions per stage: <optional; they must already exist>
+```
