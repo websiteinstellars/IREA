@@ -46,7 +46,6 @@ CONSENT_PATTERN = re.compile(r"consent|opt_?in|optout|opt_?out|donotcontact|\bdn
 # Pairs of boolean properties that should never both be true for one customer.
 EXCLUSIVE_TRUE_PAIRS = [("IsProspect", "IsCustomerActive")]
 OUTBOUND_CHANNELS = {"SMS", "Push", "WhatsApp", "Email", "Viber", "DirectMail", "Outbound"}
-FUZZY_MATCH = 0.85
 
 DIMENSION_WEIGHTS = [
     ("Eligibility and guardrails", 0.20),
@@ -239,33 +238,22 @@ def run_checks(actions, treatments, ep, cp, global_type):
         act_flags[a["_idx"]].append((cid, detail))
 
     # ---- treatment -> action mapping
-    # The catalog's own mapping is trusted: a treatment belongs to the action named in its Action
-    # column. Only a treatment whose Action is blank (or not in the catalog) falls back to its name.
+    # The catalog's own mapping is trusted and is the only link used: a treatment belongs to the action
+    # named in its Action column. There is no fallback to the treatment name; a treatment whose Action
+    # is blank, or names an action that is not in the catalog, is an orphan.
     by_path = {}
     for a in actions:
         if not blank(a["_path"]):
             by_path.setdefault(norm(a["_path"]), a)
-    by_key = {norm(a["_name"]): a for a in actions}
-    keys = list(by_key)
-
-    def by_name(t):
-        k = norm(t.get("Treatment", ""))
-        if k in by_key:
-            return by_key[k], "exact"
-        best = difflib.get_close_matches(k, keys, n=1, cutoff=FUZZY_MATCH)
-        return (by_key[best[0]], "approx") if best else (None, "")
 
     for t in treatments:
         p = t.get("Action")
         if not blank(p) and norm(p) in by_path:
             t["_action"], t["_match"] = by_path[norm(p)], "Action column"
-            continue
-        act, how = by_name(t)
-        why = "Action column blank" if blank(p) else "Action not in catalog"
-        if act is not None:
-            t["_action"], t["_match"] = act, f"Name{' (approx.)' if how == 'approx' else ''} ({why})"
+        elif blank(p):
+            t["_action"], t["_match"] = None, "None (orphan: Action column blank)"
         else:
-            t["_action"], t["_match"] = None, f"None (orphan: {why.lower()}, no name match)"
+            t["_action"], t["_match"] = None, "None (orphan: Action not in catalog)"
     for a in actions:
         a["_trt"] = [t for t in treatments if t.get("_action") is a]
         a["_tch"] = {t.get("Channel ID", "") for t in a["_trt"]}
@@ -279,13 +267,12 @@ def run_checks(actions, treatments, ep, cp, global_type):
     add("1.1", "Catalog hygiene", "Duplicate action names across groups", len(dups), None, "count",
         "Lower is better", 0, 2, dups, "Rename or merge duplicates so reporting and models are not split.")
 
-    # 1.2 treatments that point at no action: the Action column names one that is not in the catalog,
-    # or is blank/unknown and the treatment name matches no action either
-    bad = [t for t in treatments
-           if t["_action"] is None or t["_match"].endswith("(Action not in catalog)")]
+    # 1.2 treatments that do not point at an action: the Action column is blank, or names an action
+    # that is not in the catalog
+    bad = [t for t in treatments if t["_match"] != "Action column"]
     for t in bad:
         trt_flags[id(t)].append(("1.2", t["_match"]))
-    add("1.2", "Catalog hygiene", "Treatments that do not point at an action in the catalog (orphans)",
+    add("1.2", "Catalog hygiene", "Treatments whose Action is blank or not in the catalog",
         len(bad), n_trt, "%", "Lower is better", 0, 0.05, [t.get("Treatment", "") for t in bad],
         "Point each treatment at its action (fill or correct its Action); delete true orphans.")
 
