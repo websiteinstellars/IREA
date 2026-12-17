@@ -85,7 +85,7 @@ to use each screen. This file decides the order of work, the checks and when to 
    If `ENGAGEMENT_RULES` is yes, do the same for the generated `NBA_..._E/A/S_...` rules of every group in the catalog.
    Also check the **customer and account fields** in `ruleFields` in the catalog, with their types:
    - **Fields the rules use,** unless `ENGAGEMENT_RULES` is no. Leave out those that only actions outside the plan use.
-   - **Additional fields** (`additionalCustomerFields`, 26, and `additionalAccountFields`, 4), if `MISSING_FIELDS` is create. No rule
+   - **Additional fields** (`additionalCustomerFields`, 27, and `additionalAccountFields`, 3), if `MISSING_FIELDS` is create. No rule
      uses them yet.
 
    For all of these:
@@ -135,15 +135,14 @@ Build the plan from the catalog, after applying `JOURNEYS` and `LEAVE_OUT`. Show
   - Say clearly that this run creates the channels and treatments only. Sending messages also needs accounts and connections
     from the CDH administrator.
 - **Customer and account fields** checked in phase 1. Show only those that need something:
-  - **To create for the rules:** name, label, type, class and the actions that need it, from `customFields`. A new lab may need up to 71.
-  - **To create as additional fields:** up to 26 for customers and 4 for accounts, with `intendedFor`. Say that no rule uses them yet,
-    and let the user leave any of them out. The account fields were not found in IREA, so ask the user to confirm their types.
+  - **To create for the rules:** name, label, type, class and the actions that need it, from `customFields`
+    (customer class) and `customAccountFields` (account class). A new lab may need up to 83.
+  - **To create as additional fields:** up to 27 for customers and 3 for accounts, with `intendedFor`. Say that no rule uses them yet,
+    and let the user leave any of them out. Two account fields, `StatementCycleDate` and `DormancyDate`, were not found in IREA, so ask the user to confirm their types.
   - **Another type or another name:** say which field you propose to use. Never change the type of an existing field.
   - **Standard fields missing:** they come with Pega's *1:1 Financial Services Data Model*. Ask the administrator to add it. Don't
     create them one by one unless the user asks for that.
   - **`structures`** (the list of accounts, and the website summary): if missing, the administrator sets them up. Never create them.
-  - **`replacedNames`:** four names used by IREA's rules don't exist there. Always use the field in `useInstead`. Don't ask, and never
-    create the old names. List the four swaps in the plan for information only.
   - **Data:** ask who will fill each new field, and when. Say clearly that creating a field doesn't give it any data.
   - Ask whether the user has developer access to Dev Studio. If not, write the list to `cdh-setup-<customer>-fields.csv` (class, name,
     label, type, length, column, actions) for the administrator, and go on with the rest.
@@ -294,17 +293,17 @@ have none in IREA, apart from `rulesForManyActions`.
 Do steps 1 to 4 during phase 2, so that the rules are part of the same plan and approval.
 
 1. **Match the fields.** Use the result of the field check in phase 1. For each field the rules use, name the matching field in the
-   customer's application, or the one to create, and say whether it has values. Swap the four names in `replacedNames` first:
-   `ConsentToEmail` becomes `HasOptInEmail`, `ConsentToSMS` becomes `HasOptInSMS`, `ComplianceHoldFlag` becomes
-   `ComplianceHoldingFlag`, and `RoundUpEnabled` becomes `IsRoundUpActive`. Keep the rest of each condition as it is. In our test, a rule on a blank field removed the action for every
-   customer.
+   customer's application, or the one to create, and say whether it has values. In our test, a rule on a blank field removed the action
+   for every customer. Some conditions compare one field with another, such as `DebtToIncomeRatio` with `DebttoIncomeLimit`: both need values.
+   - The names in `namedConditions` are When rules in IREA. If the lab doesn't have one, show its meaning in the plan and have it
+     created in Dev Studio before the rule that needs it. We haven't tested this, so check the first one before you continue.
 2. **Show the rule plan** as a table: action, rule type, IREA condition, customer's field, value to use, and status (ready, needs
    an answer, field to create, no data yet, or no matching field). Limits such as age, credit score, income and loan amount are the customer's business
    decision. Ask them to confirm each one.
    - Rules on `Customer.InstJourney` compare with a journey identifier, so use the identifier created in this application.
      That field is filled by the Instellars demo website. If the customer's channels don't send it, propose leaving that
      condition out.
-3. **Show `ruleWarnings`** (13 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
+3. **Show `ruleWarnings`** (18 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
    one, and don't create any of them without an answer.
 4. **Ask separately about `rulesForManyActions`.** They affect every action in the group, or in the application, including
    actions that were there before. Create them only if the user approves them by name.

@@ -1,7 +1,7 @@
 {
  "about": {
   "what": "All customer journeys of the Instellars IREA banking app, for recreating them in a customer CDH application. Used by Instellars_CDH_New_Customer_Setup_PROMPT.md.",
-  "source": "Read from live Pega, IREA 01.01.01 on instellars02, on 2026-12-16. No export files or website texts were used.",
+  "source": "Read from live Pega, IREA 01.01.01 on instellars02, on 2026-12-16 and checked again on 2026-12-17. No export files or website texts were used.",
   "journeys": 21,
   "stages": 73,
   "actions": 131,
@@ -181,7 +181,8 @@
   "Accounts4": "Product type is in list \"Personal Loan\" AND Is account active is true",
   "Accounts_Condition_4": "Product type is in list \"Credit Card\" AND Account description is equal to \"Recommended Card\"",
   "AccountsCondition_2": "Is account active is false OR Status is equal to \"Pending eKYC\"",
-  "AccountsCondition_3": "Product type is in list \"Current\",\"Savings\" AND Is account active is true"
+  "AccountsCondition_3": "Product type is in list \"Current\",\"Savings\" AND Is account active is true",
+  "IsNextExpectedSalaryDatePlus5DaysReached": "Current date and time is on or after NextExpectedSalaryDate plus 5 days (When rule in the customer class)"
  },
  "ruleFields": {
   "note": "The customer and account fields for a new lab, read from live IREA. Types are Pega property types. usedBy lists the actions (ireaId) whose rules use the field. A field that exists is not the same as a field with data: see the guidance file, section Add missing customer and account fields.",
@@ -198,7 +199,16 @@
      "type": "Text",
      "maxLength": 256,
      "usedBy": [
-      "InSessionLoanCalculator"
+      "InSessionLoanCalculator",
+      "ExitIntentSavePrompt"
+     ]
+    },
+    {
+     "name": "AnnualIncome",
+     "label": "Annual income",
+     "type": "Decimal",
+     "usedBy": [
+      "LifestyleCardRecommendation"
      ]
     },
     {
@@ -225,7 +235,6 @@
      "type": "Decimal",
      "usedBy": [
       "ApplicationDropOffSMSNudge",
-      "ExitIntentSavePrompt",
       "HighValueApplicationCallbackTask",
       "MortgageRateLockReminder",
       "ApplicationResumeDeepLink",
@@ -312,12 +321,51 @@
      ]
     },
     {
+     "name": "CardActivationDate",
+     "label": "CardActivationDate",
+     "type": "Date",
+     "note": "Empty = card not activated. Kept on the customer in IREA, so it holds one card only.",
+     "usedBy": [
+      "CardActivationReminder"
+     ]
+    },
+    {
+     "name": "CardDispatchDate",
+     "label": "CardDispatchDate",
+     "type": "Date",
+     "note": "Kept on the customer in IREA, so it holds one card only.",
+     "usedBy": [
+      "CardActivationReminder"
+     ]
+    },
+    {
+     "name": "CardMinIncome",
+     "label": "CardMinIncome",
+     "type": "Decimal",
+     "note": "Lowest income for the card. Must be filled for every customer, or the offers that use it will not show.",
+     "usedBy": [
+      "LifestyleCardRecommendation"
+     ]
+    },
+    {
      "name": "ChurnRiskScore",
      "label": "ChurnRiskScore",
      "type": "Integer",
      "usedBy": [
       "ChurnRiskIntervention",
       "LoyaltyRewardFeeWaiver"
+     ]
+    },
+    {
+     "name": "ComplianceHoldFlag",
+     "label": "Compliance Hold Flag",
+     "type": "TrueFalse",
+     "note": "See ruleWarnings: ComplianceHoldingFlag has the same meaning.",
+     "usedBy": [
+      "ApplicationDropOffSMSNudge",
+      "HighValueApplicationCallbackTask",
+      "MortgageRateLockReminder",
+      "ApplicationResumeDeepLink"
      ]
     },
     {
@@ -329,14 +377,28 @@
       "PayrollAccountSetup",
       "TaxFilingReminder",
       "BulkPaymentUploadNudge",
-      "BusinessInsuranceRenewalReminder",
+      "BusinessInsuranceRenewalReminder"
+     ]
+    },
+    {
+     "name": "ConsentToEmail",
+     "label": "Consent To Email",
+     "type": "TrueFalse",
+     "note": "See ruleWarnings: the standard field HasOptInEmail has the same meaning.",
+     "usedBy": [
+      "ApplicationResumeDeepLink",
+      "StalledStepEmailFollowUp"
+     ]
+    },
+    {
+     "name": "ConsentToSMS",
+     "label": "Consent To SMS",
+     "type": "TrueFalse",
+     "note": "See ruleWarnings: the standard field HasOptInSMS has the same meaning.",
+     "usedBy": [
       "ApplicationDropOffSMSNudge",
-      "ExitIntentSavePrompt",
-      "HighValueApplicationCallbackTask",
-      "MortgageRateLockReminder",
       "ApplicationResumeDeepLink"
-     ],
-     "replaces": "ComplianceHoldFlag"
+     ]
     },
     {
      "name": "CustomerMarket",
@@ -389,6 +451,17 @@
      ]
     },
     {
+     "name": "DebttoIncomeLimit",
+     "label": "Debt-to-Income Limit",
+     "type": "Decimal",
+     "note": "Highest debt-to-income ratio allowed. Must be filled for every customer, or the offers that use it will not show.",
+     "usedBy": [
+      "InSessionLoanCalculator",
+      "PreApprovedLoanOffer",
+      "FestiveRateOffer"
+     ]
+    },
+    {
      "name": "DepositMaturityWindow",
      "label": "DepositMaturityWindow",
      "type": "Text",
@@ -419,17 +492,34 @@
      "label": "ExitIntent Detected",
      "type": "TrueFalse",
      "usedBy": [
-      "ExitIntentSavePrompt",
       "DropOffReasonDiagnosticAlert",
       "StalledStepEmailFollowUp"
      ]
     },
     {
-     "name": "GSTFilingComplete",
-     "label": "GST Filing Complete",
-     "type": "TrueFalse",
+     "name": "FestiveWindowEndDate",
+     "label": "FestiveWindowEndDate",
+     "type": "Date",
+     "note": "Must be filled for every customer, or the offers that use it will not show.",
      "usedBy": [
-      "TaxFilingReminder"
+      "FestiveRateOffer"
+     ]
+    },
+    {
+     "name": "FestiveWindowStartDate",
+     "label": "FestiveWindowStartDate",
+     "type": "Date",
+     "note": "Must be filled for every customer, or the offers that use it will not show.",
+     "usedBy": [
+      "FestiveRateOffer"
+     ]
+    },
+    {
+     "name": "GestureValue",
+     "label": "Gesture Value",
+     "type": "Integer",
+     "usedBy": [
+      "ServiceRecoveryOffer"
      ]
     },
     {
@@ -438,6 +528,14 @@
      "type": "Decimal",
      "usedBy": [
       "GoalProgressCelebration"
+     ]
+    },
+    {
+     "name": "GSTFilingComplete",
+     "label": "GST Filing Complete",
+     "type": "TrueFalse",
+     "usedBy": [
+      "TaxFilingReminder"
      ]
     },
     {
@@ -474,19 +572,19 @@
      ]
     },
     {
-     "name": "HasPOSTerminal",
-     "label": "Has POS Terminal",
-     "type": "TrueFalse",
-     "usedBy": [
-      "POSMerchantSetup"
-     ]
-    },
-    {
      "name": "HasPayrollAccountLinked",
      "label": "Has Payroll Account Linked",
      "type": "TrueFalse",
      "usedBy": [
       "PayrollAccountSetup"
+     ]
+    },
+    {
+     "name": "HasPOSTerminal",
+     "label": "Has POS Terminal",
+     "type": "TrueFalse",
+     "usedBy": [
+      "POSMerchantSetup"
      ]
     },
     {
@@ -503,15 +601,6 @@
      "type": "TrueFalse",
      "usedBy": [
       "WorkingCapitalOffer"
-     ]
-    },
-    {
-     "name": "ISGSTRegistered",
-     "label": "IS GST Registered",
-     "type": "TrueFalse",
-     "usedBy": [
-      "TaxFilingReminder",
-      "InvoiceDiscountingOffer"
      ]
     },
     {
@@ -540,7 +629,6 @@
      "type": "TrueFalse",
      "usedBy": [
       "ApplicationDropOffSMSNudge",
-      "ExitIntentSavePrompt",
       "DropOffReasonDiagnosticAlert",
       "HighValueApplicationCallbackTask",
       "MortgageRateLockReminder",
@@ -579,7 +667,17 @@
      "type": "TrueFalse",
      "usedBy": [
       "EKYCCompletionNudge",
-      "WinBackAfterInactivity"
+      "WinBackAfterInactivity",
+      "ExitIntentSavePrompt"
+     ]
+    },
+    {
+     "name": "ISGSTRegistered",
+     "label": "IS GST Registered",
+     "type": "TrueFalse",
+     "usedBy": [
+      "TaxFilingReminder",
+      "InvoiceDiscountingOffer"
      ]
     },
     {
@@ -598,6 +696,14 @@
       "InSessionLoanCalculator",
       "PreApprovedLoanOffer",
       "FestiveRateOffer"
+     ]
+    },
+    {
+     "name": "IsRoundUpActive",
+     "label": "IsRoundUpActive",
+     "type": "TrueFalse",
+     "usedBy": [
+      "RoundUpSavingsActivation"
      ]
     },
     {
@@ -669,7 +775,10 @@
      "label": "Missed Payment In Last 90 Days",
      "type": "TrueFalse",
      "usedBy": [
-      "OverdraftFacilityOffer"
+      "OverdraftFacilityOffer",
+      "InSessionLoanCalculator",
+      "PreApprovedLoanOffer",
+      "FestiveRateOffer"
      ]
     },
     {
@@ -700,6 +809,26 @@
      ]
     },
     {
+     "name": "NextExpectedSalaryDate",
+     "label": "NextExpectedSalaryDate",
+     "type": "Date",
+     "usedBy": [
+      "SalaryDiversionDetection"
+     ]
+    },
+    {
+     "name": "NoRecentDecline",
+     "label": "No Recent Decline",
+     "type": "Text",
+     "maxLength": 256,
+     "note": "Holds a product name, such as Personal Loan or Credit Card. See ruleWarnings.",
+     "usedBy": [
+      "LifestyleCardRecommendation",
+      "PreApprovedLoanOffer",
+      "FestiveRateOffer"
+     ]
+    },
+    {
      "name": "NPAFlag",
      "label": "NPA Flag",
      "type": "TrueFalse",
@@ -709,14 +838,6 @@
       "InvoiceDiscountingOffer",
       "WorkingCapitalOffer",
       "SMEAnniversary"
-     ]
-    },
-    {
-     "name": "NextExpectedSalaryDate",
-     "label": "NextExpectedSalaryDate",
-     "type": "Date",
-     "usedBy": [
-      "SalaryDiversionDetection"
      ]
     },
     {
@@ -774,7 +895,6 @@
      "label": "Recent Decline Flag",
      "type": "TrueFalse",
      "usedBy": [
-      "ExitIntentSavePrompt",
       "HighValueApplicationCallbackTask"
      ]
     },
@@ -835,17 +955,12 @@
      "usedBy": [
       "StalledStepEmailFollowUp"
      ]
-    },
-    {
-     "name": "IsRoundUpActive",
-     "label": "IsRoundUpActive",
-     "type": "TrueFalse",
-     "usedBy": [
-      "RoundUpSavingsActivation"
-     ],
-     "replaces": "RoundUpEnabled"
     }
    ]
+  },
+  "customAccountFields": {
+   "note": "Account fields that the rules need and that were added for IREA. None at the moment.",
+   "items": []
   },
   "standardCustomerFields": {
    "note": "Come with the Pega component 1:1 Financial Services Data Model (class PegaCDH-Data-FS-Customer), which the customer class inherits from. If they are missing, the component is probably missing too: ask the administrator to add it instead of creating them one by one.",
@@ -892,7 +1007,10 @@
       "CreditHacks",
       "EasyCredit",
       "FlexiLoan",
-      "PersonalLoanOffer"
+      "PersonalLoanOffer",
+      "InSessionLoanCalculator",
+      "PreApprovedLoanOffer",
+      "FestiveRateOffer"
      ]
     },
     {
@@ -921,7 +1039,6 @@
      "type": "TrueFalse",
      "usedBy": [
       "ApplicationDropOffSMSNudge",
-      "ExitIntentSavePrompt",
       "MortgageRateLockReminder",
       "ApplicationResumeDeepLink",
       "StalledStepEmailFollowUp",
@@ -1011,24 +1128,6 @@
       "BusinessHealthCheckIn",
       "SMEAnniversary"
      ]
-    },
-    {
-     "name": "HasOptInEmail",
-     "type": "TrueFalse",
-     "usedBy": [
-      "ApplicationResumeDeepLink",
-      "StalledStepEmailFollowUp"
-     ],
-     "replaces": "ConsentToEmail"
-    },
-    {
-     "name": "HasOptInSMS",
-     "type": "TrueFalse",
-     "usedBy": [
-      "ApplicationDropOffSMSNudge",
-      "ApplicationResumeDeepLink"
-     ],
-     "replaces": "ConsentToSMS"
     },
     {
      "name": "HasOptInPushNotification",
@@ -1334,30 +1433,20 @@
      "allowedValues": "M/D/YYYY h:mm",
      "intendedFor": "Drop-off after 1 hour; stalled after 48 hours (inactivity check)",
      "filledBy": "Set by Pega from application events"
+    },
+    {
+     "name": "RecoveryCap",
+     "label": "Recovery Cap",
+     "type": "Integer",
+     "description": "Probably the highest value of a service recovery gesture",
+     "intendedFor": "Service Recovery Offer",
+     "note": "Added in IREA on 2026-12-17. Not from the New Fields sheet."
     }
    ]
   },
   "additionalAccountFields": {
-   "note": "From the same sheet. Planned for the account class, but not found in IREA in December 2026, so the types come from the sheet only.",
+   "note": "StatementCycleDate and DormancyDate come from the same sheet. They were planned for the account class but not found in IREA in December 2026, so their types come from the sheet only. AccountStatus exists in IREA, and its type was read there.",
    "items": [
-    {
-     "name": "CardDispatchDate",
-     "label": "CardDispatchDate",
-     "type": "Date",
-     "description": "Date the card was sent to the customer",
-     "allowedValues": "M/D/YYYY",
-     "intendedFor": "Card Activation Reminder (day 3, 10, 21 after dispatch)",
-     "filledBy": "Bank account extract"
-    },
-    {
-     "name": "CardActivationDate",
-     "label": "CardActivationDate",
-     "type": "Date",
-     "description": "Date the card was activated (blank = not activated)",
-     "allowedValues": "M/D/YYYY",
-     "intendedFor": "Card Activation Reminder eligibility and stop condition",
-     "filledBy": "Bank account extract"
-    },
     {
      "name": "StatementCycleDate",
      "label": "StatementCycleDate",
@@ -1375,6 +1464,14 @@
      "allowedValues": "M/D/YYYY",
      "intendedFor": "Dormancy Prevention Alert",
      "filledBy": "Bank account extract"
+    },
+    {
+     "name": "AccountStatus",
+     "label": "Account Status",
+     "type": "Text",
+     "maxLength": 256,
+     "note": "Exists in IREA. No rule uses it since 2026-12-17.",
+     "intendedFor": "Card Activation Reminder: leave out cards with the status Lost or Replacement in transit"
     }
    ]
   },
@@ -1404,63 +1501,16 @@
     ],
     "note": "Summary of website behaviour, filled by a separate data process in IREA. The administrator sets it up. Do not create it."
    }
-  ],
-  "replacedNames": {
-   "note": "IREA rules use these names, but no field with that name exists in IREA. Decision by Instellars: always use useInstead. The rules under journeys still show the original IREA names, so swap the name when you create the rule and keep the rest of the condition.",
-   "items": [
-    {
-     "name": "ComplianceHoldFlag",
-     "useInstead": "ComplianceHoldingFlag",
-     "type": "TrueFalse",
-     "usedBy": [
-      "ApplicationDropOffSMSNudge",
-      "ExitIntentSavePrompt",
-      "HighValueApplicationCallbackTask",
-      "MortgageRateLockReminder",
-      "ApplicationResumeDeepLink"
-     ]
-    },
-    {
-     "name": "ConsentToEmail",
-     "useInstead": "HasOptInEmail",
-     "type": "TrueFalse",
-     "usedBy": [
-      "ApplicationResumeDeepLink",
-      "StalledStepEmailFollowUp"
-     ]
-    },
-    {
-     "name": "ConsentToSMS",
-     "useInstead": "HasOptInSMS",
-     "type": "TrueFalse",
-     "usedBy": [
-      "ApplicationDropOffSMSNudge",
-      "ApplicationResumeDeepLink"
-     ]
-    },
-    {
-     "name": "RoundUpEnabled",
-     "useInstead": "IsRoundUpActive",
-     "type": "TrueFalse",
-     "usedBy": [
-      "RoundUpSavingsActivation"
-     ]
-    }
-   ]
-  }
+  ]
  },
  "ruleWarnings": [
   {
    "actions": "All Credit cards actions",
-   "warning": "The group rule requires a prospect, but CardActivationReminder and LifestyleCardRecommendation need a customer who already has a card."
+   "warning": "The group rule requires a prospect, but CardActivationReminder needs a customer who already has a card."
   },
   {
    "actions": "StalledStepEmailFollowUp",
    "warning": "Suitability requires a customer who IS financially vulnerable. Other actions require the opposite."
-  },
-  {
-   "actions": "ExitIntentSavePrompt",
-   "warning": "Eligibility requires application completion of exactly 20%."
   },
   {
    "actions": "MortgageRateLockReminder",
@@ -1483,6 +1533,10 @@
    "warning": "Shows only on day 21 of the relationship."
   },
   {
+   "actions": "BillPayAutoDebit",
+   "warning": "Eligibility accepts either digital transactions or a last app login more than 30 days ago. The login was probably meant to be within the last 30 days. As it is, it never helps: the action shows only on day 21 of the relationship."
+  },
+  {
    "actions": "DayHealthCheck",
    "warning": "Eligibility allows days 25 to 35, but applicability allows only day 30."
   },
@@ -1501,6 +1555,26 @@
   {
    "actions": "MarketOpportunityAlert, TaxOptimisationReminder, SavingsGoalSetup",
    "warning": "MonthlyAvgBalance and BereavementMarker are Text in IREA, but the rules treat them as a number and a true/false value. Create them with the types in ruleFields."
+  },
+  {
+   "actions": "CardActivationReminder",
+   "warning": "Applicability requires a dispatch date before the last 21 days, so cards sent in the last 21 days get no reminder. The plan was a reminder on day 3, 10 and 21 after dispatch."
+  },
+  {
+   "actions": "FestiveRateOffer",
+   "warning": "The start date must be before today and the end date after today, so the offer does not show on the first and last day of the festive period."
+  },
+  {
+   "actions": "LifestyleCardRecommendation, PreApprovedLoanOffer, FestiveRateOffer",
+   "warning": "NoRecentDecline is compared with a product name, although its name suggests true or false. It holds one text, so check which value the customer data sends."
+  },
+  {
+   "actions": "ServiceRecoveryOffer",
+   "warning": "Suitability compares GestureValue with a fixed 400. The new field RecoveryCap is not used by any rule. Check whether it should replace the 400."
+  },
+  {
+   "actions": "Actions that use ComplianceHoldFlag, ConsentToEmail or ConsentToSMS",
+   "warning": "Each of these fields has a twin with the same meaning: ComplianceHoldingFlag, HasOptInEmail and HasOptInSMS. Fill both the same way, or use one of them in all rules."
   }
  ],
  "treatmentContent": {
@@ -1735,25 +1809,15 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2 AND E3)",
+         "logic": "(E1)",
          "conditions": [
-          "E1: Is Application In Progress (Customer.IsApplicationInProgress) is true",
-          "E2: Application Completion Percentage (Customer.ApplicationCompletionPct) is equal to 20",
-          "E3: Compliance Hold Flag (Customer.ComplianceHoldFlag) is false"
-         ]
-        },
-        "applicability": {
-         "logic": "(E1 AND E2)",
-         "conditions": [
-          "E1: ExitIntent Detected (Customer.ExitIntentDetected) is true",
-          "E2: Application Completion Percentage (Customer.ApplicationCompletionPct) is less than 100"
+          "E1: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is in list \"Saved\",\"Started\""
          ]
         },
         "suitability": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1)",
          "conditions": [
-          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
-          "E2: Recent Decline Flag (Customer.RecentDeclineFlag) is false"
+          "E1: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is false"
          ]
         }
        }
@@ -2216,7 +2280,7 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(((E1 OR E2) AND (E3 AND E4)))",
+         "logic": "(((E1 OR E4) AND (E2 AND E3)))",
          "conditions": [
           "E1: DigitalTransactionsPerMonth (Customer.DigitalTransactionsPerMonth) is greater than or equal to 1",
           "E2: BillerCount (Customer.BillerCount) is less than 2",
@@ -3087,10 +3151,12 @@
          ]
         },
         "suitability": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1 AND E2 AND E3 AND E4)",
          "conditions": [
           "E1: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is empty",
-          "E2: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+          "E2: Missed Payment In Last 90 Days (Customer.MissedPaymentInLast90Days) is false",
+          "E3: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than Customer.DebttoIncomeLimit",
+          "E4: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
          ]
         }
        }
@@ -3116,10 +3182,17 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1 AND E2 AND E3)",
          "conditions": [
           "E1: IsCardEligible (Customer.IsCardEligible) is true",
-          "E2: Accounts (Customer.Accounts) includes >= 1 instance(s) where Accounts_Condition_4 is true (see namedConditions)"
+          "E2: Accounts (Customer.Accounts) includes = 0 instance(s) where Accounts_Condition_4 is true (see namedConditions)",
+          "E3: Annual income (Customer.AnnualIncome) is greater than or equal to Customer.CardMinIncome"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: No Recent Decline (Customer.NoRecentDecline) is in list \"Credit Card\""
          ]
         }
        }
@@ -3153,15 +3226,18 @@
          "conditions": [
           "E1: IsPreApprovedPersonalLoan (Customer.IsPreApprovedPersonalLoan) is true",
           "E2: PreApprovedLoanAmount (Customer.PreApprovedLoanAmount) is greater than 0",
-          "E3: Accounts (Customer.Accounts) includes >= 1 instance(s) where Accounts4 is true (see namedConditions)",
+          "E3: Accounts (Customer.Accounts) includes = 0 instance(s) where Accounts4 is true (see namedConditions)",
           "E4: Age (Customer.Age) is greater than 21",
           "E5: Age (Customer.Age) is less than or equal to 60"
          ]
         },
         "suitability": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2 AND E3 AND E4)",
          "conditions": [
-          "E1: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+          "E1: Missed Payment In Last 90 Days (Customer.MissedPaymentInLast90Days) is false",
+          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than Customer.DebttoIncomeLimit",
+          "E3: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)",
+          "E4: No Recent Decline (Customer.NoRecentDecline) is in list \"Personal Loan\""
          ]
         }
        }
@@ -3282,10 +3358,20 @@
           "E2: HasOptInWhatsApp (Customer.HasOptInWhatsApp) is true"
          ]
         },
-        "suitability": {
-         "logic": "(E1)",
+        "applicability": {
+         "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+          "E1: FestiveWindowStartDate (Customer.FestiveWindowStartDate) is before Today",
+          "E2: FestiveWindowEndDate (Customer.FestiveWindowEndDate) is after Today"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2 AND E3 AND E4)",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)",
+          "E2: Missed Payment In Last 90 Days (Customer.MissedPaymentInLast90Days) is false",
+          "E3: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than Customer.DebttoIncomeLimit",
+          "E4: No Recent Decline (Customer.NoRecentDecline) is in list \"Personal Loan\""
          ]
         }
        }
@@ -3404,9 +3490,17 @@
        ],
        "rules": {
         "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Credit Card\"",
+          "E2: CardDispatchDate (Customer.CardDispatchDate) is not empty",
+          "E3: CardActivationDate (Customer.CardActivationDate) is empty"
+         ]
+        },
+        "applicability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: Product type (Customer.Accounts.ProductType) is in list \"Credit Card\""
+          "E1: CardDispatchDate (Customer.CardDispatchDate) is before Last 21 days"
          ]
         }
        }
@@ -3670,6 +3764,12 @@
           "E2: LastSalaryCreditDate (Customer.LastSalaryCreditDate) is before Customer.NextExpectedSalaryDate"
          ]
         },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsNextExpectedSalaryDatePlus5DaysReached (IsNextExpectedSalaryDatePlus5DaysReached) is true"
+         ]
+        },
         "suitability": {
          "logic": "(E1)",
          "conditions": [
@@ -3743,6 +3843,12 @@
          "conditions": [
           "E1: Is in active complaint (Customer.IsInActiveComplaint) is true"
          ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Gesture Value (Customer.GestureValue) is less than or equal to 400"
+         ]
         }
        }
       }
@@ -3785,7 +3891,7 @@
         "eligibility": {
          "logic": "(E1)",
          "conditions": [
-          "E1: RoundUpEnabled (Customer.RoundUpEnabled) is false"
+          "E1: IsRoundUpActive (Customer.IsRoundUpActive) is false"
          ]
         }
        }

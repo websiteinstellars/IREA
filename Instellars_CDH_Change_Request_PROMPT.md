@@ -157,7 +157,6 @@ Show:
   groups and fields where they mean the same. Never change an existing item to match IREA.
 - The catalog's `ruleWarnings` and `rulesForManyActions` for those actions. Ask for a decision on each. A rule for many actions
   also affects the customer's existing ones.
-- The field names swapped according to `replacedNames` in `ruleFields`, for information only. Don't ask about them.
 - That most IREA actions have no real customer texts, so these are needed first.
 
 Then ask for approval to make exactly these changes. **Don't change anything until the user says yes.** The yes covers only what the
