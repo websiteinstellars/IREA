@@ -1,5 +1,7 @@
 # Set up the Instellars banking journeys for a new customer
 
+For a change in an account that already uses CDH, use `Instellars_CDH_Change_Request_PROMPT.md` instead.
+
 ## How to use this file
 
 1. Put these three files in one folder:
