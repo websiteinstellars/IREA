@@ -474,7 +474,8 @@ accounts, for example *Accounts includes = 0 instances where `IsInArrears` is tr
 such as a date plus 5 days.
 
 > **Partly tested.** We created one account When rule, *Is in arrears is true*, in Infinity 25.1 in December 2026. It was saved exactly like
-> the existing one. **Not tested:** lists of values, several conditions, date expressions, and picking the new rule in an engagement rule.
+> the existing one. **Not tested:** lists of values, several conditions, date expressions, and picking this new rule in an engagement rule. Picking
+> existing When rules there did work.
 
 ### Before you start
 
@@ -517,9 +518,9 @@ to mean "today is at least 5 days after the expected salary date":
    condition, choose the accounts first, then the count, then the rule. Cancel.
 3. If it isn't in the list, add it as a **relevant record** of its class, as in step 3 of *Add missing customer and account fields*.
 
-> **Another way:** in IREA, some account conditions have names such as `AccountsCondition_2`, which look like names Pega gave them when the
-> condition was filled in directly in the portal. If your screen lets you do that, you may not need Dev Studio for account conditions.
-> Note the name Pega gives it, and check the saved conditions in the same way.
+> **Another way:** when you add an account condition in the portal, the list of When rules also offers **[Create new condition]**. We saw
+> this option but didn't use it. With it, you may not need Dev Studio for account conditions. Pega probably chooses the name, such as
+> `AccountsCondition_2`. Note the name, and check the saved conditions in the same way.
 
 ---
 
@@ -564,12 +565,22 @@ Then check that your customers have values for it:
 4. Look at **Inherited from `<Group>`**. It shows the group's rules. Keep **Apply** selected to use them as well as your own.
 5. Fill in the condition from left to right:
    1. **Context:** what the rule looks at, such as `Customer`.
-   2. **Field:** open the list, select **Fields**, then pick one. Each field shows its data type. The search box didn't filter
-      the list in our test, so you may need to scroll.
+   2. **Field:** open the list, select **Fields**, then pick one. Each field shows its data type. Type in the search box
+      to filter the list. If a field isn't there, add it as a **relevant record** (step 3 of *Add missing customer and account fields*).
    3. **Comparison:** starts as `is equal to`. Pick the one you need.
-   4. **Value:** the value to compare with.
-6. To add another condition, select **+** at the end of the row. Conditions are joined with **and**; use the dropdown between
-   the rows to change that. To remove a condition, select its trash icon.
+   4. **Value:** the value to compare with. Select the gear icon next to it for more choices:
+
+      | To compare with | Choose |
+      |---|---|
+      | Another field, such as *Debt-to-Income Limit* | Type **Another field**, then pick the field |
+      | A period, such as *Last 60 days* | Type **Time period** (date fields only) |
+      | A list, with *is in list* or *is not in list* | Type **Custom list**, then **Add values**. Don't type quotes: Pega adds them |
+
+      True/false fields have no value: choose *is true* or *is false*.
+6. To add another condition, select **+** at the end of the row. Conditions are joined with **and**. The list at the top right
+   changes that for all rows: **Group ANDs**, **Group ORs** or **Use advanced logic**. To remove a condition, select its trash icon.
+   - **To mix and / or,** choose **Use advanced logic**. The rows get the labels E1, E2 and so on. Type the logic in **Logic string**, for
+     example `(E1 AND (E2 OR E3) AND E4)`. The labels follow the order of the rows, so add the rows in the order of your plan.
 7. Repeat for the other rule types.
 8. Select **Save**, then **Check in**, and enter a comment. Until you check in, only you can see the change.
 
@@ -578,9 +589,34 @@ To drop your changes, select **Discard** instead of checking in.
 The section's three-dot menu also has **Save to library** and **Clear all criteria**, which removes every condition in that
 section.
 
+#### Add a condition on accounts
+
+Use this for rules that count accounts, such as *no account may be in arrears*. The When rule must exist first, see
+[Create a When rule](#create-a-when-rule).
+
+1. Open the field list, select **Fields**, and select the **+** icon next to **Accounts**. The **>** icon opens its fields instead.
+2. As the comparison, choose **instances include**.
+3. Select the blue **>= 1** link. Choose the comparison and number you need, such as *is equal to* 0, then select **OK**.
+4. In **Select or create condition…**, pick the When rule. The list shows labels, and some are almost the same: IREA has
+   *Accounts condition 4*, *Accounts_Condition_4* and *Accounts4*. Check the name after saving.
+
+> **Check the count every time.** It starts at **>= 1**. For *no account in arrears* it must be **= 0**. With >= 1 you get the opposite.
+
 #### What we tested
 
-We saved and checked in one Eligibility rule, `Age is equal to 30`, then removed it:
+**Building rules from the catalog.** In December 2026 we built two catalog rules on an unused action, saved them, checked them in, and
+compared them with the original IREA rules. Then we removed them.
+
+| Rule | What it covers | Result |
+|---|---|---|
+| Eligibility of `SalaryCreditSetup` | Accounts with >= 1, *is empty*, *is before* Last 60 days, *is not in list*, and / or logic | Same conditions and logic |
+| Suitability of `FestiveRateOffer` | Accounts with = 0, *is less than* another field, *is false*, *is in list* | Same conditions and logic |
+
+- The rules of the other actions in the group didn't change.
+- Right after check-in, the **Engagement policy** tab showed no conditions, although they were saved. Wait a moment or open the action again.
+- Pega may add a pair of brackets around the logic. That changes nothing.
+
+**Effect on customers.** We saved and checked in one Eligibility rule, `Age is equal to 30`, then removed it:
 
 | Step | Customers offered the action |
 |---|---|
@@ -591,8 +627,8 @@ We saved and checked in one Eligibility rule, `Age is equal to 30`, then removed
 
 Changes took effect at check-in, with no other publishing step, and no other offers were lost.
 
-> **Not tested:** a rule that some customers pass and others fail, comparisons other than `is equal to`, changing the **and**
-> dropdown, and checked-in Applicability or Suitability rules.
+> **Not tested:** whether the right customers pass and fail these rules, because the test action was never available to anyone. Also
+> not tested: checked-in Applicability rules, though that section has the same screen.
 
 ### Update a whole group
 

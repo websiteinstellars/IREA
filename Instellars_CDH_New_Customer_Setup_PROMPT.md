@@ -323,7 +323,7 @@ Do steps 1 to 4 during phase 2, so that the rules are part of the same plan and 
    - Rules on `Customer.InstJourney` compare with a journey identifier, so use the identifier created in this application.
      That field is filled by the Instellars demo website. If the customer's channels don't send it, propose leaving that
      condition out.
-3. **Show `ruleWarnings`** (19 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
+3. **Show `ruleWarnings`** (20 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
    one, and don't create any of them without an answer.
 4. **Ask separately about `rulesForManyActions`.** They affect every action in the group, or in the application, including
    actions that were there before. Create them only if the user approves them by name.
@@ -331,9 +331,10 @@ Do steps 1 to 4 during phase 2, so that the rules are part of the same plan and 
    journey. After phase 5, do the remaining actions, one journey at a time.
    - Copy the logic (**and** / **or**) and the count in account rules exactly. `includes = 0 instance(s) where IsInArrears is
      true` means no account may be in arrears. With `>= 1` the offer would go only to customers who are in arrears.
-   - Instellars has only tested a single `is equal to` condition on this screen. The first time you use an Applicability or
-     Suitability rule, another comparison, an **or**, or a condition on accounts, check the saved result before you continue.
-     If it can't be built as approved, stop and ask.
+   - Instellars built two catalog rules on this screen and they were saved like the originals: account counts, lists, dates, another
+     field, and **and** / **or** logic. It didn't test which customers pass, or Applicability rules. After each check-in, read the
+     saved rule back and compare every condition, count and the logic with the plan. If it can't be built as approved, stop and ask.
+   - For logic that mixes **and** and **or**, choose **Use advanced logic**, add the rows in catalog order, and type the catalog's logic.
    - Check in, run the checks, and update the progress file after each action.
 
 **Never create part of a rule.** A missing condition can offer the action to the wrong customers. If a condition has no matching

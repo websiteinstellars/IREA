@@ -1587,6 +1587,10 @@
    "warning": "Targets customers without a recent salary credit, but suitability requires the salary credit flag."
   },
   {
+   "actions": "SalaryCreditSetup",
+   "warning": "Eligibility leaves out the segments Pensioner and Student, but the IREA customer data holds only Affluent, Mass, Senior and Young Professional (seen on 2026-12-17). As it is, the condition leaves nobody out. Use the segment values of the customer's own data."
+  },
+  {
    "actions": "EKYCCompletionNudge",
    "warning": "Suitability passes when there is no open fraud case OR KYC is complete. Eligibility already requires KYC not complete."
   },
