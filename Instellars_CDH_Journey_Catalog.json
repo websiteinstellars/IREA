@@ -182,7 +182,8 @@
   "Accounts_Condition_4": "Product type is in list \"Credit Card\" AND Account description is equal to \"Recommended Card\"",
   "AccountsCondition_2": "Is account active is false OR Status is equal to \"Pending eKYC\"",
   "AccountsCondition_3": "Product type is in list \"Current\",\"Savings\" AND Is account active is true",
-  "IsNextExpectedSalaryDatePlus5DaysReached": "Current date and time is on or after NextExpectedSalaryDate plus 5 days (When rule in the customer class)"
+  "AccountsCondition_4": "Account Status is in list \"Lost\",\"Replacement in transit\" AND Account type is in list \"Credit Card\"",
+  "IsNextExpectedSalaryDatePlus5DaysReached": "Current date and time is on or after NextExpectedSalaryDate plus 5 days (When rule in the customer class, made with the expression @DateTime.CurrentDateTime()>=.NextExpectedSalaryDate+5)"
  },
  "ruleFields": {
   "note": "The customer and account fields for a new lab, read from live IREA. Types are Pega property types. usedBy lists the actions (ireaId) whose rules use the field. A field that exists is not the same as a field with data: see the guidance file, section Add missing customer and account fields.",
@@ -959,8 +960,19 @@
    ]
   },
   "customAccountFields": {
-   "note": "Account fields that the rules need and that were added for IREA. None at the moment.",
-   "items": []
+   "note": "Added to the account class for IREA. Create the missing ones in the account class of the lab.",
+   "items": [
+    {
+     "name": "AccountStatus",
+     "label": "Account Status",
+     "type": "Text",
+     "maxLength": 256,
+     "note": "Values used by the rules: Lost, Replacement in transit. Not to be confused with the standard field Status.",
+     "usedBy": [
+      "CardActivationReminder"
+     ]
+    }
+   ]
   },
   "standardCustomerFields": {
    "note": "Come with the Pega component 1:1 Financial Services Data Model (class PegaCDH-Data-FS-Customer), which the customer class inherits from. If they are missing, the component is probably missing too: ask the administrator to add it instead of creating them one by one.",
@@ -1152,6 +1164,14 @@
      ]
     },
     {
+     "name": "AccountType",
+     "label": "Account type",
+     "type": "Text",
+     "usedBy": [
+      "CardActivationReminder"
+     ]
+    },
+    {
      "name": "IsAccountActive",
      "label": "Is account active",
      "type": "TrueFalse",
@@ -1192,7 +1212,7 @@
    ]
   },
   "additionalCustomerFields": {
-   "note": "From the New Fields sheet of the IREA sample customers. They exist in IREA, but no rule in this catalog uses them yet. intendedFor says what they are planned for. Names and types match live IREA.",
+   "note": "Most come from the New Fields sheet of the IREA sample customers. The last 8 are other IREA fields, also in the sample customer file. All exist in IREA, but no rule in this catalog uses them yet. intendedFor says what they are planned for, if known. Names and types match live IREA.",
    "items": [
     {
      "name": "IsDoNotContact",
@@ -1441,11 +1461,61 @@
      "description": "Probably the highest value of a service recovery gesture",
      "intendedFor": "Service Recovery Offer",
      "note": "Added in IREA on 2026-12-17. Not from the New Fields sheet."
+    },
+    {
+     "name": "Journey",
+     "label": "Journey",
+     "type": "Text",
+     "maxLength": 256,
+     "intendedFor": "Not known: IREA has no description. In the sample customer file."
+    },
+    {
+     "name": "Transactions",
+     "label": "Transactions",
+     "type": "Integer",
+     "intendedFor": "Not known: IREA has no description. In the sample customer file."
+    },
+    {
+     "name": "FirstTransactionDate",
+     "label": "FirstTransactionDate",
+     "type": "DateTime",
+     "intendedFor": "Not known: IREA has no description. In the sample customer file."
+    },
+    {
+     "name": "BulkDisbursementEnabled",
+     "label": "Bulk Disbursement Enabled",
+     "type": "TrueFalse",
+     "intendedFor": "Not known: IREA has no description. In the sample customer file."
+    },
+    {
+     "name": "MultiUserControlLsEnabled",
+     "label": "Multi User Control ls Enabled",
+     "type": "TrueFalse",
+     "note": "The spelling \"Ls\" is as in IREA. The sample customer file uses the same name.",
+     "intendedFor": "Not known: IREA has no description. In the sample customer file."
+    },
+    {
+     "name": "InvoicingToolConnected",
+     "label": "Invoicing Tool Connected",
+     "type": "TrueFalse",
+     "intendedFor": "Not known: IREA has no description. In the sample customer file."
+    },
+    {
+     "name": "B2BInvoiceVolumeIn90Days",
+     "label": "B2B Invoice Volume In 90 days",
+     "type": "Integer",
+     "intendedFor": "Not known: IREA has no description. In the sample customer file."
+    },
+    {
+     "name": "HasInvoiceDiscountingFacility",
+     "label": "HasInvoiceDiscountingFacility",
+     "type": "TrueFalse",
+     "intendedFor": "Not known: IREA has no description. In the sample customer file."
     }
    ]
   },
   "additionalAccountFields": {
-   "note": "StatementCycleDate and DormancyDate come from the same sheet. They were planned for the account class but not found in IREA in December 2026, so their types come from the sheet only. AccountStatus exists in IREA, and its type was read there.",
+   "note": "From the same sheet. Planned for the account class, but not found in IREA in December 2026, so the types come from the sheet only.",
    "items": [
     {
      "name": "StatementCycleDate",
@@ -1464,14 +1534,6 @@
      "allowedValues": "M/D/YYYY",
      "intendedFor": "Dormancy Prevention Alert",
      "filledBy": "Bank account extract"
-    },
-    {
-     "name": "AccountStatus",
-     "label": "Account Status",
-     "type": "Text",
-     "maxLength": 256,
-     "note": "Exists in IREA. No rule uses it since 2026-12-17.",
-     "intendedFor": "Card Activation Reminder: leave out cards with the status Lost or Replacement in transit"
     }
    ]
   },
@@ -1555,6 +1617,10 @@
   {
    "actions": "MarketOpportunityAlert, TaxOptimisationReminder, SavingsGoalSetup",
    "warning": "MonthlyAvgBalance and BereavementMarker are Text in IREA, but the rules treat them as a number and a true/false value. Create them with the types in ruleFields."
+  },
+  {
+   "actions": "CardActivationReminder",
+   "warning": "Suitability leaves out credit cards that are lost or being replaced. It checks Account type = Credit Card, while the eligibility of this action checks Product type = Credit Card. Both fields, and AccountStatus, must be filled in the account data, or the check never finds a card. In IREA the 103 sample accounts were filled on 2026-12-17; 94 older accounts still have no Account type and no AccountStatus. Fill all three fields in a new lab, or use Product type in both rules."
   },
   {
    "actions": "CardActivationReminder",
@@ -3501,6 +3567,12 @@
          "logic": "(E1)",
          "conditions": [
           "E1: CardDispatchDate (Customer.CardDispatchDate) is before Last 21 days"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes = 0 instance(s) where AccountsCondition_4 is true (see namedConditions)"
          ]
         }
        }

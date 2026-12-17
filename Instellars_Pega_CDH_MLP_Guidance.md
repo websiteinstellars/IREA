@@ -15,11 +15,13 @@ This guide is for anyone setting up customer journeys, actions and engagement ru
 - [Create a customer journey](#create-a-customer-journey)
 - [Add treatments for other channels](#add-treatments-for-other-channels)
 - [Add missing customer and account fields](#add-missing-customer-and-account-fields)
+- [Create a When rule](#create-a-when-rule)
 - [Set eligibility, applicability and suitability rules](#set-eligibility-applicability-and-suitability-rules)
 
 **Tested on:** Pega Infinity 26.1.1, Customer Decision Hub '26, December 2026. Labels may differ in other versions.
 *Check and create channels*, *Create issues and groups* and *Add treatments for other channels* were only viewed, on Infinity 25.1.
 *Add missing customer and account fields* follows Pega's own instructions and hasn't been tried.
+*Create a When rule* was tried with one simple condition on Infinity 25.1.
 
 ---
 
@@ -465,6 +467,62 @@ A new field is **empty for every customer** until your data feed, or the channel
 
 ---
 
+## Create a When rule
+
+A **When rule** is a named condition that is either true or false, such as *Is in arrears is true*. You need one for rules that count
+accounts, for example *Accounts includes = 0 instances where `IsInArrears` is true*, and for conditions the normal rule screen can't make,
+such as a date plus 5 days.
+
+> **Partly tested.** We created one account When rule, *Is in arrears is true*, in Infinity 25.1 in December 2026. It was saved exactly like
+> the existing one. **Not tested:** lists of values, several conditions, date expressions, and picking the new rule in an engagement rule.
+
+### Before you start
+
+- **You need developer access** to Dev Studio (called Infinity Studio in '26).
+- **The fields must exist first.** See [Add missing customer and account fields](#add-missing-customer-and-account-fields).
+- **Look for an existing one,** and compare its conditions, not just its name. Never change one that is already there: other rules may use it.
+- **Choose the right class.** A condition about one account goes in the account class, `<Org>-<App>-Data-Accounts`. A condition about the
+  customer goes in the customer class, `<Org>-<App>-Data-Customer`.
+
+### Step 1: Create it
+
+1. In Dev Studio, select **Create → Decision → When**.
+2. Enter the label, and check that the identifier is exactly the name you need.
+3. Check **Save to Branch**. The form may start with a branch already chosen. Pick **[No branch]**, or the branch you agreed on. Changing it
+   can also change the ruleset and version, so do this first.
+4. In **Apply to**, type the class. Check **Add to ruleset** and the version, then select **Create and open**.
+
+### Step 2: Add the conditions
+
+1. On the **Conditions** tab, open the field list, select **Fields** and scroll to the field. Each one shows its data type.
+2. Pick the comparison. A true/false field offers only *is true* and *is false*. For several values, use *is in list*.
+3. Add a row for each further condition with **+**. The list at the top right joins them all: **Group ANDs** or **Group ORs**. Choose *Use
+   advanced logic* to mix the two.
+4. Select **Save**. The first save takes effect straight away, with no check-in. To change the rule later, check it out first.
+
+> **The field isn't in the list?** The list shows only some of the fields, even standard ones: about 20 of more than 60 in our account class.
+> Add the missing field as a **relevant record** (step 3 of *Add missing customer and account fields*), then open the list again.
+
+For a date calculation, use the **Advanced** tab instead. Pega warns that this limits later editing on the Conditions tab. Choose *expression evaluates to true* and enter the expression. IREA uses this one
+to mean "today is at least 5 days after the expected salary date":
+
+```text
+@DateTime.CurrentDateTime()>=.NextExpectedSalaryDate+5
+```
+
+### Step 3: Check it
+
+1. Open the rule again and compare the class, conditions and **and** / **or** with your plan.
+2. In the CDH portal, open an action's **Engagement policy** tab, start a condition and check that you can pick the rule. For an account
+   condition, choose the accounts first, then the count, then the rule. Cancel.
+3. If it isn't in the list, add it as a **relevant record** of its class, as in step 3 of *Add missing customer and account fields*.
+
+> **Another way:** in IREA, some account conditions have names such as `AccountsCondition_2`, which look like names Pega gave them when the
+> condition was filled in directly in the portal. If your screen lets you do that, you may not need Dev Studio for account conditions.
+> Note the name Pega gives it, and check the saved conditions in the same way.
+
+---
+
 ## Set eligibility, applicability and suitability rules
 
 These rules decide which customers an action can be offered to. Together with the contact policy, they make up the action's
@@ -489,6 +547,7 @@ Each action also inherits its group's rules by default. Put shared rules on the 
 
 Before you start, write each rule as field, comparison and value, for example "Age, at least, 18".
 If the field doesn't exist, see [Add missing customer and account fields](#add-missing-customer-and-account-fields).
+For conditions on accounts, see [Create a When rule](#create-a-when-rule).
 Then check that your customers have values for it:
 
 1. Go to **Data → Profile Data Sources** and open **Customer**.

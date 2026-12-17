@@ -77,7 +77,7 @@ work, the checks and when to stop. **The customer's own application is the start
 - **Nothing goes live without its own yes.** Create new actions and treatments as **Never**. Don't change the availability of
   an existing action, treatment or journey unless the plan names it.
 - **Never delete anything.** To take an offer out of use, propose setting it to Never, or removing it from the stage.
-- **Make changes in the CDH portal only,** except new fields, which are added in Dev Studio. Use the Infinity Authoring plugin to
+- **Make changes in the CDH portal only,** except new fields and new When rules, which are added in Dev Studio. Use the Infinity Authoring plugin to
   read and check. Never use its `create-rule` or `update-rule` on `JourneyStages`, `JourneyActions`, `ChannelSettings`, any
   `...Treatments` or `...TreatmentsJoin` rule, or the generated `NBA_...` rules. Each of these holds entries for many items.
 - **Respect other people's work.** If an item is checked out by somebody else, or is being changed in another branch, stop and ask.
@@ -101,6 +101,7 @@ follow in the guidance file.
 | Activate or create a channel | Check and create channels | `ChannelSettings` | **Every** live action with a treatment in that channel |
 | Change one action's rules | Set eligibility..., *Update one action* | `NBA_<Issue>_<Group>_<E, A or S>_<Context>` | Only this action |
 | Change a group's rules | Set eligibility..., *Update a whole group* | The same rules, for that group | **Every** action in the group |
+| Add a When rule | Create a When rule | The When rules in that class | Nothing until a rule uses it. Changing an existing one affects **every** rule that uses it |
 | Add an issue or group | Create issues and groups | The issues and groups shown on screen | Nothing until it has actions |
 | Add a customer or account field | Add missing customer and account fields | The class rule | Every customer is read through this class |
 
@@ -167,7 +168,7 @@ a status: to do, done or checked. Update it after every save.
 
 1. **Check that nothing has moved.** Read the items again just before you start. If somebody changed one since the "before" copy,
    stop and show the difference.
-2. **Work in this order,** skipping what the plan doesn't need: channels, issues and groups, fields, journeys and stages, actions,
+2. **Work in this order,** skipping what the plan doesn't need: channels, issues and groups, fields, When rules, journeys and stages, actions,
    treatments, rules, links to stages.
 3. **Do one item first,** check it (phase 5, steps 1 and 2), show the user the result and wait for their answer. Choose one that isn't
    live, if you can. If the request has only one item, stop after it in the same way.

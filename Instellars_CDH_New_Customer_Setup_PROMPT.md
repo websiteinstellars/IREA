@@ -55,12 +55,13 @@ to use each screen. This file decides the order of work, the checks and when to 
 - **The user signs in.** Never ask for, enter or store a password.
 - **Everything is created as Never,** both actions and treatments. Journeys are created as Always, which has no effect on
   customers while all their actions are Never. Never switch an action or treatment to Always in this run.
-- **Make changes in the CDH portal only,** except new customer fields, which are added in Dev Studio (phase 3). Use the Infinity Authoring plugin to read and check. Never use its `create-rule` or
+- **Make changes in the CDH portal only,** with two exceptions, which are made in Dev Studio (phase 3) and only as approved in the plan:
+  new customer and account fields, and new When rules. Use the Infinity Authoring plugin to read and check. Never use its `create-rule` or
   `update-rule` on `JourneyStages`, `JourneyActions`, `ChannelSettings`, any `...Treatments` or `...TreatmentsJoin` rule, or the generated
   `NBA_...` rules. Each of these holds entries for many items.
 - **Never edit, overwrite or delete anything that already exists.** If a name is taken, don't reuse it or change it. Add it to
   the questions for the user. There are two exceptions, both only as approved in the
-  plan: switching on an inactive channel, and adding new fields to the customer class, its table and its mapping.
+  plan: switching on an inactive channel, and adding new fields to the customer or account class, its table and its mapping.
 - **Stop and ask** if the ruleset, branch or a screen differs from the settings or the guidance file.
 - **Report only what you checked.** If a step wasn't checked, say so.
 
@@ -85,7 +86,7 @@ to use each screen. This file decides the order of work, the checks and when to 
    If `ENGAGEMENT_RULES` is yes, do the same for the generated `NBA_..._E/A/S_...` rules of every group in the catalog.
    Also check the **customer and account fields** in `ruleFields` in the catalog, with their types:
    - **Fields the rules use,** unless `ENGAGEMENT_RULES` is no. Leave out those that only actions outside the plan use.
-   - **Additional fields** (`additionalCustomerFields`, 27, and `additionalAccountFields`, 3), if `MISSING_FIELDS` is create. No rule
+   - **Additional fields** (`additionalCustomerFields`, 35, and `additionalAccountFields`, 2), if `MISSING_FIELDS` is create. No rule
      uses them yet.
 
    For all of these:
@@ -94,6 +95,11 @@ to use each screen. This file decides the order of work, the checks and when to 
    - Look for each field in the class **and in the classes it inherits from**, and note its type. Mark each one as: there, there
      with another type, there under another name, or missing.
    - Check which fields have values for real or test customers.
+
+   If `ENGAGEMENT_RULES` is yes, also check the **When rules** in `namedConditions` in the catalog, for the actions in the plan. Look in the
+   account class (7) and the customer class (`IsNextExpectedSalaryDatePlus5DaysReached`). Compare the **conditions**, not just the name:
+   Pega gives conditions made in the portal names such as `AccountsCondition_2`, so a lab may use the same name for something else.
+
    Check the **channels** the plan needs: web, plus those in `OTHER_CHANNELS`. The exact names, types and directions are in
    `channels` in the catalog. Follow step 1 of **Check and create channels** in the guidance file, and note each one as active,
    inactive or missing. Save a full copy of the `ChannelSettings` rule as a "before" copy too.
@@ -136,9 +142,9 @@ Build the plan from the catalog, after applying `JOURNEYS` and `LEAVE_OUT`. Show
     from the CDH administrator.
 - **Customer and account fields** checked in phase 1. Show only those that need something:
   - **To create for the rules:** name, label, type, class and the actions that need it, from `customFields`
-    (customer class) and `customAccountFields` (account class). A new lab may need up to 83.
-  - **To create as additional fields:** up to 27 for customers and 3 for accounts, with `intendedFor`. Say that no rule uses them yet,
-    and let the user leave any of them out. Two account fields, `StatementCycleDate` and `DormancyDate`, were not found in IREA, so ask the user to confirm their types.
+    (customer class) and `customAccountFields` (account class). A new lab may need up to 84.
+  - **To create as additional fields:** up to 35 for customers and 2 for accounts, with `intendedFor`. Say that no rule uses them yet,
+    and let the user leave any of them out. The account fields were not found in IREA, so ask the user to confirm their types.
   - **Another type or another name:** say which field you propose to use. Never change the type of an existing field.
   - **Standard fields missing:** they come with Pega's *1:1 Financial Services Data Model*. Ask the administrator to add it. Don't
     create them one by one unless the user asks for that.
@@ -146,6 +152,9 @@ Build the plan from the catalog, after applying `JOURNEYS` and `LEAVE_OUT`. Show
   - **Data:** ask who will fill each new field, and when. Say clearly that creating a field doesn't give it any data.
   - Ask whether the user has developer access to Dev Studio. If not, write the list to `cdh-setup-<customer>-fields.csv` (class, name,
     label, type, length, column, actions) for the administrator, and go on with the rest.
+- **When rules to create**, unless `ENGAGEMENT_RULES` is no: name, class, conditions and the actions that need each one. If a name is already
+  used for something else, propose a new name and use that one in the action's rule. Never change the existing rule. They need developer
+  access too. Without it, add them to a list for the administrator.
 - **Engagement rules**, unless `ENGAGEMENT_RULES` is no: the rule plan described in phase 6, steps 1 to 4.
 - Actions that are switched off in IREA (`availabilityInIREA` is Never), and whether the customer wants them.
 - Texts marked `checkAmounts`. Show each one and ask for the customer's own amount or rate. Don't simply swap the currency
@@ -160,7 +169,7 @@ yes. The yes covers only what the plan lists: ask again for anything new.
 Write the approved plan to `cdh-setup-<customer>-progress.md`, with one line per item and a status: to do, done or checked.
 Update it after every save.
 
-### Phase 3: Channels, issues, groups and fields
+### Phase 3: Channels, issues, groups, fields and When rules
 
 **Channels first.** Skip this part if every channel needed is already active. Follow **Check and create channels** in the guidance
 file, for the approved channels only:
@@ -201,6 +210,16 @@ missing. Follow **Add missing customer and account fields** in the guidance file
 
 Compare names, types and spelling with the catalog **before** each save: a type can't normally be changed afterwards. Never fill a field
 with made-up data. Instellars hasn't tried these steps, so stop if a screen differs from the guidance file.
+
+**Then the missing When rules.** Skip this part if `ENGAGEMENT_RULES` is no, or if nothing is missing. Follow **Create a When rule** in the
+guidance file, for the approved ones only. The fields they use must exist first, and be **relevant records**: even standard fields may be
+missing from the condition's field list until then. Include any that need this in the plan. Check the branch on the form: it may start with one already chosen.
+
+1. Create **one** first, such as `IsInArrears`, which three or more actions use. Read it back and compare class, ruleset, conditions and
+   **and** / **or** with the plan. Check that it can be picked in a rule condition, then cancel that condition. Show the user, and continue
+   only when they confirm it is right.
+2. Create the rest one at a time, with the same check. Leave `IsNextExpectedSalaryDatePlus5DaysReached` for last: it uses an expression.
+3. If one can't be created, create none of the rules of the actions that need it, and list those actions as **rules incomplete**.
 
 ### Phase 4: Pilot with one journey
 
@@ -270,6 +289,7 @@ With the plugin, compare the rules with the copy from before that save:
 |---|---|
 | `ChannelSettings` | Only the approved channels changed: active (`Eligible` = true), with the right type and direction |
 | Customer and account fields | Only the approved fields were added, with the right type. The class rule gained only their mappings, and the connection test passes |
+| When rules | Only the approved ones were added, in the right class and ruleset, with exactly the approved conditions |
 | `JourneyStages` | One new row per stage, in the right order |
 | `WebTreatments` | One new row per treatment, availability Never |
 | `OfferTreatmentsJoin` | One new row per action and treatment, channel Web |
@@ -295,15 +315,15 @@ Do steps 1 to 4 during phase 2, so that the rules are part of the same plan and 
 1. **Match the fields.** Use the result of the field check in phase 1. For each field the rules use, name the matching field in the
    customer's application, or the one to create, and say whether it has values. In our test, a rule on a blank field removed the action
    for every customer. Some conditions compare one field with another, such as `DebtToIncomeRatio` with `DebttoIncomeLimit`: both need values.
-   - The names in `namedConditions` are When rules in IREA. If the lab doesn't have one, show its meaning in the plan and have it
-     created in Dev Studio before the rule that needs it. We haven't tested this, so check the first one before you continue.
+   - The names in `namedConditions` are When rules in IREA. If the lab doesn't have one, show its meaning in the plan and
+     create it in phase 3, before the rule that needs it.
 2. **Show the rule plan** as a table: action, rule type, IREA condition, customer's field, value to use, and status (ready, needs
    an answer, field to create, no data yet, or no matching field). Limits such as age, credit score, income and loan amount are the customer's business
    decision. Ask them to confirm each one.
    - Rules on `Customer.InstJourney` compare with a journey identifier, so use the identifier created in this application.
      That field is filled by the Instellars demo website. If the customer's channels don't send it, propose leaving that
      condition out.
-3. **Show `ruleWarnings`** (18 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
+3. **Show `ruleWarnings`** (19 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
    one, and don't create any of them without an answer.
 4. **Ask separately about `rulesForManyActions`.** They affect every action in the group, or in the application, including
    actions that were there before. Create them only if the user approves them by name.
@@ -330,6 +350,7 @@ Run a full comparison with the "before" copies from phase 1, then report:
   switched to Always until their rules are finished.
 - Channels: which were already active, activated or created.
 - Customer and account fields: which were there, matched under another name, created or left out.
+- When rules: which were there, created, created under another name or left out.
 - **Fields without data,** with the actions that use them. Say clearly that these actions must stay at Never: a true/false field without
   data counts as false, so safety rules such as `IsFraudCaseOpen is false` would let everyone through.
 - Treatments per channel, against the plan, and every one that was left out, with the reason.
