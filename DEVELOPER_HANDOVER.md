@@ -2977,6 +2977,16 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Not done:** no customer was tested against the rules, the offer was not shown in a channel, push treatments were not tried, and the changed prompt has not been run again from start to finish.
 
+## 174. Slide on the Five Prompts
+
+**Asked:** a one-slider that summarises the prompts, also added to the delivery deck, and an update of the trials slide.
+
+**Done:** `Instellars_Five_Prompts_One_Slide.pptx`, and version 3 of the delivery deck with the same slide as slide 3. Slide 8 and the notes of slides 6 and 8 now match what has been tested. Version 2 is unchanged. The decks are marked Confidential: don't push them to the public repos.
+
+**Verified:** both files pass the file check and were rendered in PowerPoint. No other slide changed, apart from page numbers.
+
+**Added later:** version 4 of the deck has a Blueprint slide after the greenfield slide (slide 6). It shows what comes from the Blueprint and what comes from IREA. Its numbers (64 actions, 60 with draft rules, 45 of 51 conditions from an IREA rule) are counted from `cdh-blueprint-CDHBP-340004-rules-draft.md`. Version 3 is unchanged. Version 5 is the same without the numbers on that slide, at the user's request. Version 6 also drops the test status of each prompt on slide 3, and says there that change requests can be read from a tool like Jira: use version 6. Versions 1 to 5 were removed at the user's request.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*
