@@ -121,7 +121,8 @@ The catalog lists `ruleWarnings` for some of these actions. Build the rules as t
 2. Connect the plugin as described in phase 1, step 3 of `Instellars_CDH_New_Customer_Setup_PROMPT.md` if that file is there. Otherwise confirm with
    `get-application` that it is on the right application. Ask before you change any plugin setting. If it can't be used, carry on with
    on-screen checks and say so.
-3. Ask the user to open the CDH portal and sign in.
+3. Ask the user to sign in at `<PEGA_URL>/prweb/app/<application name>`. Then open the CDH portal yourself **in a new tab of the same
+   browser**, with the address in the guidance file (*Open the Customer Decision Hub portal*). Never use Launch Portal or Preview App: they open a popup.
 4. Check that none of the new names exist yet: journey, actions and web treatments. If one does, suggest another prefix, such as `Demo2`.
 5. Check that the **web** channel is active, and that these groups exist: Engage / Onboarding Support and Nurture /
    Celebrate and Nurture. List what is missing in the plan. Create a missing group only if the user approves the plan.

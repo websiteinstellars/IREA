@@ -77,7 +77,8 @@ to use each screen. This file decides the order of work, the checks and when to 
      switch back at the end. The plugin must be restarted before it uses new values.
    - Confirm with `get-application` that the plugin is on the right application. Until it is, don't rely on anything it returns.
    - If the plugin can't be used, carry on with on-screen checks only, and say so in the plan and final report.
-4. Ask the user to open the CDH portal and sign in. If it opens in a pop-up you can't control, use a regular tab.
+4. Ask the user to sign in at `<PEGA_URL>/prweb/app/<application name>`. Then open the CDH portal yourself **in a new tab of the same
+   browser**, with the address in the guidance file (*Open the Customer Decision Hub portal*). Never use Launch Portal or Preview App: they open a popup.
 5. Read what is already there: issues, groups, journeys, actions and treatments. With the plugin, save full copies of
    `JourneyStages`, `JourneyActions`, `WebTreatments` and `OfferTreatmentsJoin` as the "before" copies. Do the same for the two
    rules of every other channel in the plan (named in the guidance file, *Add treatments for other channels*). Where `search` finds

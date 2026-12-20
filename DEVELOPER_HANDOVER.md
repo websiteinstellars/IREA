@@ -2896,9 +2896,40 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 3. Right after Save, the action's condition rows can disappear for a few seconds. They come back on their own.
 4. The action's title shows "[Available]" even at Never. That is the rule's own availability, not the action's.
 
-**Left in IREA:** the demo journey (Always, one action), the demo action and treatment (Never), and the categories on the four relevant records. Nothing was pushed to GitHub.
+**Left in IREA:** the demo journey (Always, one action), the demo action and treatment (Never), and the categories on the four relevant records. The files were pushed to both GitHub repos on 2026-12-20, with the user's approval.
 
 **Not fixed:** the end of section 165 repeats part of its last paragraph (from "left out on purpose" onwards). It was there before this session.
+
+
+## 167. Change Request Prompt Can Start from a Jira Story
+
+**Asked:** let `Instellars_CDH_Change_Request_PROMPT.md` read a user story from Jira and carry out the change.
+
+**Change:** two new lines in the request form, `JIRA_STORY` (story number) and `JIRA_COMMENT` (`ask` or `no`), and a section *Use a Jira story* with an example. Phase 1 reads the story, fills in the form from it and asks about gaps. The plan links each acceptance criterion to an item and a test. Phase 4 reads the story again before changing anything. Phases 5 and 7 report the result per criterion, and a comment is posted in Jira only after the user's yes. A story is never an approval: only the user in the conversation can approve the plan or going live. Without a Jira connection, the user pastes the story.
+
+**Verified:** by rereading the file only. Claude's official **Atlassian** connector was connected on 2026-12-20, and a read-only search of Jira worked. The prompt was then run once on story CGSP-90, see §168. Posting a comment is still **not tested**.
+
+## 168. First Change Request Run (CGSP-90), and Opening the CDH Portal Without a Popup
+
+**Asked:** run the change request prompt on Jira story CGSP-90 (demo action limit from 7 to 14 days), and stop relying on the portal popup, which never worked.
+
+**Change in Pega (approved by the user):** `DemoWelcomeAppDownload`, eligibility, `Customer.RelationshipLengthDays <= 7` is now `<= 14`. Checked in to IREA-Artifacts 01-01-01, no branch. The action is still Never.
+
+**Popup, root cause:** Launch Portal in Dev Studio opens a popup, and the browser pane blocks it. **Fix:** sign in at `/prweb/app/<APP>`, then open the portal's full address in a new tab. The guidance file has a new section, *Open the Customer Decision Hub portal*, and the three prompts point to it. The short form (`?pyActivity=Data-Portal.ShowSelectedPortal&portal=CustomerDecisionHub`) opens the portal, but opening an action then gives an error.
+
+**Also learned:** after Save or Check in, the conditions disappear from the Engagement policy tab until it is opened again. This is in the guidance, with the steps to change an existing value.
+
+**Verified live:** the E, S and A filters and the action were read before and after and compared. Only this action's limit changed (plus its description, IDs and technical settings); the six other actions, S and A are the same. **Not tested:** real customers (the action is Never), posting a comment in Jira, and the portal address on another Pega environment or version.
+
+**Files:** `cdh-change-CGSP-90-before/`, `cdh-change-CGSP-90-progress.md`, `cdh-change-CGSP-90-report.md`.
+
+## 169. Change Request Prompt Asks for the Jira Story Numbers, One or Several
+
+**Asked:** Claude should ask for the user story number instead of having it typed in the form, and accept several numbers.
+
+**Change in `Instellars_CDH_Change_Request_PROMPT.md`:** `JIRA_STORY` is replaced by `JIRA_STORIES: ask`. Claude asks for the numbers at the start, unless they are in the user's message or `WHAT_SHOULD_CHANGE` is filled in. If there are unfinished requests in the folder, it offers to continue them first. Several stories get one plan with a section per story. The user can approve all or some. Stories that touch the same item are shown, and conflicts are asked about. Each story is finished and checked before the next one, and has its own before copies, progress file, report and draft comment. This replaces the `JIRA_STORY` line described in §167.
+
+**Verified:** by rereading the file only. Asking for the numbers and running several stories have **not been tried**.
 
 ---
 

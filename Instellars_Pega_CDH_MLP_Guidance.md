@@ -10,6 +10,7 @@ This guide is for anyone setting up customer journeys, actions and engagement ru
 
 **Topics covered:**
 
+- [Open the Customer Decision Hub portal](#open-the-customer-decision-hub-portal)
 - [Check and create channels](#check-and-create-channels)
 - [Create issues and groups](#create-issues-and-groups)
 - [Create a customer journey](#create-a-customer-journey)
@@ -22,6 +23,29 @@ This guide is for anyone setting up customer journeys, actions and engagement ru
 *Check and create channels*, *Create issues and groups* and *Add treatments for other channels* were only viewed, on Infinity 25.1.
 *Add missing customer and account fields* follows Pega's own instructions and hasn't been tried.
 *Create a When rule* was tried with one simple condition on Infinity 25.1.
+
+---
+
+## Open the Customer Decision Hub portal
+
+Open the portal in a **new browser tab** with its own address. Don't use **Launch Portal** or **Preview App** in the studio: they open a
+popup, which browsers often block.
+
+1. Sign in at `https://<host>/prweb/app/<APP>`, for example `.../prweb/app/IREA`. You may land in Dev Studio or App Studio. That is fine.
+2. Note the application name in the address bar, right after `/prweb/app/`. Use it as `<APP>` below.
+3. Open a new tab in the **same browser**, and go to this address. Replace `<host>` and `<APP>`, and keep the rest as it is, on one line:
+
+   ```text
+   https://<host>/prweb/app/<APP>/!STANDARD?pyActivity=@baseclass.pzProcessURLInWindow&pyPreActivity=Embed-PortalLayout.RedirectAndRun&ThreadName=OpenPortal_CustomerDecisionHub&Location=pyActivity%3DData-Portal.ShowSelectedPortal%26portal%3DCustomerDecisionHub%26Name%3D%20CustomerDecisionHub%26pzSkinName%3D%26developer%3Dfalse%26ThreadName%3DOpenPortal_CustomerDecisionHub%26launchPortal%3Dtrue&bPurgeTargetThread=true
+   ```
+
+4. Check that the portal's left menu appears, with **Next-Best-Action** and **Content**, and that the header shows the right application.
+
+To find an action quickly, type its name in the search box at the top, press Enter and select the result.
+
+> Tested on Infinity 25.1 with the IREA application. Don't shorten the address: with a shorter version the portal opened, but opening an
+> action gave an error. If a sign-in page appears, sign in and open the address again. If the portal still doesn't open, check
+> that your access group includes it.
 
 ---
 
@@ -182,8 +206,7 @@ Decide these values first:
 
 ### Step 1: Open the Customer journeys screen
 
-1. Open the **Customer Decision Hub** portal. From Infinity Studio, use the **Preview App** icon in the top bar. The portal
-   opens in a new window, so allow popups.
+1. Open the **Customer Decision Hub** portal in a new tab, see [Open the Customer Decision Hub portal](#open-the-customer-decision-hub-portal).
 2. In the left menu, select **Next-Best-Action → Designer**.
 3. Select the **Taxonomy** card.
 4. Select the **Customer journeys** tab.
@@ -599,6 +622,10 @@ Then check that your customers have values for it:
 
 To drop your changes, select **Discard** instead of checking in.
 
+**To change the value of an existing condition:** check out the action, select the old value, type the new one and press Tab. Select
+**Save**. The conditions may disappear from the screen: open the **Details** tab, then **Engagement policy** again, and check
+that the new value is there. Then **Check in**. Tested by changing a number from 7 to 14: no other action's rules changed.
+
 The section's three-dot menu also has **Save to library** and **Clear all criteria**, which removes every condition in that
 section.
 
@@ -675,7 +702,8 @@ Pega generates these rules and several actions share each one, so change them th
 
 | Problem | What to do |
 |---|---|
-| The portal doesn't open from Infinity Studio | Allow popups for your Pega site, then try again |
+| The portal doesn't open from the studio | The popup is blocked. Open the portal's address in a new tab instead, see [Open the Customer Decision Hub portal](#open-the-customer-decision-hub-portal) |
+| The conditions of an action disappear after **Save** or **Check in** | Open another tab of the action, then **Engagement policy** again. They are still there |
 | No **Edit** button, or journeys are read-only | Check your access. Also check the When rule `AreJourneysEnabledInOpsManager`: when it is true, journeys can only be edited in the **Operations Manager** portal |
 | The new journey isn't visible after **Submit** | Expand the Issue / Group heading and scroll to the bottom of the list |
 | The end stage is stored as `Complete` | Expected. `StageLabel` holds the name shown on screen |
@@ -696,7 +724,9 @@ Pega generates these rules and several actions share each one, so change them th
 - **The plugin can read the rules.** Find `JourneyStages` with `search`, then use `get-rule` with `detail="full"` before and
   after the change. Compare the rows to confirm that only the intended ones were added.
 - **Let the user sign in.** Never ask for or enter their password.
-- **Use a tab you can control.** If the portal opens in a popup you can't control, open it in a regular browser tab.
+- **Open the portal yourself, in a new tab.** Once the user has signed in, go to the address in
+  [Open the Customer Decision Hub portal](#open-the-customer-decision-hub-portal), in the same browser. Never use **Launch Portal** or **Preview App**: you
+  can't control the popup.
 - **Use the portal for engagement rules too.** Change them on the action or group page, not in the generated
   `NBA_..._E_`, `_A_` and `_S_` filter rules, which hold entries for several actions.
 - **Get a clear yes before selecting Save.** Show the journey name, Issue / Group, availability, stages, and the ruleset shown
