@@ -198,7 +198,9 @@ never saved a channel with Claude. If anything differs from the guidance file, c
 **Then the missing customer and account fields.** Skip this part if `MISSING_FIELDS` is no, or if nothing is
 missing. Follow **Add missing customer and account fields** in the guidance file, for the approved fields only:
 
-1. Add **one** field first, all the way: the field and column, the mapping, the connection test and the relevant record. Choose one
+1. Add **one** field first, all the way: the field and column, the mapping, the connection test, and the relevant record
+   with its three categories. The user then signs out and in, so the field list is fresh. After the new sign-in, check in Dev Studio that the
+   categories are still on the relevant record: a save can fail without any message. Choose one
    the pilot journey needs, if there is one.
 2. Check it: the property exists with the right class, type and ruleset, the class rule differs from the "before" copy only by the
    new mapping, and the field can be picked in a rule condition. Cancel that condition. Show the user, and continue only when they
@@ -212,7 +214,7 @@ Compare names, types and spelling with the catalog **before** each save: a type 
 with made-up data. Instellars hasn't tried these steps, so stop if a screen differs from the guidance file.
 
 **Then the missing When rules.** Skip this part if `ENGAGEMENT_RULES` is no, or if nothing is missing. Follow **Create a When rule** in the
-guidance file, for the approved ones only. The fields they use must exist first, and be **relevant records**: even standard fields may be
+guidance file, for the approved ones only. The fields they use must exist first, and be **relevant records** with the right categories: even standard fields may be
 missing from the condition's field list until then. Include any that need this in the plan. Check the branch on the form: it may start with one already chosen.
 
 1. Create **one** first, such as `IsInArrears`, which three or more actions use. Read it back and compare class, ruleset, conditions and

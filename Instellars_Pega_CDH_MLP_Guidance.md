@@ -450,8 +450,20 @@ Change only your own rows. Every customer is read through this record, so a mist
 ### Step 3: Make it available in rules
 
 1. Go to **Configure → Application → Inventory → Relevant Records** and select the customer or account class.
-2. Add the new property as a relevant record for the engagement rules that need it.
-3. In the CDH portal, open an action's **Engagement policy** tab, start a condition and check that the field is in the list. Cancel.
+2. If the field isn't in the table, select **Add records** and add it.
+3. On the field's row, open the three-dot menu and select **Associate to categories**. Add **Applicability**, **Eligibility** and
+   **Suitability**, then select **OK**. Don't select *Mark as inactive* in the same menu, and don't remove categories that are already there.
+4. **Log off and sign in again:** open your initials at the top right and select **Log off**. The field list may not change until you
+   sign in again. Reloading the page, or closing and reopening the tab, isn't enough.
+5. **Check that the categories were stored:** in Dev Studio, open **Associate to categories** on the field again. The dialog can show the
+   categories and still not store them, with no error message. If they are gone, add them again, select **OK**, and sign in again.
+6. In the CDH portal, open an action's **Engagement policy** tab, start a condition and check that the field is in the list. Cancel.
+
+> **The category decides where the field shows.** A field with only *Applicability* can be picked in applicability rules, but not in the
+> other two. In IREA (2026-12-17), `AppInstalled` was an active relevant record without any category, so no rule could use it.
+> The first time the three categories were added, the dialog showed them but they weren't stored. After the next sign-in they were gone.
+> On 2026-12-20 they were added again, and after a new sign-in they were still there and the field could be picked in eligibility and
+> suitability rules. Each rule type has its own list, so check the one you need.
 
 ### Step 4: Check that it has data
 
@@ -502,7 +514,7 @@ such as a date plus 5 days.
 4. Select **Save**. The first save takes effect straight away, with no check-in. To change the rule later, check it out first.
 
 > **The field isn't in the list?** The list shows only some of the fields, even standard ones: about 20 of more than 60 in our account class.
-> Add the missing field as a **relevant record** (step 3 of *Add missing customer and account fields*), then open the list again.
+> Make it available as in step 3 of *Add missing customer and account fields*: a **relevant record** with the right categories. Then sign in again, and check that the categories are still there.
 
 For a date calculation, use the **Advanced** tab instead. Pega warns that this limits later editing on the Conditions tab. Choose *expression evaluates to true* and enter the expression. IREA uses this one
 to mean "today is at least 5 days after the expected salary date":
@@ -566,7 +578,8 @@ Then check that your customers have values for it:
 5. Fill in the condition from left to right:
    1. **Context:** what the rule looks at, such as `Customer`.
    2. **Field:** open the list, select **Fields**, then pick one. Each field shows its data type. Type in the search box
-      to filter the list. If a field isn't there, add it as a **relevant record** (step 3 of *Add missing customer and account fields*).
+      to filter the list. If a field isn't there, make it available first: a **relevant record** with
+      the category of the rule you are building (step 3 of *Add missing customer and account fields*).
    3. **Comparison:** starts as `is equal to`. Pick the one you need.
    4. **Value:** the value to compare with. Select the gear icon next to it for more choices:
 
