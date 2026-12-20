@@ -20,7 +20,8 @@ This guide is for anyone setting up customer journeys, actions and engagement ru
 - [Set eligibility, applicability and suitability rules](#set-eligibility-applicability-and-suitability-rules)
 
 **Tested on:** Pega Infinity 26.1.1, Customer Decision Hub '26, December 2026. Labels may differ in other versions.
-*Check and create channels*, *Create issues and groups* and *Add treatments for other channels* were only viewed, on Infinity 25.1.
+*Check and create channels* and *Create issues and groups* were only viewed, on Infinity 25.1.
+*Add treatments for other channels* was tested for mobile on Infinity 25.1. The other channels there were only viewed.
 *Add missing customer and account fields* follows Pega's own instructions and hasn't been tried.
 *Create a When rule* was tried with one simple condition on Infinity 25.1.
 
@@ -274,6 +275,8 @@ A new journey has no actions. The action must exist first, so create it if you n
 
 **Create the action**
 
+Check the **branch** on this form. It can start with a branch selected: change it to **[No branch]**, or the one you agreed on.
+
 1. Go to **Content → Actions**, then select **Create → Action**.
 2. Enter the **Label**, then pick the **Issue** and **Group**. These are set when the action is created, so choose carefully.
 3. Under **Context**, choose where to save. The form may preselect a development branch. To save straight to the application,
@@ -318,9 +321,9 @@ For mobile, push, SMS and the rest, see [Add treatments for other channels](#add
 A **treatment** is what the customer sees in one channel. The journey steps above cover web. Use this section for mobile, push, SMS,
 WhatsApp, email and call center. Do the work in two parts: create the treatment, then add it to its action.
 
-> **Seen, but not tested.** We opened these forms in an Infinity 25.1 application in December 2026 and closed them without
-> creating anything. Adding a web treatment to an action is tested. Doing the same for the other channels is not, so do one
-> treatment per channel first and check it.
+> **Mobile is tested; the rest is not.** In December 2026 we created one mobile treatment from the action itself on Infinity 25.1, with
+> the steps in *Mobile: create it from the action*. For the other channels we opened the forms and closed them without creating
+> anything, so do one treatment per channel first and check it.
 
 ### Before you start
 
@@ -342,6 +345,14 @@ Go to **Content → Treatments** and open the **Create** menu. Hover over *Inbou
 | WhatsApp | Outbound → WhatsApp | Name, **Template type** `DB`, and the template `WhatsAppTemplate` |
 | SMS | Outbound → SMS → Internal | Description, issue, group, then the message |
 | Email | Outbound → Email → Internal | Description, issue, group, then the subject and body |
+
+**Mobile: create it from the action.** This does steps 1 and 2 in one go:
+
+1. On the action, open the **Treatments** tab and select **Check out**.
+2. Select **Add channel → Inbound → Mobile**, then **+ Create**.
+3. Enter the **Name**, set **Availability** to **Never**, and create it. In IREA the other fields are optional: description, content
+   address, format, click-through link, placement and language. There is no field for a headline, message or button.
+4. Search for the new treatment, select **Add**, then **Apply**. Then save and check in the action.
 
 **Mobile, call center, push and WhatsApp** use one form:
 
@@ -603,7 +614,9 @@ Then check that your customers have values for it:
    2. **Field:** open the list, select **Fields**, then pick one. Each field shows its data type. Type in the search box
       to filter the list. If a field isn't there, make it available first: a **relevant record** with
       the category of the rule you are building (step 3 of *Add missing customer and account fields*).
-   3. **Comparison:** starts as `is equal to`. Pick the one you need.
+   3. **Comparison:** starts as `is equal to`. Pick the one you need, and check it before you save.
+      *For Claude:* this is a plain drop-down list. Arrow keys and typing the name didn't work. Select the list, then press the key
+      **i** once per step and wait for the form to refresh. For numbers the order was: equal, not equal, less, greater, less or equal, greater or equal.
    4. **Value:** the value to compare with. Select the gear icon next to it for more choices:
 
       | To compare with | Choose |

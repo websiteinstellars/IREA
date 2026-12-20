@@ -1,6 +1,7 @@
 # Set up the Instellars banking journeys for a new customer
 
-For a change in an account that already uses CDH, use `Instellars_CDH_Change_Request_PROMPT.md` instead.
+For a change in an account that already uses CDH, use `Instellars_CDH_Change_Request_PROMPT.md` instead. To build a Pega GenAI Blueprint
+instead of the IREA journeys, use `Instellars_CDH_Blueprint_PROMPT.md`.
 
 ## How to use this file
 

@@ -2931,6 +2931,52 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Verified:** by rereading the file only. Asking for the numbers and running several stories have **not been tried**.
 
+## 170. New Prompt: Build a Pega GenAI Blueprint PDF in CDH
+
+**Asked:** a prompt like the IREA setup prompt, but with a Blueprint PDF as the source, creating issues, groups, journeys, actions, rules and treatments. The user decided to work from the PDF, not from Pega's own Blueprint import.
+
+**Files:** `Instellars_CDH_Blueprint_PROMPT.md`, and `instellars_blueprint_reader.py`, which turns the PDF into JSON (needs `pdfplumber`). It recognises texts by size, colour and position, because in plain text the cards run into each other.
+
+**Design:** objective = issue, product = group, message = treatment. A Blueprint has no engagement rules, so Claude suggests them from descriptions and stage triggers, marks them as suggested, and asks for every limit. Everything is created as Never. One stage is built first as a pilot.
+
+**Verified:** the reader was run on Blueprint CDHBP-340004 (114 pages): 4 journeys, 20 stages, 64 actions (40 in journeys), 64 mobile and 59 push messages. The journey maps were compared with the pages, and the message texts with the PDF's raw text. **Not done:** nothing was created in Pega, and the prompt itself has not been run. Other Blueprints, and channels other than mobile and push, have not been tried.
+
+## 171. Blueprint Rules Based on IREA
+
+**Asked:** can Claude generate the eligibility, applicability and suitability rules with IREA as the base.
+
+**Done:** `Instellars_CDH_Blueprint_PROMPT.md` now has `RULES_BASE: irea` and steps for taking conditions from similar IREA actions. A draft for all 64 actions of Blueprint CDHBP-340004 is in `cdh-blueprint-CDHBP-340004-rules-draft.md`: 19 ready to review, 18 with demo values, 23 that need a new When rule, and 4 that can't be built yet because a field is missing.
+
+**Demo values** (asked for by the user) are in bold in the draft, and `RULE_VALUES: ask | demo` in the prompt decides whether they may be used. `HasActivePaymentPlan` and `AccountOpenDate` are standard CDH account fields (checked in live Pega), which made 4 more actions possible.
+
+**Sample data:** worked out on paper with the 70 sample customers, 42 of the 60 actions have customers who pass. In Pega most rules won't work until 16 empty customer fields are filled, such as `NumDepositAccount` and `MonthlyAvgBalance`. The draft lists them.
+
+**Verified:** a script checked that each IREA condition's field is in the rules of the IREA action named as its source. **Not done:** no bank has approved any limits, no field or rule was created in Pega, and no rule was tested with customers.
+
+## 172. Demo Prompt: Blueprint to One Journey
+
+**Asked:** a demo script for the Blueprint that creates a new customer journey with one action and one treatment.
+
+**Done:** `Instellars_CDH_Blueprint_Demo_PROMPT.md`. It builds Repayment Relief Setup with its 5 stages, the action Early Support Check-In in the first stage, one mobile treatment and three rules, all with the prefix `BP Demo` and set to Never. It also has lines for the presenter. This action was chosen because its rules need no demo values and no new fields. It goes in the existing group Engage / Payment Support, so no issue or group has to be created.
+
+**Verified:** names and texts match the PDF reader's result. In live IREA (read only), the three customer rule filters of the group exist and no rule is found with the name `BP Demo`. **Not done:** the demo hasn't been rehearsed, so nothing was created in Pega. Mobile treatments haven't been created by Claude before. `MissedPaymentInLast90Days` may not be in the applicability list yet: step 2 checks this and offers two ways round it.
+
+## 173. Blueprint Demo Rehearsed in IREA
+
+**Asked:** rehearse the demo prompt from §172. The user approved the plan before anything was created.
+
+**Created in Pega** (IREA-Artifacts 01-01-01, no branch): journey `BPDemoRepaymentReliefSetup` with 5 stages, action `BPDemoEarlySupportCheckIn` (Engage / Payment Support) in the first stage, and mobile treatment `BP Demo Mobile Support Nudge`. Action and treatment are Never. Rules: eligibility `NumLoanAccount >= 1`; suitability `MissedPaymentInLast90Days` is true and `IsFraudCaseOpen` is false. They are still there.
+
+**Plan change:** the missed-payment field has only the category Suitability in its relevant record, so it can't be picked for applicability. It went into suitability.
+
+**Verified live, before and after:** `JourneyStages` 80 to 85 rows, `JourneyActions` 133 to 134, `MobileTreatments` and `MobileTreatmentsJoin` 50 to 51, E and S filters 2 to 3 rows, A filter unchanged. Only the new rows were added. Pega also removed a few empty technical fields from one older demo stage, with no effect.
+
+**Screen quirks, now in the guidance:** the action form can start with a branch selected; the comparison list only reacts to the key **i**; conditions may not show right after check-in.
+
+**Files changed:** the demo prompt (rules, prefix `BP Demo2`, expected results), the guidance (mobile treatment steps), the Blueprint prompt and the rules draft (missed-payment note).
+
+**Not done:** no customer was tested against the rules, the offer was not shown in a channel, push treatments were not tried, and the changed prompt has not been run again from start to finish.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*
