@@ -2987,6 +2987,36 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Added later:** version 4 of the deck has a Blueprint slide after the greenfield slide (slide 6). It shows what comes from the Blueprint and what comes from IREA. Its numbers (64 actions, 60 with draft rules, 45 of 51 conditions from an IREA rule) are counted from `cdh-blueprint-CDHBP-340004-rules-draft.md`. Version 3 is unchanged. Version 5 is the same without the numbers on that slide, at the user's request. Version 6 also drops the test status of each prompt on slide 3, and says there that change requests can be read from a tool like Jira: use version 6. Versions 1 to 5 were removed at the user's request.
 
+## 175. Engagement policies for the other IREA actions (sample workbook)
+
+**Asked:** copy `iREA_Top10_Sample_Customers.xlsx` into the project, then add engagement policies for every IREA MLP action not yet in its Engagement Policies tab, using banking practice; add any missing data element to New Fields; highlight everything new.
+
+**What was there:** the tab held 53 actions (44 in IREA, 9 Fraud actions not in IREA). The catalog has 131 IREA actions, so 87 were missing (Scratch & Win 24, SME 23, Wealth 8, Personal Loan & Card 7, OFW 6, Loyalty 5, and others).
+
+**Done:** rows 54–140 added to Engagement Policies in the tab's own notation, based on IREA's rules where IREA has them (27 actions); where a rule departs from IREA, the "Fields or events still needed" column says so (Credit Hacks, Easy Credit, Open a New Investment Account, FD Maturity Reinvestment). New Fields rows 53–117 (65 fields: 61 Customer, 4 Account; 29 already exist in IREA under the same name). Rule Parameters: 29 new rows, including the SMECreditCheck and InvestmentSuitability definitions. 19 new event types and 7 new Account ProductType values are named per row. All new cells are light blue (BDD7EE), with a dated note on Read Me. Should-fire and blocked tests say "No test customer yet"; Expected Results and Data Dictionary were not extended.
+
+**Checked:** every old cell on all 11 tabs unchanged; tables extended (EngagementPolicies A3:O143, NewFields A3:K120, RuleParameters A3:C57); 52 cell notes kept; the file opens in Excel read-only without repair. Nothing changed in Pega; the workbook is not on GitHub.
+
+## 176. Test customers for the 87 new actions (sample workbook)
+
+**Asked:** add test customers and Expected Results for the actions added in section 175.
+
+**Done:** 85 customers C071–C155 (individuals, prospects, OFW families, Scratch & Win players, SME businesses, wealth clients) with 124 accounts, 57 events and 91 interaction-history rows; one Expected Results row each. 61 new Customer columns (BU–EC) and 4 new Account columns (Y–AB) with blue headers, blank for C001–C070. Engagement Policies rows 54–140 now list the should-fire customers and blocked tests with reasons. All new cells light blue. To make the rules testable at the 23 Nov 2026 as-of date: Festive Greeting fires within the festive window (once per window; the greeting is recorded as sent on 15 Nov to customers who were 30 days old then), Tax-Optimisation counts down to 31 Dec, the daily check-in reminder starts at 09:00, Drop Off Reason Diagnostic Alert is for never-saved applications only, Account Anniversary skips SME customers and bereaved customers. Scratch & Win campaign assumed 1 Nov–31 Dec 2026.
+
+**Checked:** the 87 rules were written as Python checks (scratchpad `xl/ev.py`) and run on all 155 customers: every new action has at least one should-fire and one designed blocked test, each blocked reason matches the check that fails, and a re-run from the saved file matches Expected Results exactly. On C001–C070 only C016 and C050 newly qualify (Application Resume Deep Link); their Expected Results cells were updated and marked (C050's top action is now that link, by SMS). The original 53 rules were not re-run on the new customers by script; the customers are built from a profile that meets none of their triggers. Only those three old cells changed; the file opens in Excel read-only without repair. Not in Pega, not on GitHub.
+
+## 177. Live IREA changes of 22 Dec 2026 taken over
+
+**Asked:** read live IREA again and update the files.
+
+**Changed in IREA (mostly on 22 Dec, by colleagues):** 17 journey actions have new or changed rules: ApplicationDropOffSMSNudge, HighValueApplicationCallbackTask, StalledStepEmailFollowUp, ScamAwarenessEducation, UnusualActivityAlert, CreditLimitWarning, FinancialDistressOutreach, BudgetHealthCheckIn, RoundUpSavingsActivation, SavingsGoalSetup, SpendInsightAlert, SurplusFDUpsell, GoalProgressCelebration, DormancyPreventionAlert, CashbackOnDigitalTxn, QRSpendChallenge, DigitalStatementOptIn. TransactionPauseExplainer is new in Fraud & Scam Awareness, stage Awareness. Eight more Fraud Prevention actions exist in no journey. No new treatments, apart from our own demo items.
+
+**Catalog:** 132 actions, 63 with their own rules; 5 new `namedConditions`; new section `actionsWithoutJourney` (the 8 fraud actions with rules and open questions; the setup prompt does not build them); `ruleWarnings` now 35; fields: 88 custom customer, 2 custom account, 18 standard customer, 11 standard account, 34 and 2 additional. `usedBy` was recalculated for all fields. Test and demo items stay out.
+
+**Other files:** numbers and texts in the setup prompt, a note on customer fields in account When rules in the guidance file, and slide 4 plus its notes in the v6 deck (132 and 63).
+
+**Checked:** every rule in the catalog matches the live rules last read (no differences), journeys, stages, action labels and treatment links match live, and the catalog JSON is valid. The rules, treatment links, stages and the groups Fraud Prevention, Recovery and Wealth and Investment were read again. **Not read again:** descriptions, benefits and channel settings of actions in the other groups. Nothing was changed in Pega. Pushed to both GitHub repos on 23 Dec 2026, except the deck and the sample workbook. The workbook was not changed: its Engagement Policies are designed rules, not a copy of IREA.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*

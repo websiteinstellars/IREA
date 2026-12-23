@@ -557,6 +557,9 @@ to mean "today is at least 5 days after the expected salary date":
 @DateTime.CurrentDateTime()>=.NextExpectedSalaryDate+5
 ```
 
+A When rule in the **account** class can also read customer fields, as `Customer.` plus the field name. First add the page `Customer`, with your
+customer class, on the **Pages & Classes** tab. IREA does this in `AccountsCondition7`. We read that rule, but didn't build one ourselves.
+
 ### Step 3: Check it
 
 1. Open the rule again and compare the class, conditions and **and** / **or** with your plan.

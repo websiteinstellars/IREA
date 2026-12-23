@@ -8,7 +8,7 @@ instead of the IREA journeys, use `Instellars_CDH_Blueprint_PROMPT.md`.
 1. Put these three files in one folder:
    - `Instellars_CDH_New_Customer_Setup_PROMPT.md` (this file)
    - `Instellars_Pega_CDH_MLP_Guidance.md` (how each Pega screen works)
-   - `Instellars_CDH_Journey_Catalog.json` (the 21 journeys, 73 stages and 131 actions)
+   - `Instellars_CDH_Journey_Catalog.json` (the 21 journeys, 73 stages and 132 actions)
 2. Make a copy of this file for the customer and fill in **Customer settings** below.
 3. Open the folder in Claude Code in the Claude desktop app, then send:
 
@@ -88,8 +88,8 @@ to use each screen. This file decides the order of work, the checks and when to 
    If `ENGAGEMENT_RULES` is yes, do the same for the generated `NBA_..._E/A/S_...` rules of every group in the catalog.
    Also check the **customer and account fields** in `ruleFields` in the catalog, with their types:
    - **Fields the rules use,** unless `ENGAGEMENT_RULES` is no. Leave out those that only actions outside the plan use.
-   - **Additional fields** (`additionalCustomerFields`, 35, and `additionalAccountFields`, 2), if `MISSING_FIELDS` is create. No rule
-     uses them yet.
+   - **Additional fields** (`additionalCustomerFields`, 34, and `additionalAccountFields`, 2), if `MISSING_FIELDS` is create. No
+     journey action uses them in its rules yet.
 
    For all of these:
    - Find the customer class and the account class of this application. Their names end in `-Data-Customer` and, usually,
@@ -117,12 +117,13 @@ Build the plan from the catalog, after applying `JOURNEYS` and `LEAVE_OUT`. Show
   channel to activate, list the existing actions that are not Never and already have a treatment in it. They may start to be
   offered, so ask about them by name.
 - A table of the journeys with their stages and number of actions.
+- `actionsWithoutJourney` (8 fraud actions): say that IREA has them, but in no journey and without treatments, so this run doesn't build them.
 - Names that already exist in the customer's application, with a suggested solution for each.
-- Texts that are missing. The catalog holds exactly what is stored in IREA, and only 9 of the 131 actions have a real benefits
+- Texts that are missing. The catalog holds exactly what is stored in IREA, and only 9 of the 132 actions have a real benefits
   text (`benefitsStatus` is `text`). Even those describe the action for the bank's staff, not for its customers. For `label`
   and `empty`, offer a draft for each action, or ask whether to use the action name. Use a draft only after the user approves it.
 - Offer card content. Web treatments in IREA hold only a name (see `treatmentContent`). On the Instellars website the customer sees
-  the action's label as the title and its **Description** as the text, but none of the 131 descriptions is a real text: 128 only repeat the name and 3 are blank.
+  the action's label as the title and its **Description** as the text, but none of the 132 descriptions is a real text: 128 only repeat the name and 4 are blank.
   Ask whether to keep them or approve a short customer text for each action. Ask which channel will show the offers, and whether it
   needs an image address and a click-through link for each treatment. Never invent either.
 - **Other channels**, unless `OTHER_CHANNELS` is none. `otherTreatments` names them: 49 mobile, 25 push, 19 SMS, 5 WhatsApp, 2 email
@@ -144,9 +145,9 @@ Build the plan from the catalog, after applying `JOURNEYS` and `LEAVE_OUT`. Show
     from the CDH administrator.
 - **Customer and account fields** checked in phase 1. Show only those that need something:
   - **To create for the rules:** name, label, type, class and the actions that need it, from `customFields`
-    (customer class) and `customAccountFields` (account class). A new lab may need up to 84.
-  - **To create as additional fields:** up to 35 for customers and 2 for accounts, with `intendedFor`. Say that no rule uses them yet,
-    and let the user leave any of them out. The account fields were not found in IREA, so ask the user to confirm their types.
+    (customer class) and `customAccountFields` (account class). A new lab may need up to 90.
+  - **To create as additional fields:** up to 34 for customers and 2 for accounts, with `intendedFor`. Say that no journey action uses
+    them in its rules yet, and let the user leave any of them out.
   - **Another type or another name:** say which field you propose to use. Never change the type of an existing field.
   - **Standard fields missing:** they come with Pega's *1:1 Financial Services Data Model*. Ask the administrator to add it. Don't
     create them one by one unless the user asks for that.
@@ -311,7 +312,7 @@ With the plugin, compare the rules with the copy from before that save:
 
 ### Phase 6: Engagement rules (default; skip only if ENGAGEMENT_RULES is no)
 
-The catalog's `rules` were read from live IREA and use IREA's customer fields. 52 actions have rules of their own. The others
+The catalog's `rules` were read from live IREA and use IREA's customer fields. 63 actions have rules of their own. The others
 have none in IREA, apart from `rulesForManyActions`.
 
 Do steps 1 to 4 during phase 2, so that the rules are part of the same plan and approval.
@@ -320,14 +321,14 @@ Do steps 1 to 4 during phase 2, so that the rules are part of the same plan and 
    customer's application, or the one to create, and say whether it has values. In our test, a rule on a blank field removed the action
    for every customer. Some conditions compare one field with another, such as `DebtToIncomeRatio` with `DebttoIncomeLimit`: both need values.
    - The names in `namedConditions` are When rules in IREA. If the lab doesn't have one, show its meaning in the plan and
-     create it in phase 3, before the rule that needs it.
+     create it in phase 3, before the rule that needs it. Some use an expression: see *Create a When rule* in the guidance file.
 2. **Show the rule plan** as a table: action, rule type, IREA condition, customer's field, value to use, and status (ready, needs
    an answer, field to create, no data yet, or no matching field). Limits such as age, credit score, income and loan amount are the customer's business
    decision. Ask them to confirm each one.
    - Rules on `Customer.InstJourney` compare with a journey identifier, so use the identifier created in this application.
      That field is filled by the Instellars demo website. If the customer's channels don't send it, propose leaving that
      condition out.
-3. **Show `ruleWarnings`** (20 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
+3. **Show `ruleWarnings`** (35 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
    one, and don't create any of them without an answer.
 4. **Ask separately about `rulesForManyActions`.** They affect every action in the group, or in the application, including
    actions that were there before. Create them only if the user approves them by name.
