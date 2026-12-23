@@ -3031,6 +3031,20 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Checked:** all rules in the catalog match the live rules last read, and journeys, stages and the treatment links of all channels match live. Of the other groups, only the ones with a rule saved on 23 Dec were read again. Nothing was changed in Pega. Pushed to both GitHub repos on 23 Dec 2026, except the deck.
 
+## 179. Live IREA changes of 23 Dec 2026, second round
+
+**Asked:** run the same check of live IREA once more.
+
+**Changed in IREA (23 Dec, after the check of section 178):** 26 journey actions have new or changed rules: 19 got rules of their own for the first time, 6 changed, and EasyCredit lost its rules. Ten new When rules (8 on accounts, 2 on customers), and IsDormancyDateAfter7or30DaysToday now really checks 7 or 30 days. RateLockExpiryDate is now a Date, BereavementMarker is now TrueFalse, and AnniversaryDate is new. Two new date periods: Next 5 days and Last 14 days. No new journeys, stages, actions or treatments.
+
+**Catalog:** 87 of the 132 actions have their own rules; 27 `namedConditions`; `ruleWarnings` now 53; fields: 96 custom customer, 4 custom account, 19 standard customer, 13 standard account, 44 and 2 additional. `usedBy` was recalculated. New part `customDatePeriods`: the seven date periods that were added in IREA and that a new lab doesn't have.
+
+**Look wrong in IREA (copied as they are, listed in `ruleWarnings`):** HomeInsuranceCrossSell, LifeInsuranceNudge, MortgageRateLockReminder and BirthdayGreeting can never apply because of their dates. HomeLoanRefinanceOffer, RemittancetoSavingsGoal and LoanRepaymentMilestone probably have true and false swapped. See the catalog for the rest.
+
+**Other files:** the setup prompt has new numbers and now checks and creates the date periods. The guidance file has a new section, *Add a date period* (read from IREA, not tried). Slide 4 and its notes in the v6 deck say 87. The sample workbook was not changed: its New Fields tab still says Not in IREA for most fields that now exist.
+
+**Checked:** all rules in the catalog match the live rules last read, and journeys, stages and the treatment links of all channels match live. Names, availability, benefits and channels were compared for six of the ten action groups read (Credit Cards, Lending, Wealth and Investment, Insurance, Celebrate and Nurture, Loyalty Rewards) and match. Not read again: Recovery, Onboarding Support, Financial Health and Churn Prevention. Nothing was changed in Pega.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*

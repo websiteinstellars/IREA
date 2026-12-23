@@ -18,7 +18,8 @@
    "channelsInIREA = channels switched on for the action in IREA. webTreatments and otherTreatments hold the treatment names. An action has at most one treatment in each of the other channels.",
    "No rules entry = the action has no rules of its own in IREA. rulesForManyActions still apply to it.",
    "rules use IREA customer fields. Map each one to a field in the new application before use.",
-   "ruleWarnings lists rules in IREA that look wrong. They are copied as they are, not corrected."
+   "ruleWarnings lists rules in IREA that look wrong. They are copied as they are, not corrected.",
+   "customDatePeriods lists the date values that were added in IREA. They do not come with Pega."
   ]
  },
  "channels": {
@@ -192,8 +193,69 @@
   "AccountsCondition8": "Product type is in list \"Credit Card\" AND Account description is in list \"Cashback\"",
   "AccountsCondition9": "Product type is in list \"Credit Card\" AND Account description is in list \"Travels\",\"Miles\"",
   "IsDormancyDateAfterToday": "DormancyDate is after Today",
-  "IsDormancyDateAfter7or30DaysToday": "DormancyDate is after Today (its name says 7 or 30 days, but it checks the same as IsDormancyDateAfterToday, see ruleWarnings)",
+  "IsDormancyDateAfter7or30DaysToday": "DormancyDate is exactly 7 days from today OR exactly 30 days from today (When rule in the account class, made with the expression @if(.DormancyDate==@DateTime.FormatDateTime(@DateTime.addToDate(@CurrentDateTime(),\"7\",\"0\",\"0\",\"0\"),\"yyyyMMdd\",\"\",\"\")||.DormancyDate==@DateTime.FormatDateTime(@DateTime.addToDate(@CurrentDateTime(),\"30\",\"0\",\"0\",\"0\"),\"yyyyMMdd\",\"\",\"\"),true,false))",
+  "IsRateGreaterthanCurrentHomeLoanRate": "Rate is greater than 7.5 (a fixed number, see ruleWarnings)",
+  "AccountsCondition10": "Product type is in list \"Home Insurance\" AND Is account active is true",
+  "AccountsCondition11": "Product type is in list \"Life Insurance\" AND Is account active is true (no rule uses it yet, see ruleWarnings)",
+  "AccountsCondition12": "Product type is in list \"Term Deposit\" AND Is account active is true",
+  "AccountsCondition13": "Product type is in list \"Savings\" AND Average monthly balance is greater than or equal to 100000",
+  "IsAccountOpenDateBetween7and90": "Product type is in list \"Home Loan\" AND Account open date is after Next 7 days AND Account open date is before Last 90 days (can never be true, see ruleWarnings)",
+  "IsAccountOpenDateBetween30and120": "Product type is in list \"Home Loan\" AND Account open date is after Next 30 days AND Account open date is before Last 120 days (can never be true, see ruleWarnings)",
+  "IsMaturityDateBetween0and5": "Product type is in list \"Motor Insurance\" AND Maturity date is after Today AND Maturity date is before Next 5 days",
+  "IsActiveApplicationLastActivityTimeisBefore30Mins": "The last activity on the application was 30 minutes ago or more (When rule in the customer class, made with the expression @DateTime.DateTimeDifference(@CurrentDateTime(),.ActiveApplicationLastActivityTime,\"m\")>=30)",
+  "IsAnniversaryDateTodayorWithin7Days": "AnniversaryDate is today or in the next 7 days (When rule in the customer class, made with the expression @DateTime.DateTimeDifference(@CurrentDateTime(),.AnniversaryDate,\"d\")>=0 && @DateTime.DateTimeDifference(@CurrentDateTime(),.AnniversaryDate,\"d\")<=7, see ruleWarnings)",
   "IsNextExpectedSalaryDatePlus5DaysReached": "Current date and time is on or after NextExpectedSalaryDate plus 5 days (When rule in the customer class, made with the expression @DateTime.CurrentDateTime()>=.NextExpectedSalaryDate+5)"
+ },
+ "customDatePeriods": {
+  "note": "Values for date conditions, such as \"is before Last 2 days\", that were added in IREA. Pega itself comes only with 7, 30, 60, 90 and 120 days, Today, Yesterday, Tomorrow, and weeks, months, quarters and years. A new lab needs these before the rules that use them. Each one is a Field Value rule: class Embed-SymbolicDatePeriod, field pySymbolicDatePeriod.",
+  "items": [
+   {
+    "value": "Last 1 days",
+    "usedBy": [
+     "HighValueApplicationCallbackTask",
+     "TransactionPauseExplainer",
+     "AbandonedApplicationRetarget"
+    ]
+   },
+   {
+    "value": "Last 2 days",
+    "usedBy": [
+     "StalledStepEmailFollowUp"
+    ]
+   },
+   {
+    "value": "Last 5 days",
+    "usedBy": [
+     "BudgetHealthCheckIn",
+     "SurplusFDUpsell"
+    ]
+   },
+   {
+    "value": "Last 14 days",
+    "usedBy": [
+     "AbandonedApplicationRetarget"
+    ]
+   },
+   {
+    "value": "Last 21 days",
+    "usedBy": [
+     "CardActivationReminder"
+    ]
+   },
+   {
+    "value": "Next 2 days",
+    "usedBy": [
+     "ApplicationDropOffSMSNudge"
+    ]
+   },
+   {
+    "value": "Next 5 days",
+    "usedBy": [
+     "MortgageRateLockReminder",
+     "When rule IsMaturityDateBetween0and5 (MotorInsuranceRenewal)"
+    ]
+   }
+  ]
  },
  "ruleFields": {
   "note": "The customer and account fields for a new lab, read from live IREA. Types are Pega property types. usedBy lists the actions (ireaId) whose rules use the field. A field that exists is not the same as a field with data: see the guidance file, section Add missing customer and account fields.",
@@ -215,7 +277,13 @@
       "ApplicationDropOffSMSNudge",
       "HighValueApplicationCallbackTask",
       "StalledStepEmailFollowUp",
-      "DigitalApplicationNudge"
+      "DigitalApplicationNudge",
+      "AbandonedApplicationRetarget",
+      "DropOffReasonDiagnosticAlert",
+      "MortgageRateLockReminder",
+      "PersonalLoanComparisonNudge",
+      "PersonalLoanReEngagement",
+      "RewardsPageDwellTimeNudge"
      ]
     },
     {
@@ -255,7 +323,6 @@
      "label": "Application Completion Percentage",
      "type": "Decimal",
      "usedBy": [
-      "MortgageRateLockReminder",
       "ApplicationResumeDeepLink"
      ]
     },
@@ -265,15 +332,6 @@
      "type": "TrueFalse",
      "usedBy": [
       "ApplicationResumeDeepLink"
-     ]
-    },
-    {
-     "name": "ApplicationType",
-     "label": "Application Type",
-     "type": "Text",
-     "maxLength": 256,
-     "usedBy": [
-      "MortgageRateLockReminder"
      ]
     },
     {
@@ -288,12 +346,14 @@
      "name": "BereavementMarker",
      "label": "BereavementMarker",
      "type": "TrueFalse",
-     "typeInIREA": "Text",
-     "note": "IREA stores it as Text, but the rules ask for false. Create it as TrueFalse.",
+     "note": "TrueFalse in IREA since 2026-12-23. Before that it was Text.",
      "usedBy": [
       "SavingsGoalSetup",
       "MarketOpportunityAlert",
-      "TaxOptimisationReminder"
+      "TaxOptimisationReminder",
+      "BirthdayGreeting",
+      "FamilyProtectionInsurance",
+      "LifeInsuranceNudge"
      ]
     },
     {
@@ -380,7 +440,6 @@
      "type": "TrueFalse",
      "note": "See ruleWarnings: ComplianceHoldingFlag has the same meaning.",
      "usedBy": [
-      "MortgageRateLockReminder",
       "ApplicationResumeDeepLink",
       "DormancyPreventionAlert"
      ]
@@ -394,7 +453,8 @@
       "PayrollAccountSetup",
       "TaxFilingReminder",
       "BulkPaymentUploadNudge",
-      "BusinessInsuranceRenewalReminder"
+      "BusinessInsuranceRenewalReminder",
+      "MortgageRateLockReminder"
      ]
     },
     {
@@ -421,8 +481,6 @@
      "type": "Text",
      "maxLength": 256,
      "usedBy": [
-      "CreditHacks",
-      "EasyCredit",
       "FlexiLoan",
       "PersonalLoanOffer",
       "OpenANewInvestmentAccount",
@@ -501,14 +559,6 @@
       "BillPayAutoDebit",
       "CashbackOnDigitalTxn",
       "ScamAwarenessEducation"
-     ]
-    },
-    {
-     "name": "ExitIntentDetected",
-     "label": "ExitIntent Detected",
-     "type": "TrueFalse",
-     "usedBy": [
-      "DropOffReasonDiagnosticAlert"
      ]
     },
     {
@@ -611,18 +661,6 @@
      ]
     },
     {
-     "name": "InstJourney",
-     "label": "instJourney",
-     "type": "Text",
-     "maxLength": 256,
-     "note": "Holds the journey identifier. The Instellars demo website fills it.",
-     "usedBy": [
-      "ProspectLeadScoringOutreach",
-      "NewtoBankTargetedOffer",
-      "AbandonedApplicationRetarget"
-     ]
-    },
-    {
      "name": "IsAccountAnniversaryMonth",
      "label": "Is Account Anniversary Month",
      "type": "TrueFalse",
@@ -635,8 +673,6 @@
      "label": "Is Application In Progress",
      "type": "TrueFalse",
      "usedBy": [
-      "DropOffReasonDiagnosticAlert",
-      "MortgageRateLockReminder",
       "ApplicationResumeDeepLink"
      ]
     },
@@ -665,7 +701,9 @@
       "LifestyleCardRecommendation",
       "BalanceTransferCalculatorTrigger",
       "RewardsEstimatorCashbackMatch",
-      "TravelCalculatorMilesCardOffer"
+      "TravelCalculatorMilesCardOffer",
+      "EMICalculatorCashbackNudge",
+      "RewardsPageDwellTimeNudge"
      ]
     },
     {
@@ -677,7 +715,8 @@
       "WinBackAfterInactivity",
       "ExitIntentSavePrompt",
       "UnusualActivityAlert",
-      "SelfServiceDeflectionPrompt"
+      "SelfServiceDeflectionPrompt",
+      "AccountAnniversary"
      ]
     },
     {
@@ -698,7 +737,10 @@
       "CashbackOnDigitalTxn",
       "QRSpendChallenge",
       "RoundUpSavingsActivation",
-      "SurplusFDUpsell"
+      "SurplusFDUpsell",
+      "LoanRepaymentMilestone",
+      "RemittancetoSavingsGoal",
+      "TimeDeposit"
      ]
     },
     {
@@ -772,7 +814,6 @@
      "label": "Minutes Since Last Activity",
      "type": "Integer",
      "usedBy": [
-      "DropOffReasonDiagnosticAlert",
       "ApplicationResumeDeepLink"
      ]
     },
@@ -784,7 +825,8 @@
       "OverdraftFacilityOffer",
       "InSessionLoanCalculator",
       "PreApprovedLoanOffer",
-      "FestiveRateOffer"
+      "FestiveRateOffer",
+      "HomeLoanRefinanceOffer"
      ]
     },
     {
@@ -837,7 +879,13 @@
       "ApplicationDropOffSMSNudge",
       "DigitalApplicationNudge",
       "RewardsEstimatorCashbackMatch",
-      "TravelCalculatorMilesCardOffer"
+      "TravelCalculatorMilesCardOffer",
+      "AbandonedApplicationRetarget",
+      "EMICalculatorCashbackNudge",
+      "NewtoBankTargetedOffer",
+      "OFWHousingLoanPreQual",
+      "PersonalLoanComparisonNudge",
+      "PersonalLoanReEngagement"
      ]
     },
     {
@@ -887,12 +935,13 @@
     },
     {
      "name": "RateLockExpiryDate",
-     "label": "Rate Lock Expiry Date",
-     "type": "Integer",
-     "note": "A whole number in IREA although the name says date: check that it holds the days until expiry.",
+     "label": "RateLockExpiryDate",
+     "type": "Date",
+     "note": "Date in IREA since 2026-12-23. Before that it was a whole number.",
      "usedBy": [
       "MortgageRateLockReminder"
-     ]
+     ],
+     "allowedValues": "M/D/YYYY"
     },
     {
      "name": "RewardRedemptionRate",
@@ -925,7 +974,9 @@
      "type": "TrueFalse",
      "usedBy": [
       "SavingsGoalSetup",
-      "GoalProgressCelebration"
+      "GoalProgressCelebration",
+      "RemittancetoSavingsGoal",
+      "SavingsGoalAchieved"
      ]
     },
     {
@@ -958,7 +1009,9 @@
      "usedBy": [
       "ApplicationDropOffSMSNudge",
       "HighValueApplicationCallbackTask",
-      "StalledStepEmailFollowUp"
+      "StalledStepEmailFollowUp",
+      "AbandonedApplicationRetarget",
+      "DropOffReasonDiagnosticAlert"
      ]
     },
     {
@@ -1025,7 +1078,9 @@
      "filledBy": "Bank customer extract",
      "usedBy": [
       "BudgetHealthCheckIn",
-      "RoundUpSavingsActivation"
+      "RoundUpSavingsActivation",
+      "RemittancetoSavingsGoal",
+      "TimeDeposit"
      ]
     },
     {
@@ -1037,7 +1092,8 @@
      "filledBy": "Bank customer extract",
      "usedBy": [
       "BudgetHealthCheckIn",
-      "SurplusFDUpsell"
+      "SurplusFDUpsell",
+      "LifeInsuranceNudge"
      ]
     },
     {
@@ -1058,7 +1114,8 @@
      "note": "Highest card use in percent, from the rule. IREA has no description.",
      "usedBy": [
       "CreditLimitWarning",
-      "BalanceTransferCalculatorTrigger"
+      "BalanceTransferCalculatorTrigger",
+      "EMICalculatorCashbackNudge"
      ]
     },
     {
@@ -1071,7 +1128,8 @@
      "filledBy": "Set by Pega from application events",
      "note": "The rule of DigitalApplicationNudge uses Branch and Phone.",
      "usedBy": [
-      "DigitalApplicationNudge"
+      "DigitalApplicationNudge",
+      "DropOffReasonDiagnosticAlert"
      ]
     },
     {
@@ -1082,7 +1140,119 @@
      "allowedValues": "M/D/YYYY h:mm",
      "filledBy": "Set by Pega from application events",
      "usedBy": [
-      "DigitalApplicationNudge"
+      "DigitalApplicationNudge",
+      "AbandonedApplicationRetarget"
+     ]
+    },
+    {
+     "name": "AnniversaryDate",
+     "label": "Anniversary Date",
+     "type": "Date",
+     "allowedValues": "M/D/YYYY",
+     "note": "Added to IREA on 2026-12-23. Fill it with the next anniversary, see ruleWarnings.",
+     "usedBy": [
+      "AccountAnniversary"
+     ]
+    },
+    {
+     "name": "IsDoNotContact",
+     "label": "IsDoNotContact",
+     "type": "TrueFalse",
+     "description": "Global do-not-contact; only mandated and service messages",
+     "allowedValues": "true / false",
+     "filledBy": "Bank customer extract",
+     "usedBy": [
+      "AbandonedApplicationRetarget",
+      "NewtoBankTargetedOffer",
+      "ProspectLeadScoringOutreach"
+     ]
+    },
+    {
+     "name": "ActiveApplicationProduct",
+     "label": "ActiveApplicationProduct",
+     "type": "Text",
+     "maxLength": 256,
+     "description": "Product of the current application",
+     "allowedValues": "Product name",
+     "filledBy": "Set by Pega from application events",
+     "usedBy": [
+      "MortgageRateLockReminder",
+      "RewardsPageDwellTimeNudge"
+     ]
+    },
+    {
+     "name": "NumberOfDependents",
+     "label": "Number Of Dependents",
+     "type": "Integer",
+     "description": "Number of dependants the customer supports",
+     "allowedValues": "0 or more",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "FamilyProtectionInsurance",
+      "LifeInsuranceNudge"
+     ]
+    },
+    {
+     "name": "IsOFWBeneficiary",
+     "label": "IsOFWBeneficiary",
+     "type": "TrueFalse",
+     "description": "Customer receives remittances from a family member working overseas",
+     "allowedValues": "true / false",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "FamilyProtectionInsurance",
+      "OFWHousingLoanPreQual",
+      "RemittanceLoyaltyReward",
+      "RemittanceReceivedAlert",
+      "RemittancetoSavingsGoal",
+      "TimeDeposit"
+     ]
+    },
+    {
+     "name": "LeadCreatedDate",
+     "label": "Lead Created Date",
+     "type": "Date",
+     "description": "Date the lead was captured",
+     "allowedValues": "M/D/YYYY",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "ProspectLeadScoringOutreach"
+     ]
+    },
+    {
+     "name": "LeadScore",
+     "label": "LeadScore",
+     "type": "Integer",
+     "description": "Lead score from the acquisition model",
+     "allowedValues": "0 to 100",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "ProspectLeadScoringOutreach"
+     ]
+    },
+    {
+     "name": "RemittanceCount6M",
+     "label": "RemittanceCount6M",
+     "type": "Integer",
+     "description": "Inbound remittances in the last 6 months",
+     "allowedValues": "0 or more",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "FamilyProtectionInsurance",
+      "OFWHousingLoanPreQual",
+      "RemittanceLoyaltyReward",
+      "RemittancetoSavingsGoal"
+     ]
+    },
+    {
+     "name": "AvgRemittanceAmount6M",
+     "label": "AvgRemittanceAmount6M",
+     "type": "Integer",
+     "description": "Average remittance amount over the last 6 months",
+     "allowedValues": "Whole amount",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "OFWHousingLoanPreQual"
      ]
     }
    ]
@@ -1106,7 +1276,8 @@
      "type": "Decimal",
      "note": "Only needed if the When rule AccountsCondition7 is copied as it is. Better: use Customer.AnnualIncome there, see ruleWarnings.",
      "usedBy": [
-      "SurplusFDUpsell"
+      "SurplusFDUpsell",
+      "LifeInsuranceNudge"
      ]
     },
     {
@@ -1118,6 +1289,15 @@
      "filledBy": "Bank account extract",
      "usedBy": [
       "DormancyPreventionAlert"
+     ]
+    },
+    {
+     "name": "Rate",
+     "label": "Rate",
+     "type": "Decimal",
+     "note": "Added to IREA on 2026-12-23. No description there: judged by its name, the rate of the loan.",
+     "usedBy": [
+      "HomeLoanRefinanceOffer"
      ]
     }
    ]
@@ -1132,11 +1312,14 @@
      "usedBy": [
       "PreApprovedLoanOffer",
       "CreditHacks",
-      "EasyCredit",
       "FlexiLoan",
       "PersonalLoanOffer",
       "rulesForManyActions: All",
-      "ScamAwarenessEducation"
+      "ScamAwarenessEducation",
+      "LifeInsuranceNudge",
+      "NewtoBankTargetedOffer",
+      "PersonalLoanComparisonNudge",
+      "ProspectLeadScoringOutreach"
      ]
     },
     {
@@ -1155,7 +1338,6 @@
      "type": "Decimal",
      "usedBy": [
       "CreditHacks",
-      "EasyCredit",
       "FlexiLoan",
       "PersonalLoanOffer",
       "OpenANewInvestmentAccount"
@@ -1167,13 +1349,12 @@
      "label": "Debt-to-Income ratio",
      "type": "Decimal",
      "usedBy": [
-      "CreditHacks",
-      "EasyCredit",
       "FlexiLoan",
       "PersonalLoanOffer",
       "InSessionLoanCalculator",
       "PreApprovedLoanOffer",
-      "FestiveRateOffer"
+      "FestiveRateOffer",
+      "HomeLoanRefinanceOffer"
      ]
     },
     {
@@ -1184,7 +1365,8 @@
       "WinBackAfterInactivity",
       "OpenANewInvestmentAccount",
       "FDMaturityReinvestment",
-      "rulesForManyActions: All"
+      "rulesForManyActions: All",
+      "BirthdayGreeting"
      ]
     },
     {
@@ -1206,7 +1388,6 @@
       "ApplicationResumeDeepLink",
       "FirstQRPaymentIncentive",
       "CreditHacks",
-      "EasyCredit",
       "FlexiLoan",
       "PersonalLoanOffer",
       "OpenANewInvestmentAccount",
@@ -1220,7 +1401,10 @@
       "FDMaturityReinvestment",
       "rulesForManyActions: Cross_Sell",
       "FinancialDistressOutreach",
-      "SelfServiceDeflectionPrompt"
+      "SelfServiceDeflectionPrompt",
+      "FamilyProtectionInsurance",
+      "HomeInsuranceCrossSell",
+      "LifeInsuranceNudge"
      ]
     },
     {
@@ -1232,7 +1416,10 @@
       "ChurnRiskIntervention",
       "ServiceRecoveryOffer",
       "DigitalSelfHelpGuideNudge",
-      "SelfServiceDeflectionPrompt"
+      "SelfServiceDeflectionPrompt",
+      "AccountAnniversary",
+      "BirthdayGreeting",
+      "RemittanceLoyaltyReward"
      ]
     },
     {
@@ -1240,7 +1427,10 @@
      "label": "Is prospect",
      "type": "TrueFalse",
      "usedBy": [
-      "rulesForManyActions: Credit cards"
+      "rulesForManyActions: Credit cards",
+      "AbandonedApplicationRetarget",
+      "NewtoBankTargetedOffer",
+      "ProspectLeadScoringOutreach"
      ]
     },
     {
@@ -1273,8 +1463,6 @@
      "label": "Count of loan accounts",
      "type": "Integer",
      "usedBy": [
-      "CreditHacks",
-      "EasyCredit",
       "FlexiLoan",
       "PersonalLoanOffer"
      ]
@@ -1293,7 +1481,8 @@
       "ChurnRiskIntervention",
       "BusinessHealthCheckIn",
       "SMEAnniversary",
-      "SpendInsightAlert"
+      "SpendInsightAlert",
+      "AccountAnniversary"
      ]
     },
     {
@@ -1327,6 +1516,15 @@
      "usedBy": [
       "UnusualActivityAlert"
      ]
+    },
+    {
+     "name": "Date_of_Birth",
+     "label": "Date of Birth",
+     "type": "Date",
+     "note": "Comes with Customer Decision Hub itself (class PegaMKT-Data-Customer).",
+     "usedBy": [
+      "BirthdayGreeting"
+     ]
     }
    ]
   },
@@ -1345,7 +1543,20 @@
       "RoundUpSavingsActivation",
       "SurplusFDUpsell",
       "RewardsEstimatorCashbackMatch",
-      "TravelCalculatorMilesCardOffer"
+      "TravelCalculatorMilesCardOffer",
+      "EMICalculatorCashbackNudge",
+      "FamilyProtectionInsurance",
+      "HomeInsuranceCrossSell",
+      "HomeLoanPreQualificationOffer",
+      "HomeLoanRefinanceOffer",
+      "LifeInsuranceNudge",
+      "LoanRepaymentMilestone",
+      "MotorInsuranceRenewal",
+      "OFWHousingLoanPreQual",
+      "PersonalLoanComparisonNudge",
+      "PersonalLoanReEngagement",
+      "RemittanceReceivedAlert",
+      "TimeDeposit"
      ]
     },
     {
@@ -1365,7 +1576,17 @@
       "SalaryCreditSetup",
       "PrimaryBankMilestone",
       "PreApprovedLoanOffer",
-      "RoundUpSavingsActivation"
+      "RoundUpSavingsActivation",
+      "AccountAnniversary",
+      "EMICalculatorCashbackNudge",
+      "FamilyProtectionInsurance",
+      "HomeInsuranceCrossSell",
+      "LifeInsuranceNudge",
+      "MotorInsuranceRenewal",
+      "PersonalLoanComparisonNudge",
+      "PersonalLoanReEngagement",
+      "RemittanceReceivedAlert",
+      "TimeDeposit"
      ]
     },
     {
@@ -1394,7 +1615,10 @@
       "InSessionLoanCalculator",
       "PreApprovedLoanOffer",
       "FestiveRateOffer",
-      "LoyaltyRewardFeeWaiver"
+      "LoyaltyRewardFeeWaiver",
+      "HomeInsuranceCrossSell",
+      "HomeLoanRefinanceOffer",
+      "NewtoBankTargetedOffer"
      ]
     },
     {
@@ -1402,7 +1626,8 @@
      "label": "Account balance",
      "type": "Decimal",
      "usedBy": [
-      "SurplusFDUpsell"
+      "SurplusFDUpsell",
+      "LifeInsuranceNudge"
      ]
     },
     {
@@ -1410,7 +1635,8 @@
      "label": "Average monthly balance",
      "type": "Decimal",
      "usedBy": [
-      "SurplusFDUpsell"
+      "SurplusFDUpsell",
+      "TimeDeposit"
      ]
     },
     {
@@ -1418,7 +1644,8 @@
      "label": "Number of days past due",
      "type": "Integer",
      "usedBy": [
-      "FinancialDistressOutreach"
+      "FinancialDistressOutreach",
+      "LoanRepaymentMilestone"
      ]
     },
     {
@@ -1436,21 +1663,35 @@
      "usedBy": [
       "FinancialDistressOutreach"
      ]
+    },
+    {
+     "name": "AccountOpenDate",
+     "label": "Account open date",
+     "type": "Date",
+     "description": "Date on which the account was opened",
+     "allowedValues": "M/D/YYYY",
+     "note": "Added to the account class of IREA on 2026-12-23.",
+     "usedBy": [
+      "HomeInsuranceCrossSell",
+      "LifeInsuranceNudge"
+     ]
+    },
+    {
+     "name": "MaturityDate",
+     "label": "Maturity date",
+     "type": "Date",
+     "description": "Maturity date of the loan",
+     "allowedValues": "M/D/YYYY",
+     "note": "Added to the account class of IREA on 2026-12-23.",
+     "usedBy": [
+      "MotorInsuranceRenewal"
+     ]
     }
    ]
   },
   "additionalCustomerFields": {
    "note": "Fields that exist in IREA, but that no journey action uses in its rules. Some are used by the actions in actionsWithoutJourney. Many come from the New Fields sheet of the IREA sample customers. intendedFor says what they are planned for, if known. Names and types match live IREA.",
    "items": [
-    {
-     "name": "IsDoNotContact",
-     "label": "IsDoNotContact",
-     "type": "TrueFalse",
-     "description": "Global do-not-contact; only mandated and service messages",
-     "allowedValues": "true / false",
-     "intendedFor": "G3, all sales actions",
-     "filledBy": "Bank customer extract"
-    },
     {
      "name": "ComplaintOpenedDate",
      "label": "ComplaintOpenedDate",
@@ -1551,16 +1792,6 @@
      "description": "Current in-progress application (set by Pega from application events)",
      "allowedValues": "Application reference",
      "intendedFor": "Abandonment contact policy: once per application",
-     "filledBy": "Set by Pega from application events"
-    },
-    {
-     "name": "ActiveApplicationProduct",
-     "label": "ActiveApplicationProduct",
-     "type": "Text",
-     "maxLength": 256,
-     "description": "Product of the current application",
-     "allowedValues": "Product name",
-     "intendedFor": "Abandonment message content",
      "filledBy": "Set by Pega from application events"
     },
     {
@@ -1686,60 +1917,6 @@
      "intendedFor": "Actions around payday (judged by its name: IREA has no description). Added to IREA on 2026-12-22."
     },
     {
-     "name": "NumberOfDependents",
-     "label": "Number Of Dependents",
-     "type": "Integer",
-     "description": "Number of dependants the customer supports",
-     "allowedValues": "0 or more",
-     "intendedFor": "Life Insurance Nudge",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "IsOFWBeneficiary",
-     "label": "IsOFWBeneficiary",
-     "type": "TrueFalse",
-     "description": "Customer receives remittances from a family member working overseas",
-     "allowedValues": "true / false",
-     "intendedFor": "Remittance Received Alert",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "LeadCreatedDate",
-     "label": "Lead Created Date",
-     "type": "Date",
-     "description": "Date the lead was captured",
-     "allowedValues": "M/D/YYYY",
-     "intendedFor": "Prospect Lead Scoring & Outreach",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "LeadScore",
-     "label": "LeadScore",
-     "type": "Integer",
-     "description": "Lead score from the acquisition model",
-     "allowedValues": "0 to 100",
-     "intendedFor": "Prospect Lead Scoring & Outreach, New-to-Bank Targeted Offer",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "RemittanceCount6M",
-     "label": "RemittanceCount6M",
-     "type": "Integer",
-     "description": "Inbound remittances in the last 6 months",
-     "allowedValues": "0 or more",
-     "intendedFor": "Remittance actions",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "AvgRemittanceAmount6M",
-     "label": "AvgRemittanceAmount6M",
-     "type": "Integer",
-     "description": "Average remittance amount over the last 6 months",
-     "allowedValues": "Whole amount",
-     "intendedFor": "Remittance actions",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
      "name": "ScratchWinStatus",
      "label": "ScratchWinStatus",
      "type": "Text",
@@ -1842,11 +2019,32 @@
      "allowedValues": "0 to 10",
      "intendedFor": "Referral actions",
      "note": "Added to IREA on 2026-12-23."
+    },
+    {
+     "name": "ApplicationType",
+     "label": "Application Type",
+     "type": "Text",
+     "maxLength": 256,
+     "intendedFor": "Was used by MortgageRateLockReminder until 2026-12-23. No rule uses it now."
+    },
+    {
+     "name": "ExitIntentDetected",
+     "label": "ExitIntent Detected",
+     "type": "TrueFalse",
+     "intendedFor": "Was used by DropOffReasonDiagnosticAlert until 2026-12-23. No rule uses it now."
+    },
+    {
+     "name": "InstJourney",
+     "label": "instJourney",
+     "type": "Text",
+     "maxLength": 256,
+     "intendedFor": "Was used by AbandonedApplicationRetarget, NewtoBankTargetedOffer, ProspectLeadScoringOutreach until 2026-12-23. No rule uses it now.",
+     "note": "Holds the journey identifier. The Instellars demo website fills it."
     }
    ]
   },
   "additionalAccountFields": {
-   "note": "Added to the account class of IREA on 2026-12-22 and 2026-12-23. No rule uses them yet. Names and types match live IREA.",
+   "note": "Added to the account class of IREA on 2026-12-22 and 2026-12-23. No rule uses them. Names and types match live IREA.",
    "items": [
     {
      "name": "StatementCycleDate",
@@ -1863,31 +2061,6 @@
      "type": "Date",
      "intendedFor": "Home loan actions (judged by its name: IREA has no description)",
      "note": "Date in IREA, although its name says it is a rate, see ruleWarnings. Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "Rate",
-     "label": "Rate",
-     "type": "Decimal",
-     "intendedFor": "Rate of the account or loan (judged by its name: IREA has no description)",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "AccountOpenDate",
-     "label": "Account open date",
-     "type": "Date",
-     "description": "Date on which the account was opened",
-     "allowedValues": "M/D/YYYY",
-     "intendedFor": "Not known",
-     "note": "Also a standard field of the 1:1 Financial Services Data Model. Create it only if it is missing. Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "MaturityDate",
-     "label": "Maturity date",
-     "type": "Date",
-     "description": "Maturity date of the loan",
-     "allowedValues": "M/D/YYYY",
-     "intendedFor": "Not known",
-     "note": "Also a standard field of the 1:1 Financial Services Data Model. Create it only if it is missing. Added to IREA on 2026-12-23."
     }
    ]
   },
@@ -1910,17 +2083,24 @@
      "SurplusFDUpsell",
      "DormancyPreventionAlert",
      "RewardsEstimatorCashbackMatch",
-     "TravelCalculatorMilesCardOffer"
+     "TravelCalculatorMilesCardOffer",
+     "AccountAnniversary",
+     "EMICalculatorCashbackNudge",
+     "FamilyProtectionInsurance",
+     "HomeInsuranceCrossSell",
+     "HomeLoanPreQualificationOffer",
+     "HomeLoanRefinanceOffer",
+     "LifeInsuranceNudge",
+     "LoanRepaymentMilestone",
+     "MotorInsuranceRenewal",
+     "NewtoBankTargetedOffer",
+     "OFWHousingLoanPreQual",
+     "PersonalLoanComparisonNudge",
+     "PersonalLoanReEngagement",
+     "RemittanceReceivedAlert",
+     "TimeDeposit"
     ],
     "note": "Links the customer to the accounts. Needs an account table and a link to it, so the administrator sets it up. Do not create it."
-   },
-   {
-    "name": "FSSummaryMLP.AbandonedApplication",
-    "type": "single record holding a whole number (Integer)",
-    "usedBy": [
-     "AbandonedApplicationRetarget"
-    ],
-    "note": "Summary of website behaviour, filled by a separate data process in IREA. The administrator sets it up. Do not create it."
    }
   ]
  },
@@ -1943,7 +2123,7 @@
   },
   {
    "actions": "MortgageRateLockReminder",
-   "warning": "RateLockExpiryDate must be 5 or less. Its name says date, but in IREA it is a whole number. Check that it holds the days until expiry."
+   "warning": "Applicability can never be met: RateLockExpiryDate must be today AND after the next 5 days. It was probably meant as from today up to 5 days from now. Eligibility also uses the word Home loan, while other rules write Home Loan: use the same word as the customer data."
   },
   {
    "actions": "WelcomeAppDownload",
@@ -1986,8 +2166,8 @@
    "warning": "Its benefits text is the name of another action, Goal-Based Planning Prompt."
   },
   {
-   "actions": "MarketOpportunityAlert, TaxOptimisationReminder, SavingsGoalSetup",
-   "warning": "MonthlyAvgBalance and BereavementMarker are Text in IREA, but the rules treat them as a number and a true/false value. Create them with the types in ruleFields."
+   "actions": "MarketOpportunityAlert, TaxOptimisationReminder",
+   "warning": "MonthlyAvgBalance is Text in IREA, but the rules treat it as a number. Create it with the type in ruleFields."
   },
   {
    "actions": "CardActivationReminder",
@@ -2002,11 +2182,11 @@
    "warning": "The start date must be before today and the end date after today, so the offer does not show on the first and last day of the festive period."
   },
   {
-   "actions": "LifestyleCardRecommendation, PreApprovedLoanOffer, FestiveRateOffer, RewardsEstimatorCashbackMatch, TravelCalculatorMilesCardOffer",
+   "actions": "LifestyleCardRecommendation, PreApprovedLoanOffer, FestiveRateOffer, RewardsEstimatorCashbackMatch, TravelCalculatorMilesCardOffer, NewtoBankTargetedOffer, EMICalculatorCashbackNudge, PersonalLoanReEngagement, PersonalLoanComparisonNudge, OFWHousingLoanPreQual",
    "warning": "NoRecentDecline is compared with a product name, although its name suggests true or false. It holds one text, so check which value the customer data sends."
   },
   {
-   "actions": "ApplicationDropOffSMSNudge, DigitalApplicationNudge",
+   "actions": "ApplicationDropOffSMSNudge, DigitalApplicationNudge, AbandonedApplicationRetarget",
    "warning": "Suitability compares NoRecentDecline with the word ActiveApplicationProduct. The field ActiveApplicationProduct was probably meant, not the word, so this never matches."
   },
   {
@@ -2066,10 +2246,6 @@
    "warning": "Suitability requires an OPEN fraud case. Check that this is meant, because other actions leave these customers out."
   },
   {
-   "actions": "DormancyPreventionAlert",
-   "warning": "Applicability uses IsDormancyDateAfter7or30DaysToday, but that rule only checks that the dormancy date is after today, the same as the eligibility. It was probably meant to show the alert 30 and 7 days before the dormancy date. As it is, applicability adds nothing."
-  },
-  {
    "actions": "RewardsEstimatorCashbackMatch, TravelCalculatorMilesCardOffer",
    "warning": "They leave out customers who already have such a card by comparing Account description with fixed words: Cashback, or Travels and Miles. LifestyleCardRecommendation uses the word Recommended Card in the same field. Check that the account data holds exactly these words, or the check never finds a card."
   },
@@ -2080,6 +2256,66 @@
   {
    "actions": "Fields that no rule uses yet",
    "warning": "CurrentHomeLoanRate was created in IREA as a Date, but its name says it is a rate: Decimal was probably meant. ReferralsSent, ScratchWinPoints, ScratchCardsEarned and ScratchCardsScratched are Text, but hold numbers: Integer was probably meant. ReferralsCovered may be a typing error for ReferralsConverted. Agree the names and types before you create them."
+  },
+  {
+   "actions": "HomeInsuranceCrossSell, LifeInsuranceNudge",
+   "warning": "Applicability can never be met. IsAccountOpenDateBetween7and90 needs an open date after the next 7 days AND before the last 90 days, and IsAccountOpenDateBetween30and120 has the same problem with 30 and 120 days. They were probably meant as a home loan opened between 7 and 90 days ago, and between 30 and 120 days ago."
+  },
+  {
+   "actions": "HomeLoanRefinanceOffer",
+   "warning": "Suitability requires a missed payment in the last 90 days, but also no account in arrears. It was probably meant as no missed payment. IsRateGreaterthanCurrentHomeLoanRate compares Rate with a fixed 7.5, not with CurrentHomeLoanRate: agree the rate for the customer."
+  },
+  {
+   "actions": "RemittancetoSavingsGoal, LoanRepaymentMilestone",
+   "warning": "Suitability requires a customer who IS in the resilience (hardship) journey. It was probably meant to leave them out: IsInResilienceJourney is false."
+  },
+  {
+   "actions": "RemittancetoSavingsGoal",
+   "warning": "Eligibility requires that a savings goal is already set. Check that this is meant, because the action offers to start one."
+  },
+  {
+   "actions": "FamilyProtectionInsurance, PersonalLoanReEngagement, PersonalLoanComparisonNudge",
+   "warning": "Eligibility needs an account that is NOT active and is another product than the one offered. It was probably meant as: the customer has no active account of this product. Use a When rule that counts accounts = 0, as TimeDeposit does with AccountsCondition12."
+  },
+  {
+   "actions": "HomeLoanPreQualificationOffer, OFWHousingLoanPreQual",
+   "warning": "Product type is not in list Home Loan is true as soon as one account is another product, so customers who already have a home loan can still see the offer. Use a When rule that counts home loan accounts = 0."
+  },
+  {
+   "actions": "OFWHousingLoanPreQual",
+   "warning": "AvgRemittanceAmount6M must be 30 or more. For an amount of money that leaves almost nobody out, so a larger amount was probably meant, such as 30000."
+  },
+  {
+   "actions": "LifeInsuranceNudge",
+   "warning": "Eligibility leaves out customers with AccountsCondition7, which is about a high balance. AccountsCondition11 (an active life insurance) was probably meant: it was made on the same day and no rule uses it."
+  },
+  {
+   "actions": "BirthdayGreeting",
+   "warning": "Applicability compares the whole date of birth, with the year, with today. That is never true for a customer of 18 or older. Compare only the month and the day."
+  },
+  {
+   "actions": "AccountAnniversary",
+   "warning": "AnniversaryDate must hold the NEXT anniversary. With the original opening date the rule is never met. The rule also counts the days with DateTimeDifference: test that a date in the coming 7 days, not in the past 7 days, gives true."
+  },
+  {
+   "actions": "SavingsGoalAchieved",
+   "warning": "Shows to every customer with a savings goal, also when the goal is not reached yet. Nothing checks the progress."
+  },
+  {
+   "actions": "ProspectLeadScoringOutreach",
+   "warning": "Applicability requires a lead created more than 30 days ago. For a first contact it was probably meant as within the last 30 days."
+  },
+  {
+   "actions": "RewardsPageDwellTimeNudge",
+   "warning": "Suitability requires that an application is running (ActiveApplicationStatus is not empty). It was probably meant as empty. It also uses the word Credit card, while other rules write Credit Card."
+  },
+  {
+   "actions": "EasyCredit",
+   "warning": "Its own eligibility, applicability and suitability were removed in IREA on 2026-12-23, so only the rules for all actions are left. Check that this is meant for a credit offer."
+  },
+  {
+   "actions": "DropOffReasonDiagnosticAlert",
+   "warning": "Applicability uses DateTimeDifference with the current time first. Test that an application left more than 30 minutes ago gives true, and not a negative number."
   }
  ],
  "treatmentContent": {
@@ -2564,16 +2800,16 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: Is Application In Progress (Customer.IsApplicationInProgress) is true"
+          "E1: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is in list \"Saved\",\"Started\"",
+          "E2: ActiveApplicationChannel (Customer.ActiveApplicationChannel) is in list \"App\",\"Web\""
          ]
         },
         "applicability": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1)",
          "conditions": [
-          "E1: ExitIntent Detected (Customer.ExitIntentDetected) is true",
-          "E2: Minutes Since Last Activity (Customer.MinutesSinceLastActivity) is greater than or equal to 30"
+          "E1: IsActiveApplicationLastActivityTimeisBefore30Mins (IsActiveApplicationLastActivityTimeisBefore30Mins) is true"
          ]
         }
        }
@@ -2633,24 +2869,25 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1 AND E2 AND E3)",
          "conditions": [
-          "E1: Application Type (Customer.ApplicationType) is equal to \"Home Loan\"",
-          "E2: Is Application In Progress (Customer.IsApplicationInProgress) is true"
+          "E1: ActiveApplicationProduct (Customer.ActiveApplicationProduct) is in list \"Home loan\"",
+          "E2: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is in list \"Saved\",\"Stalled\",\"Started\"",
+          "E3: RateLockExpiryDate (Customer.RateLockExpiryDate) is not empty"
          ]
         },
         "applicability": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: Application Completion Percentage (Customer.ApplicationCompletionPct) is less than 100",
-          "E2: Rate Lock Expiry Date (Customer.RateLockExpiryDate) is less than or equal to 5"
+          "E1: RateLockExpiryDate (Customer.RateLockExpiryDate) is equal to Today",
+          "E2: RateLockExpiryDate (Customer.RateLockExpiryDate) is after Next 5 days"
          ]
         },
         "suitability": {
          "logic": "(E1 AND E2)",
          "conditions": [
           "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
-          "E2: Compliance Hold Flag (Customer.ComplianceHoldFlag) is false"
+          "E2: Compliance Holding Flag (Customer.ComplianceHoldingFlag) is false"
          ]
         }
        }
@@ -3321,7 +3558,22 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsCardEligible (Customer.IsCardEligible) is true"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ActiveApplicationProduct (Customer.ActiveApplicationProduct) is not in list \"Credit card\"",
+          "E2: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is not empty"
+         ]
+        }
+       }
       }
      ]
     },
@@ -3343,7 +3595,24 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2) OR (E3)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Credit Card\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is true",
+          "E3: IsCardEligible (Customer.IsCardEligible) is true"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: No Recent Decline (Customer.NoRecentDecline) is in list \"Credit Card\"",
+          "E2: MaxCardUtilisation (Customer.MaxCardUtilisation) is less than 85"
+         ]
+        }
+       }
       },
       {
        "label": "Rewards Estimator Cashback Match",
@@ -3471,7 +3740,24 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is not in list \"Personal Loan\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is false",
+          "E3: Age (Customer.Age) is greater than or equal to 21"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: No Recent Decline (Customer.NoRecentDecline) is in list \"Personal Loan\"",
+          "E2: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is empty"
+         ]
+        }
+       }
       }
      ]
     },
@@ -3493,7 +3779,15 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is not in list \"Home Loan\""
+         ]
+        }
+       }
       }
      ]
     },
@@ -3516,7 +3810,24 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Home Loan\"",
+          "E2: Accounts (Customer.Accounts) includes >= 1 instance(s) where IsRateGreaterthanCurrentHomeLoanRate is true (see namedConditions)"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Missed Payment In Last 90 Days (Customer.MissedPaymentInLast90Days) is true",
+          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than 40",
+          "E3: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+         ]
+        }
+       }
       },
       {
        "label": "Personal Loan Re-Engagement",
@@ -3532,7 +3843,23 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is not in list \"Personal Loan\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is false",
+          "E3: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is empty"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: No Recent Decline (Customer.NoRecentDecline) is in list \"Personal Loan\""
+         ]
+        }
+       }
       }
      ]
     }
@@ -3564,7 +3891,30 @@
        "channelsInIREA": [
         "Mobile",
         "Push"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Home Loan\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is true",
+          "E3: Accounts (Customer.Accounts) includes = 0 instance(s) where AccountsCondition10 is true (see namedConditions)"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes >= 1 instance(s) where IsAccountOpenDateBetween7and90 is true (see namedConditions)"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+         ]
+        }
+       }
       },
       {
        "label": "Life Insurance Nudge",
@@ -3583,7 +3933,33 @@
        "channelsInIREA": [
         "Push",
         "SMS"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "((E1 AND E2 AND E3 AND E4) OR (E5 AND E6))",
+         "conditions": [
+          "E1: Age (Customer.Age) is greater than 21",
+          "E2: Age (Customer.Age) is less than 60",
+          "E3: Accounts (Customer.Accounts) includes = 0 instance(s) where AccountsCondition7 is true (see namedConditions)",
+          "E4: Number Of Dependents (Customer.NumberOfDependents) is greater than or equal to 1",
+          "E5: Product type (Customer.Accounts.ProductType) is in list \"Home Loan\",\"Personal Loan\"",
+          "E6: Is account active (Customer.Accounts.IsAccountActive) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes >= 1 instance(s) where IsAccountOpenDateBetween30and120 is true (see namedConditions)"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: BereavementMarker (Customer.BereavementMarker) is false"
+         ]
+        }
+       }
       },
       {
        "label": "Motor Insurance Renewal",
@@ -3600,7 +3976,22 @@
        },
        "channelsInIREA": [
         "SMS"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Motor Insurance\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Accounts (Customer.Accounts) includes >= 1 instance(s) where IsMaturityDateBetween0and5 is true (see namedConditions)"
+         ]
+        }
+       }
       }
      ]
     },
@@ -3643,7 +4034,29 @@
        "channelsInIREA": [
         "Push",
         "SMS"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Relationship length in days (Customer.RelationshipLengthDays) is greater than or equal to 365",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsAnniversaryDateTodayorWithin7Days (IsAnniversaryDateTodayorWithin7Days) is true"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is in active complaint (Customer.IsInActiveComplaint) is false",
+          "E2: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is false"
+         ]
+        }
+       }
       },
       {
        "label": "Birthday Greeting",
@@ -3662,7 +4075,29 @@
        "channelsInIREA": [
         "Mobile",
         "Push"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Date of birth (Customer.Date_of_Birth) is not empty",
+          "E2: Is customer active (Customer.IsCustomerActive) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Date of birth (Customer.Date_of_Birth) is equal to Today"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: BereavementMarker (Customer.BereavementMarker) is false",
+          "E2: Is in active complaint (Customer.IsInActiveComplaint) is false"
+         ]
+        }
+       }
       },
       {
        "label": "Festive Greeting",
@@ -3698,7 +4133,22 @@
        },
        "channelsInIREA": [
         "Push"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Personal Loan\"",
+          "E2: Number of days past due (Customer.Accounts.NumDaysPastDue) is equal to 0"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is true"
+         ]
+        }
+       }
       },
       {
        "label": "Savings Goal Achieved",
@@ -3717,7 +4167,15 @@
        "channelsInIREA": [
         "Push",
         "SMS"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: SavingsGoalSet (Customer.SavingsGoalSet) is true"
+         ]
+        }
+       }
       }
      ]
     },
@@ -3764,9 +4222,23 @@
        ],
        "rules": {
         "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is prospect (Customer.IsProspect) is true",
+          "E2: LeadScore (Customer.LeadScore) is greater than or equal to 70"
+         ]
+        },
+        "applicability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: instJourney (Customer.InstJourney) is equal to \"NewCustomerAcquisition\""
+          "E1: Lead Created Date (Customer.LeadCreatedDate) is before Last 30 days"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Age (Customer.Age) is greater than or equal to 18",
+          "E2: IsDoNotContact (Customer.IsDoNotContact) is false"
          ]
         }
        }
@@ -3798,9 +4270,18 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2 AND E3)",
          "conditions": [
-          "E1: instJourney (Customer.InstJourney) is equal to \"NewCustomerAcquisition\""
+          "E1: Is prospect (Customer.IsProspect) is true",
+          "E2: Age (Customer.Age) is greater than or equal to 21",
+          "E3: Accounts (Customer.Accounts) includes = 0 instance(s) where IsInArrears is true (see namedConditions)"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: IsDoNotContact (Customer.IsDoNotContact) is false",
+          "E2: No Recent Decline (Customer.NoRecentDecline) is in list \"Credit Card\""
          ]
         }
        }
@@ -3839,8 +4320,22 @@
         "eligibility": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: instJourney (Customer.InstJourney) is equal to \"NewCustomerAcquisition\"",
-          "E2: AbandonedApplication (Customer.FSSummaryMLP.AbandonedApplication) is greater than 0"
+          "E1: Is prospect (Customer.IsProspect) is true",
+          "E2: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is in list \"Saved\",\"Stalled\""
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ActiveApplicationLastActivityTime (Customer.ActiveApplicationLastActivityTime) is before Last 1 days",
+          "E2: ActiveApplicationStartTime (Customer.ActiveApplicationStartTime) is after Last 14 days"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: IsDoNotContact (Customer.IsDoNotContact) is false",
+          "E2: No Recent Decline (Customer.NoRecentDecline) is in list \"ActiveApplicationProduct\""
          ]
         }
        }
@@ -3872,7 +4367,22 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: IsOFWBeneficiary (Customer.IsOFWBeneficiary) is true",
+          "E2: RemittanceCount6M (Customer.RemittanceCount6M) is greater than or equal to 6"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is in active complaint (Customer.IsInActiveComplaint) is false"
+         ]
+        }
+       }
       },
       {
        "label": "Remittance Received Alert",
@@ -3888,7 +4398,17 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: IsOFWBeneficiary (Customer.IsOFWBeneficiary) is true",
+          "E2: Product type (Customer.Accounts.ProductType) is in list \"Savings\"",
+          "E3: Is account active (Customer.Accounts.IsAccountActive) is true"
+         ]
+        }
+       }
       }
      ]
     },
@@ -3910,7 +4430,24 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: IsOFWBeneficiary (Customer.IsOFWBeneficiary) is true",
+          "E2: SavingsGoalSet (Customer.SavingsGoalSet) is true",
+          "E3: RemittanceCount6M (Customer.RemittanceCount6M) is greater than 3"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is true",
+          "E2: LowBalanceDaysIn30Days (Customer.LowBalanceDaysIn30Days) is less than 10"
+         ]
+        }
+       }
       },
       {
        "label": "Time Deposit",
@@ -3926,7 +4463,24 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: IsOFWBeneficiary (Customer.IsOFWBeneficiary) is true",
+          "E2: Accounts (Customer.Accounts) includes = 0 instance(s) where AccountsCondition12 is true (see namedConditions)",
+          "E3: Accounts (Customer.Accounts) includes >= 1 instance(s) where AccountsCondition13 is true (see namedConditions)"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is false",
+          "E2: LowBalanceDaysIn30Days (Customer.LowBalanceDaysIn30Days) is less than 10"
+         ]
+        }
+       }
       }
      ]
     },
@@ -3949,7 +4503,31 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3 AND E4)",
+         "conditions": [
+          "E1: IsOFWBeneficiary (Customer.IsOFWBeneficiary) is true",
+          "E2: Number Of Dependents (Customer.NumberOfDependents) is greater than or equal to 1",
+          "E3: Product type (Customer.Accounts.ProductType) is not in list \"Life Insurance\"",
+          "E4: Is account active (Customer.Accounts.IsAccountActive) is false"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: RemittanceCount6M (Customer.RemittanceCount6M) is greater than or equal to 3"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: BereavementMarker (Customer.BereavementMarker) is false"
+         ]
+        }
+       }
       },
       {
        "label": "OFW Housing Loan Pre-Qual",
@@ -3965,7 +4543,24 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3 AND E4)",
+         "conditions": [
+          "E1: IsOFWBeneficiary (Customer.IsOFWBeneficiary) is true",
+          "E2: RemittanceCount6M (Customer.RemittanceCount6M) is greater than or equal to 6",
+          "E3: AvgRemittanceAmount6M (Customer.AvgRemittanceAmount6M) is greater than or equal to 30",
+          "E4: Product type (Customer.Accounts.ProductType) is not in list \"Home Loan\""
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: No Recent Decline (Customer.NoRecentDecline) is in list \"Home Loan\""
+         ]
+        }
+       }
       }
      ]
     }
@@ -4127,22 +4722,15 @@
         "eligibility": {
          "logic": "(E1 AND E2 AND E3)",
          "conditions": [
-          "E1: Count of loan accounts (Customer.NumLoanAccount) is equal to 0",
-          "E2: Credit score (Customer.CreditScore) is greater than or equal to 750",
+          "E1: Credit score (Customer.CreditScore) is greater than or equal to 650",
+          "E2: Credit score (Customer.CreditScore) is less than or equal to 749",
           "E3: Age (Customer.Age) is greater than or equal to 21"
          ]
         },
-        "applicability": {
+        "suitability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\""
-         ]
-        },
-        "suitability": {
-         "logic": "(E1 AND E2)",
-         "conditions": [
-          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
-          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36"
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
          ]
         }
        }
@@ -4165,30 +4753,7 @@
        "channelsInIREA": [
         "Web",
         "Mobile"
-       ],
-       "rules": {
-        "eligibility": {
-         "logic": "(E1 AND E2 AND E3)",
-         "conditions": [
-          "E1: Count of loan accounts (Customer.NumLoanAccount) is equal to 0",
-          "E2: Credit score (Customer.CreditScore) is greater than or equal to 750",
-          "E3: Age (Customer.Age) is greater than or equal to 21"
-         ]
-        },
-        "applicability": {
-         "logic": "(E1)",
-         "conditions": [
-          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\""
-         ]
-        },
-        "suitability": {
-         "logic": "(E1 AND E2)",
-         "conditions": [
-          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
-          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36"
-         ]
-        }
-       }
+       ]
       },
       {
        "label": "Festive Rate Offer",

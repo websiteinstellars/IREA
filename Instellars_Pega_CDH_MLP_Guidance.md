@@ -17,6 +17,7 @@ This guide is for anyone setting up customer journeys, actions and engagement ru
 - [Add treatments for other channels](#add-treatments-for-other-channels)
 - [Add missing customer and account fields](#add-missing-customer-and-account-fields)
 - [Create a When rule](#create-a-when-rule)
+- [Add a date period](#add-a-date-period)
 - [Set eligibility, applicability and suitability rules](#set-eligibility-applicability-and-suitability-rules)
 
 **Tested on:** Pega Infinity 26.1.1, Customer Decision Hub '26, December 2026. Labels may differ in other versions.
@@ -24,6 +25,7 @@ This guide is for anyone setting up customer journeys, actions and engagement ru
 *Add treatments for other channels* was tested for mobile on Infinity 25.1. The other channels there were only viewed.
 *Add missing customer and account fields* follows Pega's own instructions and hasn't been tried.
 *Create a When rule* was tried with one simple condition on Infinity 25.1.
+*Add a date period* was read from IREA and hasn't been tried.
 
 ---
 
@@ -573,6 +575,25 @@ customer class, on the **Pages & Classes** tab. IREA does this in `AccountsCondi
 
 ---
 
+## Add a date period
+
+A date condition compares a field with a period, such as *is before Last 30 days*. Pega comes with 7, 30, 60, 90 and 120 days, *Today*, *Yesterday*,
+*Tomorrow*, and weeks, months, quarters and years. Other numbers of days must be added first. IREA has added seven: Last 1, 2, 5, 14 and 21 days, and Next 2 and 5 days.
+
+> **Not tested.** We read how these were made in IREA, on Infinity 25.1, but didn't create one ourselves. Create one first and check it.
+
+1. In Dev Studio, search for the **Field Value** rule `pySymbolicDatePeriod Last 7 days`, or `Next 7 days` for a coming period. Its class is `Embed-SymbolicDatePeriod`.
+2. Select **Save as**. Change only the number in the field value, for example `Last 14 days`. Keep the same words and spacing.
+3. Save it in your application's ruleset, not in a Pega ruleset.
+4. Set the label and the text shown to the user (localized value) to the same words. In IREA, a label still says *Last 7 days* on a rule for *Next 5 days*.
+5. Open a date condition and check that the new period is in the list. Then test the condition with one customer inside and one outside the period.
+
+**Read the direction with care.** *Is before Last 30 days* means more than 30 days ago. *Is after Last 30 days* means in the last 30 days. *Is before Next 5 days* means
+earlier than 5 days from now, and that includes the past. For "in the next 5 days", use two conditions: *is after Yesterday* and *is before Next 5 days*. Several rules in IREA have
+these the wrong way round, so that they never apply.
+
+---
+
 ## Set eligibility, applicability and suitability rules
 
 These rules decide which customers an action can be offered to. Together with the contact policy, they make up the action's
@@ -598,6 +619,7 @@ Each action also inherits its group's rules by default. Put shared rules on the 
 Before you start, write each rule as field, comparison and value, for example "Age, at least, 18".
 If the field doesn't exist, see [Add missing customer and account fields](#add-missing-customer-and-account-fields).
 For conditions on accounts, see [Create a When rule](#create-a-when-rule).
+For date periods that aren't in the list, see [Add a date period](#add-a-date-period).
 Then check that your customers have values for it:
 
 1. Go to **Data → Profile Data Sources** and open **Customer**.
