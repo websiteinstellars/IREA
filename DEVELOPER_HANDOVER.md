@@ -3017,6 +3017,20 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Checked:** every rule in the catalog matches the live rules last read (no differences), journeys, stages, action labels and treatment links match live, and the catalog JSON is valid. The rules, treatment links, stages and the groups Fraud Prevention, Recovery and Wealth and Investment were read again. **Not read again:** descriptions, benefits and channel settings of actions in the other groups. Nothing was changed in Pega. Pushed to both GitHub repos on 23 Dec 2026, except the deck and the sample workbook. The workbook was not changed: its Engagement Policies are designed rules, not a copy of IREA.
 
+## 178. Live IREA changes of 23 Dec 2026 taken over
+
+**Asked:** run the same check of live IREA again.
+
+**Changed in IREA (23 Dec, 04:50 to 07:31 GMT, by colleagues):** 7 journey actions have new or changed rules: DormancyPreventionAlert, SelfServiceDeflectionPrompt, DigitalSelfHelpGuideNudge, DigitalApplicationNudge, BalanceTransferCalculatorTrigger, RewardsEstimatorCashbackMatch, TravelCalculatorMilesCardOffer. Four new When rules on accounts: IsDormancyDateAfterToday, IsDormancyDateAfter7or30DaysToday, AccountsCondition8, AccountsCondition9. 24 fields were saved: 21 are new in the catalog, and CreditScore is now Decimal. No new journeys, actions or treatments.
+
+**Catalog:** 69 of the 132 actions now have their own rules; 17 `namedConditions`; `ruleWarnings` now 39; fields: 90 custom customer, 3 custom account, 18 standard customer, 11 standard account, 49 and 5 additional. `usedBy` was recalculated.
+
+**Look wrong in IREA (copied as they are, listed in `ruleWarnings`):** the 7-or-30-days dormancy rule only checks that the date is after today; DigitalApplicationNudge compares NoRecentDecline with the word ActiveApplicationProduct, so it never matches; CurrentHomeLoanRate is a Date; four fields that hold numbers are Text; ReferralsCovered may be a typing error for ReferralsConverted.
+
+**Other files:** numbers in the setup prompt, and slide 4 plus its notes in the v6 deck (69). The guidance file, the other prompts and the sample workbook did not need a change.
+
+**Checked:** all rules in the catalog match the live rules last read, and journeys, stages and the treatment links of all channels match live. Of the other groups, only the ones with a rule saved on 23 Dec were read again. Nothing was changed in Pega. Pushed to both GitHub repos on 23 Dec 2026, except the deck.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*
