@@ -88,7 +88,7 @@ to use each screen. This file decides the order of work, the checks and when to 
    If `ENGAGEMENT_RULES` is yes, do the same for the generated `NBA_..._E/A/S_...` rules of every group in the catalog.
    Also check the **customer and account fields** in `ruleFields` in the catalog, with their types:
    - **Fields the rules use,** unless `ENGAGEMENT_RULES` is no. Leave out those that only actions outside the plan use.
-   - **Additional fields** (`additionalCustomerFields`, 44, and `additionalAccountFields`, 2), if `MISSING_FIELDS` is create. No
+   - **Additional fields** (`additionalCustomerFields`, 37, and `additionalAccountFields`, 2), if `MISSING_FIELDS` is create. No
      journey action uses them in its rules yet.
 
    For all of these:
@@ -147,8 +147,8 @@ Build the plan from the catalog, after applying `JOURNEYS` and `LEAVE_OUT`. Show
     from the CDH administrator.
 - **Customer and account fields** checked in phase 1. Show only those that need something:
   - **To create for the rules:** name, label, type, class and the actions that need it, from `customFields`
-    (customer class) and `customAccountFields` (account class). A new lab may need up to 100.
-  - **To create as additional fields:** up to 44 for customers and 2 for accounts, with `intendedFor`. Say that no journey action uses
+    (customer class) and `customAccountFields` (account class). A new lab may need up to 109.
+  - **To create as additional fields:** up to 37 for customers and 2 for accounts, with `intendedFor`. Say that no journey action uses
     them in its rules yet, and let the user leave any of them out.
   - **Another type or another name:** say which field you propose to use. Never change the type of an existing field.
   - **Standard fields missing:** they come with Pega's *1:1 Financial Services Data Model*. Ask the administrator to add it. Don't
@@ -320,7 +320,7 @@ With the plugin, compare the rules with the copy from before that save:
 
 ### Phase 6: Engagement rules (default; skip only if ENGAGEMENT_RULES is no)
 
-The catalog's `rules` were read from live IREA and use IREA's customer fields. 87 actions have rules of their own. The others
+The catalog's `rules` were read from live IREA and use IREA's customer fields. 102 actions have rules of their own. The others
 have none in IREA, apart from `rulesForManyActions`.
 
 Do steps 1 to 4 during phase 2, so that the rules are part of the same plan and approval.
@@ -333,7 +333,7 @@ Do steps 1 to 4 during phase 2, so that the rules are part of the same plan and 
 2. **Show the rule plan** as a table: action, rule type, IREA condition, customer's field, value to use, and status (ready, needs
    an answer, field to create, no data yet, or no matching field). Limits such as age, credit score, income and loan amount are the customer's business
    decision. Ask them to confirm each one.
-3. **Show `ruleWarnings`** (53 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
+3. **Show `ruleWarnings`** (58 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
    one, and don't create any of them without an answer.
 4. **Ask separately about `rulesForManyActions`.** They affect every action in the group, or in the application, including
    actions that were there before. Create them only if the user approves them by name.

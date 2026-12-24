@@ -578,7 +578,7 @@ customer class, on the **Pages & Classes** tab. IREA does this in `AccountsCondi
 ## Add a date period
 
 A date condition compares a field with a period, such as *is before Last 30 days*. Pega comes with 7, 30, 60, 90 and 120 days, *Today*, *Yesterday*,
-*Tomorrow*, and weeks, months, quarters and years. Other numbers of days must be added first. IREA has added seven: Last 1, 2, 5, 14 and 21 days, and Next 2 and 5 days.
+*Tomorrow*, and weeks, months, quarters and years. Other numbers of days must be added first. IREA has added ten: Last 1, 2, 3, 5, 14 and 21 days, and Next 1, 2, 3 and 5 days.
 
 > **Not tested.** We read how these were made in IREA, on Infinity 25.1, but didn't create one ourselves. Create one first and check it.
 

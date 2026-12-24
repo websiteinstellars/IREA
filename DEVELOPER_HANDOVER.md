@@ -3045,6 +3045,40 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Checked:** all rules in the catalog match the live rules last read, and journeys, stages and the treatment links of all channels match live. Names, availability, benefits and channels were compared for six of the ten action groups read (Credit Cards, Lending, Wealth and Investment, Insurance, Celebrate and Nurture, Loyalty Rewards) and match. Not read again: Recovery, Onboarding Support, Financial Health and Churn Prevention. Nothing was changed in Pega.
 
+## 180. Set-up guide for the whole accelerator
+
+**Asked:** an implementation and set-up guide for all of this (the five prompts, guidance file and catalog).
+
+**Done:** a private Claude doc, *iREA Banking Accelerator for Pega CDH: set-up guide*. It covers which prompt to use, access and software, connecting Pega and Jira, the new lab run, the other prompts, where a person decides, checks and going live, known limits, and refreshing the catalog. It is not a file in this folder.
+
+**Second guide:** *Pega CDH guide: Blueprint build, then change requests*, also a private Claude doc. It covers only those two prompts, in that order.
+
+**Verified:** by reading the prompts, guidance file, catalog and this handover. The steps were not carried out on a new computer, and Pega's plugin installation steps are only referred to. Nothing was changed in Pega.
+
+## 181. LinkedIn carousel on building iREA with a Claude prompt
+
+**Asked:** a LinkedIn post as a PDF, based on the v6 deck, about building iREA with a Claude prompt.
+
+**Files:** `Instellars_iREA_Claude_Prompt_LinkedIn.pdf` (8 pages, 4:5, with a page on Instellars iREA IP) and `Instellars_iREA_Claude_Prompt_LinkedIn_Caption.txt`. `Instellars_iREA_Claude_Prompt_LinkedIn.pptx` is an editable PowerPoint version with the same text; change both if the text changes. Left out from the deck: personal contact details, the photo, the Pega partner badge and the Confidential mark. The three files and the status of testing were taken out at the user's request.
+
+**Verified:** every page of the PDF was looked at. Counts come from slide 4 of the deck, except the rules: at the user's request the post says all actions have engagement rules. In IREA, 87 of 132 have their own today, and a common eligibility rule covers every action. The user will add the rest later. Nothing was posted.
+
+## 182. Live IREA changes of 24 Dec 2026
+
+**Asked:** one more sync with live IREA.
+
+**Changed in IREA (24 Dec):** 18 journey actions. 15 got rules of their own for the first time: EasyCredit, LoanDisbursementConfirmation, LoanTopUpRefinance, LostCardReplacement and 11 Scratch & Win actions. 3 changed: FlexiLoan, PersonalLoanOffer and OpenANewInvestmentAccount. New customer fields: LastCheckInDate and ReferralsConverted. ScratchWinPoints, ReferralsSent, ScratchCardsEarned and ScratchCardsScratched are now Integer (were Text). Three new date periods: Last 3 days, Next 1 days and Next 3 days. No new When rules, journeys, stages, actions or treatments.
+
+**Catalog:** 102 of the 132 actions have their own rules; `ruleWarnings` now 58; `customDatePeriods` now 10; fields: 105 custom customer, 4 custom account, 19 standard customer, 13 standard account, 37 and 2 additional. `usedBy` was recalculated. NumLoanAccount and NumInvestmentAccount stay in the list, but no journey action uses them any more.
+
+**Corrected in the catalog:** PreApprovedLoanOffer listed SMS as switched on. In IREA it is off, although the SMS treatment exists. Section 179 said the channels of this group matched; that was wrong for this action.
+
+**Look wrong in IREA (copied as they are, listed in `ruleWarnings`):** SpreadTheWord can never apply because of its dates. EasyCredit, FlexiLoan, PersonalLoanOffer and OpenANewInvestmentAccount need an account that is not active and of another product. LostCardReplacement looks in Status, while CardActivationReminder looks in AccountStatus. MissionCompleted, MissionCompletedSpreadTheWord and ScratchCardReadyAlert don't check that anything was completed or is ready. LoanDisbursementConfirmation has no date check, and the Credit cards group rule asks for a prospect.
+
+**Other files:** numbers in the setup prompt, the list of date periods in the guidance file, and slide 4 with its notes in the v6 deck (102). The sample workbook was not changed.
+
+**Checked:** the rule filters and action groups saved on 24 Dec were read again, plus the five groups saved on 23 Dec that had not been read since (Recovery, Onboarding Support, Financial Health, Churn Prevention, Resilience). According to Pega's search, the journey, stage and treatment tables were not saved on 23 or 24 Dec, so they were not read again. All rules in the catalog match the live rules last read. Nothing was changed in Pega. The contact policy table was also saved on 24 Dec; the catalog doesn't cover contact policies.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*

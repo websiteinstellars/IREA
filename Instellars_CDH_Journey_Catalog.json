@@ -1,7 +1,7 @@
 {
  "about": {
   "what": "All customer journeys of the Instellars IREA banking app, for recreating them in a customer CDH application. Used by Instellars_CDH_New_Customer_Setup_PROMPT.md.",
-  "source": "Read from live Pega, IREA 01.01.01 on instellars02, on 2026-12-16 and checked again on 2026-12-17 and 2026-12-23. No export files or website texts were used.",
+  "source": "Read from live Pega, IREA 01.01.01 on instellars02, on 2026-12-16 and checked again on 2026-12-17, 2026-12-23 and 2026-12-24. No export files or website texts were used.",
   "journeys": 21,
   "stages": 73,
   "actions": 132,
@@ -224,8 +224,15 @@
     ]
    },
    {
+    "value": "Last 3 days",
+    "usedBy": [
+     "BankMoreWithUs"
+    ]
+   },
+   {
     "value": "Last 5 days",
     "usedBy": [
+     "EasyCredit",
      "BudgetHealthCheckIn",
      "SurplusFDUpsell"
     ]
@@ -233,7 +240,8 @@
    {
     "value": "Last 14 days",
     "usedBy": [
-     "AbandonedApplicationRetarget"
+     "AbandonedApplicationRetarget",
+     "SpreadTheWord"
     ]
    },
    {
@@ -243,9 +251,21 @@
     ]
    },
    {
+    "value": "Next 1 days",
+    "usedBy": [
+     "SpreadTheWord"
+    ]
+   },
+   {
     "value": "Next 2 days",
     "usedBy": [
      "ApplicationDropOffSMSNudge"
+    ]
+   },
+   {
+    "value": "Next 3 days",
+    "usedBy": [
+     "QuestCompletionNudge"
     ]
    },
    {
@@ -291,7 +311,8 @@
      "label": "Annual income",
      "type": "Decimal",
      "usedBy": [
-      "LifestyleCardRecommendation"
+      "LifestyleCardRecommendation",
+      "FlexiLoan"
      ]
     },
     {
@@ -315,7 +336,9 @@
       "ScamAwarenessEducation",
       "SpendInsightAlert",
       "UnusualActivityAlert",
-      "SelfServiceDeflectionPrompt"
+      "SelfServiceDeflectionPrompt",
+      "DailyCheckInReminder",
+      "ScratchWinEnrollmentInvite"
      ]
     },
     {
@@ -481,9 +504,6 @@
      "type": "Text",
      "maxLength": 256,
      "usedBy": [
-      "FlexiLoan",
-      "PersonalLoanOffer",
-      "OpenANewInvestmentAccount",
       "FDMaturityReinvestment",
       "MarketOpportunityAlert",
       "TaxOptimisationReminder"
@@ -716,7 +736,9 @@
       "ExitIntentSavePrompt",
       "UnusualActivityAlert",
       "SelfServiceDeflectionPrompt",
-      "AccountAnniversary"
+      "AccountAnniversary",
+      "RegisterToWinExcitingGifts",
+      "ScratchWinEnrollmentInvite"
      ]
     },
     {
@@ -740,7 +762,11 @@
       "SurplusFDUpsell",
       "LoanRepaymentMilestone",
       "RemittancetoSavingsGoal",
-      "TimeDeposit"
+      "TimeDeposit",
+      "BankMoreWithUs",
+      "QuestCompletionNudge",
+      "RegisterToWinExcitingGifts",
+      "ScratchWinEnrollmentInvite"
      ]
     },
     {
@@ -750,7 +776,8 @@
      "usedBy": [
       "InSessionLoanCalculator",
       "PreApprovedLoanOffer",
-      "FestiveRateOffer"
+      "FestiveRateOffer",
+      "PersonalLoanOffer"
      ]
     },
     {
@@ -798,7 +825,8 @@
       "SalaryDiversionDetection",
       "BudgetHealthCheckIn",
       "SavingsGoalSetup",
-      "SurplusFDUpsell"
+      "SurplusFDUpsell",
+      "EasyCredit"
      ]
     },
     {
@@ -826,7 +854,8 @@
       "InSessionLoanCalculator",
       "PreApprovedLoanOffer",
       "FestiveRateOffer",
-      "HomeLoanRefinanceOffer"
+      "HomeLoanRefinanceOffer",
+      "LoanTopUpRefinance"
      ]
     },
     {
@@ -885,7 +914,11 @@
       "NewtoBankTargetedOffer",
       "OFWHousingLoanPreQual",
       "PersonalLoanComparisonNudge",
-      "PersonalLoanReEngagement"
+      "PersonalLoanReEngagement",
+      "EasyCredit",
+      "FlexiLoan",
+      "LoanTopUpRefinance",
+      "PersonalLoanOffer"
      ]
     },
     {
@@ -957,7 +990,8 @@
      "type": "Integer",
      "usedBy": [
       "PrimaryBankMilestone",
-      "SalaryDiversionDetection"
+      "SalaryDiversionDetection",
+      "EasyCredit"
      ]
     },
     {
@@ -985,7 +1019,8 @@
      "type": "Text",
      "maxLength": 256,
      "usedBy": [
-      "SalaryCreditSetup"
+      "SalaryCreditSetup",
+      "UpgradeToPriorityBanking"
      ]
     },
     {
@@ -1254,6 +1289,120 @@
      "usedBy": [
       "OFWHousingLoanPreQual"
      ]
+    },
+    {
+     "name": "LastCheckInDate",
+     "label": "LastCheckInDate",
+     "type": "Date",
+     "description": "Date of the last daily check-in in Scratch & Win",
+     "allowedValues": "M/D/YYYY",
+     "note": "Added to IREA on 2026-12-24.",
+     "usedBy": [
+      "DailyCheckInReminder"
+     ]
+    },
+    {
+     "name": "ScratchWinStatus",
+     "label": "ScratchWinStatus",
+     "type": "Text",
+     "maxLength": 256,
+     "description": "Customer's status in the current Scratch & Win campaign",
+     "allowedValues": "NotRegistered, Registered, Active, Completed",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "BankMoreWithUs",
+      "DailyCheckInReminder",
+      "MissionCompleted",
+      "MissionCompletedSpreadTheWord",
+      "OpenANewInvestmentAccount",
+      "QuestCompletionNudge",
+      "ReferYourBuddy",
+      "RegisterToWinExcitingGifts",
+      "ScratchCardReadyAlert",
+      "ScratchWinEnrollmentInvite",
+      "SpreadTheWord",
+      "UpgradeToPriorityBanking"
+     ]
+    },
+    {
+     "name": "ScratchWinRegisteredDate",
+     "label": "ScratchWinRegisteredDate",
+     "type": "Date",
+     "description": "Date the customer registered for Scratch & Win",
+     "allowedValues": "M/D/YYYY",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "BankMoreWithUs",
+      "SpreadTheWord"
+     ]
+    },
+    {
+     "name": "ScratchWinPoints",
+     "label": "ScratchWinPoints",
+     "type": "Integer",
+     "description": "Points balance in the campaign",
+     "allowedValues": "0 or more",
+     "note": "Integer in IREA since 2026-12-24. Before that it was Text.",
+     "usedBy": [
+      "BankMoreWithUs",
+      "ReferYourBuddy"
+     ]
+    },
+    {
+     "name": "CheckInStreakDays",
+     "label": "CheckInStreakDays",
+     "type": "Integer",
+     "description": "Days in a row the customer has checked in",
+     "allowedValues": "0 or more",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "DailyCheckInReminder"
+     ]
+    },
+    {
+     "name": "ActiveQuestEndDate",
+     "label": "ActiveQuestEndDate",
+     "type": "Date",
+     "description": "End date of the current quest",
+     "allowedValues": "M/D/YYYY",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "QuestCompletionNudge"
+     ]
+    },
+    {
+     "name": "ActiveQuestProgressPct",
+     "label": "ActiveQuestProgressPct",
+     "type": "Integer",
+     "description": "Progress on the current quest or mission",
+     "allowedValues": "0 to 100",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "QuestCompletionNudge"
+     ]
+    },
+    {
+     "name": "ReferralsSent",
+     "label": "ReferralsSent",
+     "type": "Integer",
+     "description": "Referral invitations sent in the campaign",
+     "allowedValues": "0 or more",
+     "note": "Integer in IREA since 2026-12-24. Before that it was Text.",
+     "usedBy": [
+      "ReferYourBuddy",
+      "SpreadTheWord"
+     ]
+    },
+    {
+     "name": "NPSScore",
+     "label": "NPSScore",
+     "type": "Integer",
+     "description": "Latest Net Promoter Score answer",
+     "allowedValues": "0 to 10",
+     "note": "Added to IREA on 2026-12-23.",
+     "usedBy": [
+      "ReferYourBuddy"
+     ]
     }
    ]
   },
@@ -1265,7 +1414,7 @@
      "label": "Account Status",
      "type": "Text",
      "maxLength": 256,
-     "note": "Values used by the rules: Lost, Replacement in transit. Not to be confused with the standard field Status.",
+     "note": "Values used by CardActivationReminder: Lost, Replacement in transit. LostCardReplacement uses the standard field Status instead, see ruleWarnings.",
      "usedBy": [
       "CardActivationReminder"
      ]
@@ -1319,7 +1468,9 @@
       "LifeInsuranceNudge",
       "NewtoBankTargetedOffer",
       "PersonalLoanComparisonNudge",
-      "ProspectLeadScoringOutreach"
+      "ProspectLeadScoringOutreach",
+      "EasyCredit",
+      "OpenANewInvestmentAccount"
      ]
     },
     {
@@ -1340,7 +1491,7 @@
       "CreditHacks",
       "FlexiLoan",
       "PersonalLoanOffer",
-      "OpenANewInvestmentAccount"
+      "EasyCredit"
      ],
      "note": "IREA has had its own copy of this field with type Decimal since 2026-12-23. The rules work with a whole number too."
     },
@@ -1354,7 +1505,8 @@
       "InSessionLoanCalculator",
       "PreApprovedLoanOffer",
       "FestiveRateOffer",
-      "HomeLoanRefinanceOffer"
+      "HomeLoanRefinanceOffer",
+      "EasyCredit"
      ]
     },
     {
@@ -1363,7 +1515,6 @@
      "type": "TrueFalse",
      "usedBy": [
       "WinBackAfterInactivity",
-      "OpenANewInvestmentAccount",
       "FDMaturityReinvestment",
       "rulesForManyActions: All",
       "BirthdayGreeting"
@@ -1388,8 +1539,6 @@
       "ApplicationResumeDeepLink",
       "FirstQRPaymentIncentive",
       "CreditHacks",
-      "FlexiLoan",
-      "PersonalLoanOffer",
       "OpenANewInvestmentAccount",
       "CorporateCardRewardNudge",
       "SMECreditCard",
@@ -1404,7 +1553,8 @@
       "SelfServiceDeflectionPrompt",
       "FamilyProtectionInsurance",
       "HomeInsuranceCrossSell",
-      "LifeInsuranceNudge"
+      "LifeInsuranceNudge",
+      "UpgradeToPriorityBanking"
      ]
     },
     {
@@ -1419,7 +1569,9 @@
       "SelfServiceDeflectionPrompt",
       "AccountAnniversary",
       "BirthdayGreeting",
-      "RemittanceLoyaltyReward"
+      "RemittanceLoyaltyReward",
+      "ReferYourBuddy",
+      "SpreadTheWord"
      ]
     },
     {
@@ -1454,18 +1606,15 @@
      "name": "NumInvestmentAccount",
      "label": "Count of investment accounts",
      "type": "Integer",
-     "usedBy": [
-      "OpenANewInvestmentAccount"
-     ]
+     "usedBy": [],
+     "note": "No journey action uses it in its rules since 2026-12-24."
     },
     {
      "name": "NumLoanAccount",
      "label": "Count of loan accounts",
      "type": "Integer",
-     "usedBy": [
-      "FlexiLoan",
-      "PersonalLoanOffer"
-     ]
+     "usedBy": [],
+     "note": "No journey action uses it in its rules since 2026-12-24."
     },
     {
      "name": "RelationshipLengthDays",
@@ -1482,14 +1631,17 @@
       "BusinessHealthCheckIn",
       "SMEAnniversary",
       "SpendInsightAlert",
-      "AccountAnniversary"
+      "AccountAnniversary",
+      "RegisterToWinExcitingGifts"
      ]
     },
     {
      "name": "HasOptInPushNotification",
      "type": "TrueFalse",
      "note": "Needed only for the push channel opt-in rule.",
-     "usedBy": []
+     "usedBy": [
+      "DailyCheckInReminder"
+     ]
     },
     {
      "name": "HasOptInEmail",
@@ -1556,7 +1708,15 @@
       "PersonalLoanComparisonNudge",
       "PersonalLoanReEngagement",
       "RemittanceReceivedAlert",
-      "TimeDeposit"
+      "TimeDeposit",
+      "EasyCredit",
+      "FlexiLoan",
+      "LoanDisbursementConfirmation",
+      "LoanTopUpRefinance",
+      "LostCardReplacement",
+      "OpenANewInvestmentAccount",
+      "PersonalLoanOffer",
+      "UpgradeToPriorityBanking"
      ]
     },
     {
@@ -1586,7 +1746,14 @@
       "PersonalLoanComparisonNudge",
       "PersonalLoanReEngagement",
       "RemittanceReceivedAlert",
-      "TimeDeposit"
+      "TimeDeposit",
+      "EasyCredit",
+      "FlexiLoan",
+      "LoanDisbursementConfirmation",
+      "LoanTopUpRefinance",
+      "OpenANewInvestmentAccount",
+      "PersonalLoanOffer",
+      "RegisterToWinExcitingGifts"
      ]
     },
     {
@@ -1594,8 +1761,10 @@
      "label": "Status",
      "type": "Text",
      "usedBy": [
-      "EKYCCompletionNudge"
-     ]
+      "EKYCCompletionNudge",
+      "LostCardReplacement"
+     ],
+     "note": "LostCardReplacement looks for Lost, Stolen and Replacement in transit in this field, see ruleWarnings."
     },
     {
      "name": "AccountDescription",
@@ -1636,7 +1805,8 @@
      "type": "Decimal",
      "usedBy": [
       "SurplusFDUpsell",
-      "TimeDeposit"
+      "TimeDeposit",
+      "UpgradeToPriorityBanking"
      ]
     },
     {
@@ -1645,7 +1815,8 @@
      "type": "Integer",
      "usedBy": [
       "FinancialDistressOutreach",
-      "LoanRepaymentMilestone"
+      "LoanRepaymentMilestone",
+      "LoanTopUpRefinance"
      ]
     },
     {
@@ -1917,90 +2088,22 @@
      "intendedFor": "Actions around payday (judged by its name: IREA has no description). Added to IREA on 2026-12-22."
     },
     {
-     "name": "ScratchWinStatus",
-     "label": "ScratchWinStatus",
-     "type": "Text",
-     "maxLength": 256,
-     "description": "Customer's status in the current Scratch & Win campaign",
-     "allowedValues": "NotRegistered, Registered, Active, Completed",
-     "intendedFor": "Scratch & Win actions",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "ScratchWinRegisteredDate",
-     "label": "ScratchWinRegisteredDate",
-     "type": "Date",
-     "description": "Date the customer registered for Scratch & Win",
-     "allowedValues": "M/D/YYYY",
-     "intendedFor": "Scratch & Win actions",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "ScratchWinPoints",
-     "label": "ScratchWinPoints",
-     "type": "Text",
-     "maxLength": 256,
-     "description": "Points balance in the campaign",
-     "allowedValues": "0 or more",
-     "intendedFor": "Scratch & Win actions",
-     "note": "Text in IREA, although it holds a number, see ruleWarnings. Added to IREA on 2026-12-23."
-    },
-    {
      "name": "ScratchCardsEarned",
      "label": "ScratchCardsEarned",
-     "type": "Text",
-     "maxLength": 256,
+     "type": "Integer",
      "description": "Scratch cards earned so far",
      "allowedValues": "0 or more",
      "intendedFor": "Scratch Card Ready Alert",
-     "note": "Text in IREA, although it holds a number, see ruleWarnings. Added to IREA on 2026-12-23."
+     "note": "Integer in IREA since 2026-12-24. Before that it was Text."
     },
     {
      "name": "ScratchCardsScratched",
      "label": "ScratchCardsScratched",
-     "type": "Text",
-     "maxLength": 256,
+     "type": "Integer",
      "description": "Scratch cards already scratched",
      "allowedValues": "0 or more",
      "intendedFor": "Scratch Card Ready Alert",
-     "note": "Text in IREA, although it holds a number, see ruleWarnings. Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "CheckInStreakDays",
-     "label": "CheckInStreakDays",
-     "type": "Integer",
-     "description": "Days in a row the customer has checked in",
-     "allowedValues": "0 or more",
-     "intendedFor": "Daily Check-In Reminder",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "ActiveQuestEndDate",
-     "label": "ActiveQuestEndDate",
-     "type": "Date",
-     "description": "End date of the current quest",
-     "allowedValues": "M/D/YYYY",
-     "intendedFor": "Quest Completion Nudge",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "ActiveQuestProgressPct",
-     "label": "ActiveQuestProgressPct",
-     "type": "Integer",
-     "description": "Progress on the current quest or mission",
-     "allowedValues": "0 to 100",
-     "intendedFor": "Quest Completion Nudge",
-     "note": "Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "ReferralsSent",
-     "label": "ReferralsSent",
-     "type": "Text",
-     "maxLength": 256,
-     "description": "Referral invitations sent in the campaign",
-     "allowedValues": "0 or more",
-     "intendedFor": "Referral actions",
-     "note": "Text in IREA, although it holds a number, see ruleWarnings. Added to IREA on 2026-12-23."
+     "note": "Integer in IREA since 2026-12-24. Before that it was Text."
     },
     {
      "name": "ReferralsCovered",
@@ -2009,16 +2112,16 @@
      "description": "Probably: referred friends who opened an account",
      "allowedValues": "0 or more",
      "intendedFor": "Referral actions",
-     "note": "The name may be a typing error for ReferralsConverted, see ruleWarnings. Added to IREA on 2026-12-23."
+     "note": "Probably replaced by ReferralsConverted, see ruleWarnings. Added to IREA on 2026-12-23."
     },
     {
-     "name": "NPSScore",
-     "label": "NPSScore",
+     "name": "ReferralsConverted",
+     "label": "ReferralsConverted",
      "type": "Integer",
-     "description": "Latest Net Promoter Score answer",
-     "allowedValues": "0 to 10",
+     "description": "Probably: referred friends who joined or opened an account",
+     "allowedValues": "0 or more",
      "intendedFor": "Referral actions",
-     "note": "Added to IREA on 2026-12-23."
+     "note": "Added to IREA on 2026-12-24."
     },
     {
      "name": "ApplicationType",
@@ -2098,7 +2201,16 @@
      "PersonalLoanComparisonNudge",
      "PersonalLoanReEngagement",
      "RemittanceReceivedAlert",
-     "TimeDeposit"
+     "TimeDeposit",
+     "EasyCredit",
+     "FlexiLoan",
+     "LoanDisbursementConfirmation",
+     "LoanTopUpRefinance",
+     "LostCardReplacement",
+     "OpenANewInvestmentAccount",
+     "PersonalLoanOffer",
+     "RegisterToWinExcitingGifts",
+     "UpgradeToPriorityBanking"
     ],
     "note": "Links the customer to the accounts. Needs an account table and a link to it, so the administrator sets it up. Do not create it."
    }
@@ -2107,7 +2219,7 @@
  "ruleWarnings": [
   {
    "actions": "All Credit cards actions",
-   "warning": "The group rule requires a prospect, but CardActivationReminder needs a customer who already has a card."
+   "warning": "The group rule requires a prospect, but CardActivationReminder needs a customer who already has a card, and LoanDisbursementConfirmation a customer with an active loan."
   },
   {
    "actions": "StalledStepEmailFollowUp",
@@ -2182,7 +2294,7 @@
    "warning": "The start date must be before today and the end date after today, so the offer does not show on the first and last day of the festive period."
   },
   {
-   "actions": "LifestyleCardRecommendation, PreApprovedLoanOffer, FestiveRateOffer, RewardsEstimatorCashbackMatch, TravelCalculatorMilesCardOffer, NewtoBankTargetedOffer, EMICalculatorCashbackNudge, PersonalLoanReEngagement, PersonalLoanComparisonNudge, OFWHousingLoanPreQual",
+   "actions": "LifestyleCardRecommendation, PreApprovedLoanOffer, FestiveRateOffer, RewardsEstimatorCashbackMatch, TravelCalculatorMilesCardOffer, NewtoBankTargetedOffer, EMICalculatorCashbackNudge, PersonalLoanReEngagement, PersonalLoanComparisonNudge, OFWHousingLoanPreQual, EasyCredit, FlexiLoan, PersonalLoanOffer, LoanTopUpRefinance",
    "warning": "NoRecentDecline is compared with a product name, although its name suggests true or false. It holds one text, so check which value the customer data sends."
   },
   {
@@ -2218,8 +2330,8 @@
    "warning": "The fixed amount 200000 is in three When rules. Agree the amount for the customer and change it in all three."
   },
   {
-   "actions": "SurplusFDUpsell, RoundUpSavingsActivation",
-   "warning": "The account conditions are separate, so different accounts can meet them. One account may be the savings account and another may have the balance or be the active one. To check one and the same account, put the conditions in one When rule."
+   "actions": "SurplusFDUpsell, RoundUpSavingsActivation, LoanDisbursementConfirmation, LoanTopUpRefinance, LostCardReplacement, UpgradeToPriorityBanking",
+   "warning": "The account conditions are separate, so different accounts can meet them. For example, one account may be of the right type and another may have the balance or be the active one. To check one and the same account, put the conditions in one When rule."
   },
   {
    "actions": "GoalProgressCelebration",
@@ -2255,7 +2367,7 @@
   },
   {
    "actions": "Fields that no rule uses yet",
-   "warning": "CurrentHomeLoanRate was created in IREA as a Date, but its name says it is a rate: Decimal was probably meant. ReferralsSent, ScratchWinPoints, ScratchCardsEarned and ScratchCardsScratched are Text, but hold numbers: Integer was probably meant. ReferralsCovered may be a typing error for ReferralsConverted. Agree the names and types before you create them."
+   "warning": "CurrentHomeLoanRate was created in IREA as a Date, but its name says it is a rate: Decimal was probably meant. ReferralsCovered was probably replaced by ReferralsConverted, which was added a day later: use ReferralsConverted and leave ReferralsCovered out. Agree the names and types before you create them."
   },
   {
    "actions": "HomeInsuranceCrossSell, LifeInsuranceNudge",
@@ -2274,7 +2386,7 @@
    "warning": "Eligibility requires that a savings goal is already set. Check that this is meant, because the action offers to start one."
   },
   {
-   "actions": "FamilyProtectionInsurance, PersonalLoanReEngagement, PersonalLoanComparisonNudge",
+   "actions": "FamilyProtectionInsurance, PersonalLoanReEngagement, PersonalLoanComparisonNudge, EasyCredit, FlexiLoan, PersonalLoanOffer, OpenANewInvestmentAccount",
    "warning": "Eligibility needs an account that is NOT active and is another product than the one offered. It was probably meant as: the customer has no active account of this product. Use a When rule that counts accounts = 0, as TimeDeposit does with AccountsCondition12."
   },
   {
@@ -2310,12 +2422,32 @@
    "warning": "Suitability requires that an application is running (ActiveApplicationStatus is not empty). It was probably meant as empty. It also uses the word Credit card, while other rules write Credit Card."
   },
   {
-   "actions": "EasyCredit",
-   "warning": "Its own eligibility, applicability and suitability were removed in IREA on 2026-12-23, so only the rules for all actions are left. Check that this is meant for a credit offer."
-  },
-  {
    "actions": "DropOffReasonDiagnosticAlert",
    "warning": "Applicability uses DateTimeDifference with the current time first. Test that an application left more than 30 minutes ago gives true, and not a negative number."
+  },
+  {
+   "actions": "SpreadTheWord",
+   "warning": "Applicability can never be met. The registration date must be after the next 1 day AND before the last 14 days. It was probably meant as registered between 1 and 14 days ago."
+  },
+  {
+   "actions": "EasyCredit",
+   "warning": "Applicability requires a last salary credit more than 5 days ago. If the offer is meant for just after payday, it should be after Last 5 days."
+  },
+  {
+   "actions": "LostCardReplacement",
+   "warning": "Eligibility looks for Lost, Stolen and Replacement in transit in the standard field Status. CardActivationReminder looks for Lost and Replacement in transit in AccountStatus. In the IREA sample accounts these values were put in AccountStatus. Use one field in both rules, or the action may never show."
+  },
+  {
+   "actions": "MissionCompleted, MissionCompletedSpreadTheWord, ScratchCardReadyAlert",
+   "warning": "They only check that the customer is registered for Scratch & Win. Nothing checks that a mission is completed or that a scratch card is ready, so every registered customer can get them. ScratchCardsEarned, ScratchCardsScratched and ReferralsConverted exist in IREA, but no rule uses them."
+  },
+  {
+   "actions": "LoanDisbursementConfirmation",
+   "warning": "Shows to every customer with an active loan, however old. Nothing checks that the loan was paid out recently."
+  },
+  {
+   "actions": "PreApprovedLoanOffer",
+   "warning": "Has an SMS treatment, but the SMS channel is switched off for this action in IREA, so the message is not sent. Decide whether to switch SMS on."
   }
  ],
  "treatmentContent": {
@@ -4668,8 +4800,7 @@
        "channelsInIREA": [
         "Web",
         "Mobile",
-        "Push",
-        "SMS"
+        "Push"
        ],
        "rules": {
         "eligibility": {
@@ -4753,7 +4884,32 @@
        "channelsInIREA": [
         "Web",
         "Mobile"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3 AND E4 AND E5)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is not in list \"Credit Line\",\"Personal Loan\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is false",
+          "E3: SalaryCreditCount6M (Customer.SalaryCreditCount6M) is greater than or equal to 3",
+          "E4: Credit score (Customer.CreditScore) is greater than or equal to 650",
+          "E5: Age (Customer.Age) is greater than or equal to 21"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: LastSalaryCreditDate (Customer.LastSalaryCreditDate) is before Last 5 days"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36",
+          "E2: No Recent Decline (Customer.NoRecentDecline) is in list \"Personal Loan\""
+         ]
+        }
+       }
       },
       {
        "label": "Festive Rate Offer",
@@ -4818,24 +4974,20 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2 AND E3)",
+         "logic": "(E1 AND E2 AND E3 AND E4 AND E5)",
          "conditions": [
-          "E1: Count of loan accounts (Customer.NumLoanAccount) is equal to 0",
-          "E2: Credit score (Customer.CreditScore) is greater than or equal to 750",
-          "E3: Age (Customer.Age) is greater than or equal to 21"
-         ]
-        },
-        "applicability": {
-         "logic": "(E1)",
-         "conditions": [
-          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\""
+          "E1: Product type (Customer.Accounts.ProductType) is not in list \"Credit Line\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is false",
+          "E3: Credit score (Customer.CreditScore) is greater than or equal to 750",
+          "E4: Annual income (Customer.AnnualIncome) is greater than or equal to 360000",
+          "E5: Age (Customer.Age) is greater than or equal to 21"
          ]
         },
         "suitability": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
-          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36"
+          "E1: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36",
+          "E2: No Recent Decline (Customer.NoRecentDecline) is in list \"Personal Loan\""
          ]
         }
        }
@@ -4861,24 +5013,20 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2 AND E3)",
+         "logic": "(E1 AND E2 AND E3 AND E4 AND E5)",
          "conditions": [
-          "E1: Count of loan accounts (Customer.NumLoanAccount) is equal to 0",
-          "E2: Credit score (Customer.CreditScore) is greater than or equal to 750",
-          "E3: Age (Customer.Age) is greater than or equal to 21"
-         ]
-        },
-        "applicability": {
-         "logic": "(E1)",
-         "conditions": [
-          "E1: CustomerMarket (Customer.CustomerMarket) is in list \"All\""
+          "E1: Product type (Customer.Accounts.ProductType) is not in list \"Personal Loan\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is false",
+          "E3: IsPreApprovedPersonalLoan (Customer.IsPreApprovedPersonalLoan) is false",
+          "E4: Credit score (Customer.CreditScore) is greater than or equal to 750",
+          "E5: Age (Customer.Age) is greater than or equal to 21"
          ]
         },
         "suitability": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
-          "E2: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36"
+          "E1: Debt-to-Income ratio (Customer.DebtToIncomeRatio) is less than or equal to 36",
+          "E2: No Recent Decline (Customer.NoRecentDecline) is in list \"Personal Loan\""
          ]
         }
        }
@@ -4950,7 +5098,16 @@
        "channelsInIREA": [
         "Web",
         "Mobile"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Credit Line\",\"Personal Loan\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is true"
+         ]
+        }
+       }
       }
      ]
     },
@@ -4979,7 +5136,24 @@
         "Web",
         "Mobile",
         "Email"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Personal Loan\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is true",
+          "E3: Number of days past due (Customer.Accounts.NumDaysPastDue) is equal to 0"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Missed Payment In Last 90 Days (Customer.MissedPaymentInLast90Days) is false",
+          "E2: No Recent Decline (Customer.NoRecentDecline) is in list \"Personal Loan\""
+         ]
+        }
+       }
       },
       {
        "label": "Lost Card Replacement",
@@ -4999,7 +5173,16 @@
        "channelsInIREA": [
         "Web",
         "Mobile"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Credit Card\",\"Debit Card\"",
+          "E2: Status (Customer.Accounts.Status) is in list \"Lost\",\"Stolen\",\"Replacement in transit\""
+         ]
+        }
+       }
       }
      ]
     }
@@ -5602,7 +5785,29 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"NotRegistered\"",
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Relationship length in days (Customer.RelationshipLengthDays) is less than or equal to 90"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is false",
+          "E2: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is false"
+         ]
+        }
+       }
       }
      ]
     },
@@ -5624,7 +5829,28 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ScratchWinPoints (Customer.ScratchWinPoints) is equal to 0"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ScratchWinRegisteredDate (Customer.ScratchWinRegisteredDate) is before Last 3 days"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is false"
+         ]
+        }
+       }
       },
       {
        "label": "Scratch & Win Enrollment Invite",
@@ -5641,7 +5867,23 @@
        },
        "channelsInIREA": [
         "Mobile"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"NotRegistered\"",
+          "E2: AppInstalled (Customer.AppInstalled) is true"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is false",
+          "E2: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is false"
+         ]
+        }
+       }
       },
       {
        "label": "Spread the Word",
@@ -5657,7 +5899,29 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ReferralsSent (Customer.ReferralsSent) is equal to 0"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinRegisteredDate (Customer.ScratchWinRegisteredDate) is after Next 1 days",
+          "E2: ScratchWinRegisteredDate (Customer.ScratchWinRegisteredDate) is before Last 14 days"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is in active complaint (Customer.IsInActiveComplaint) is false"
+         ]
+        }
+       }
       }
      ]
     },
@@ -5680,7 +5944,24 @@
        },
        "channelsInIREA": [
         "Mobile"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: AppInstalled (Customer.AppInstalled) is true",
+          "E3: Push notification opt-in (Customer.HasOptInPushNotification) is true"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: LastCheckInDate (Customer.LastCheckInDate) is before Today",
+          "E2: CheckInStreakDays (Customer.CheckInStreakDays) is greater than or equal to 1"
+         ]
+        }
+       }
       },
       {
        "label": "Open a New Investment Account",
@@ -5699,17 +5980,12 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2 AND E3)",
+         "logic": "(E1 AND E2 AND E3 AND E4)",
          "conditions": [
-          "E1: Is customer active (Customer.IsCustomerActive) is true",
-          "E2: Count of investment accounts (Customer.NumInvestmentAccount) is equal to 0",
-          "E3: CreditScore (Customer.CreditScore) is greater than 700"
-         ]
-        },
-        "applicability": {
-         "logic": "(E1)",
-         "conditions": [
-          "E1: CustomerMarket (Customer.CustomerMarket) is equal to All"
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: Product type (Customer.Accounts.ProductType) is not in list \"Investment\"",
+          "E3: Is account active (Customer.Accounts.IsAccountActive) is false",
+          "E4: Age (Customer.Age) is greater than or equal to 18"
          ]
         },
         "suitability": {
@@ -5735,7 +6011,30 @@
        },
        "channelsInIREA": [
         "Mobile"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is greater than or equal to 50",
+          "E3: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is less than or equal to 99"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ActiveQuestEndDate (Customer.ActiveQuestEndDate) is after Today",
+          "E2: ActiveQuestEndDate (Customer.ActiveQuestEndDate) is before Next 3 days"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is false"
+         ]
+        }
+       }
       },
       {
        "label": "Refer your Buddy",
@@ -5751,7 +6050,24 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ScratchWinPoints (Customer.ScratchWinPoints) is greater than or equal to 500",
+          "E3: ReferralsSent (Customer.ReferralsSent) is less than 3"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: Is in active complaint (Customer.IsInActiveComplaint) is false",
+          "E2: NPSScore (Customer.NPSScore) is greater than or equal to 7"
+         ]
+        }
+       }
       },
       {
        "label": "Upgrade to Priority Banking",
@@ -5767,7 +6083,24 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3 AND E4)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: Segment (Customer.Segment) is in list \"Mass\",\"Young Professional\"",
+          "E3: Product type (Customer.Accounts.ProductType) is in list \"Current\",\"Savings\",\"Term Deposit\"",
+          "E4: Accounts (Customer.Accounts) includes >= 1 instance(s) where AvgMonthlyBalance is true (see namedConditions)"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+         ]
+        }
+       }
       }
      ]
     },
@@ -5789,7 +6122,15 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+         ]
+        }
+       }
       },
       {
        "label": "Mission Completed Spread the Word",
@@ -5805,7 +6146,15 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+         ]
+        }
+       }
       },
       {
        "label": "Scratch Card Ready Alert",
@@ -5822,7 +6171,15 @@
        },
        "channelsInIREA": [
         "Mobile"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+         ]
+        }
+       }
       },
       {
        "label": "Track your Progress",
