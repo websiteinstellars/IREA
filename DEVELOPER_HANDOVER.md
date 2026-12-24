@@ -3079,6 +3079,22 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Checked:** the rule filters and action groups saved on 24 Dec were read again, plus the five groups saved on 23 Dec that had not been read since (Recovery, Onboarding Support, Financial Health, Churn Prevention, Resilience). According to Pega's search, the journey, stage and treatment tables were not saved on 23 or 24 Dec, so they were not read again. All rules in the catalog match the live rules last read. Nothing was changed in Pega. The contact policy table was also saved on 24 Dec; the catalog doesn't cover contact policies.
 
+## 183. Live IREA changes of 24 Dec 2026, second sync
+
+**Asked:** sync with live IREA again, later the same day.
+
+**Changed in IREA since section 182:** 13 Scratch & Win actions. 12 got rules of their own for the first time: TrackYourProgress, TrackYourProgressForSpreadTheWord, the first, second and third scratch card messages, PointsEarned, PointsEarned2000, YouHaveA3CashbackVoucherOnTravelSpends, CardAllocationConfirmation, MoreInfoOnHowPointsCanBeRedeemed, PrizeRevealNotification and TravelExpenseCategoriesThatQualifyForYourCashbackVoucher. ScratchCardReadyAlert was corrected: it now checks that a card is waiting and that the app is installed.
+
+**New customer fields:** 12, all planned in the New Fields tab of the sample workbook: HasAPIBanking, NextTaxFilingDate, IsImporterExporter, BusinessInsuranceRenewalDate, LastAdvisorySessionDate, LastHealthCheckDate, HasLinkedWallet, HasRegularInvestmentPlan, HasFinancialGoalPlan, LastPortfolioReviewDate, TaxYearEnd and RiskProfileDate. No rule uses them yet. IREA also has its own copy of the standard field NetWealth now, with the same type.
+
+**Catalog:** 114 of the 132 actions have their own rules; `ruleWarnings` now 63; fields: 108 custom customer, 4 custom account, 19 standard customer, 13 standard account, 46 and 2 additional. ScratchCardsEarned, ScratchCardsScratched and ReferralsConverted moved to the custom fields, because rules use them now. `usedBy` was recalculated. The descriptions of the new fields come from the sample workbook: IREA has none.
+
+**New in `ruleWarnings` (copied as they are in IREA):** YouHaveA3CashbackVoucherOnTravelSpends requires an open fraud case, probably meant as no open fraud case. That action, CardAllocationConfirmation and PrizeRevealNotification don't check for a voucher, card or prize. TravelExpenseCategoriesThatQualifyForYourCashbackVoucher has no eligibility rule. The three scratch card messages don't check that a card is waiting. A customer with 2000 points also meets the rule for 500 points. IsImporterExporter is Text, TrueFalse was probably meant.
+
+**Other files:** numbers in the setup prompt, and slide 4 and the notes of slide 8 in the v6 deck (114). The guidance file and the sample workbook were not changed.
+
+**Checked:** the 7 rule filters and the 3 action groups saved on 24 Dec were read again. According to Pega's search, no journey, stage, treatment or When rule was saved on 24 Dec. All rules in the catalog match the live rules last read. Nothing was changed in Pega.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*

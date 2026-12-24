@@ -338,7 +338,9 @@
       "UnusualActivityAlert",
       "SelfServiceDeflectionPrompt",
       "DailyCheckInReminder",
-      "ScratchWinEnrollmentInvite"
+      "ScratchWinEnrollmentInvite",
+      "PrizeRevealNotification",
+      "ScratchCardReadyAlert"
      ]
     },
     {
@@ -738,7 +740,8 @@
       "SelfServiceDeflectionPrompt",
       "AccountAnniversary",
       "RegisterToWinExcitingGifts",
-      "ScratchWinEnrollmentInvite"
+      "ScratchWinEnrollmentInvite",
+      "YouHaveA3CashbackVoucherOnTravelSpends"
      ]
     },
     {
@@ -766,7 +769,8 @@
       "BankMoreWithUs",
       "QuestCompletionNudge",
       "RegisterToWinExcitingGifts",
-      "ScratchWinEnrollmentInvite"
+      "ScratchWinEnrollmentInvite",
+      "TravelExpenseCategoriesThatQualifyForYourCashbackVoucher"
      ]
     },
     {
@@ -1321,7 +1325,18 @@
       "ScratchCardReadyAlert",
       "ScratchWinEnrollmentInvite",
       "SpreadTheWord",
-      "UpgradeToPriorityBanking"
+      "UpgradeToPriorityBanking",
+      "CardAllocationConfirmation",
+      "MoreInfoOnHowPointsCanBeRedeemed",
+      "PointsEarned",
+      "PointsEarned2000",
+      "PrizeRevealNotification",
+      "ThisIsYourFirstScratchCard",
+      "TrackYourProgress",
+      "TrackYourProgressForSpreadTheWord",
+      "YouHaveA3CashbackVoucherOnTravelSpends",
+      "YourSecondScratchCardKeepItUp",
+      "YourThirdScratchCardLooksLikeYoureAPro"
      ]
     },
     {
@@ -1345,7 +1360,10 @@
      "note": "Integer in IREA since 2026-12-24. Before that it was Text.",
      "usedBy": [
       "BankMoreWithUs",
-      "ReferYourBuddy"
+      "ReferYourBuddy",
+      "MoreInfoOnHowPointsCanBeRedeemed",
+      "PointsEarned",
+      "PointsEarned2000"
      ]
     },
     {
@@ -1378,7 +1396,8 @@
      "allowedValues": "0 to 100",
      "note": "Added to IREA on 2026-12-23.",
      "usedBy": [
-      "QuestCompletionNudge"
+      "QuestCompletionNudge",
+      "TrackYourProgress"
      ]
     },
     {
@@ -1390,7 +1409,8 @@
      "note": "Integer in IREA since 2026-12-24. Before that it was Text.",
      "usedBy": [
       "ReferYourBuddy",
-      "SpreadTheWord"
+      "SpreadTheWord",
+      "TrackYourProgressForSpreadTheWord"
      ]
     },
     {
@@ -1402,6 +1422,42 @@
      "note": "Added to IREA on 2026-12-23.",
      "usedBy": [
       "ReferYourBuddy"
+     ]
+    },
+    {
+     "name": "ScratchCardsEarned",
+     "label": "ScratchCardsEarned",
+     "type": "Integer",
+     "description": "Scratch cards earned so far",
+     "allowedValues": "0 or more",
+     "note": "Integer in IREA since 2026-12-24. Before that it was Text.",
+     "usedBy": [
+      "ScratchCardReadyAlert"
+     ]
+    },
+    {
+     "name": "ScratchCardsScratched",
+     "label": "ScratchCardsScratched",
+     "type": "Integer",
+     "description": "Scratch cards already scratched",
+     "allowedValues": "0 or more",
+     "note": "Integer in IREA since 2026-12-24. Before that it was Text.",
+     "usedBy": [
+      "ScratchCardReadyAlert",
+      "ThisIsYourFirstScratchCard",
+      "YourSecondScratchCardKeepItUp",
+      "YourThirdScratchCardLooksLikeYoureAPro"
+     ]
+    },
+    {
+     "name": "ReferralsConverted",
+     "label": "ReferralsConverted",
+     "type": "Integer",
+     "description": "Probably: referred friends who joined or opened an account",
+     "allowedValues": "0 or more",
+     "note": "Added to IREA on 2026-12-24.",
+     "usedBy": [
+      "TrackYourProgressForSpreadTheWord"
      ]
     }
    ]
@@ -2088,24 +2144,6 @@
      "intendedFor": "Actions around payday (judged by its name: IREA has no description). Added to IREA on 2026-12-22."
     },
     {
-     "name": "ScratchCardsEarned",
-     "label": "ScratchCardsEarned",
-     "type": "Integer",
-     "description": "Scratch cards earned so far",
-     "allowedValues": "0 or more",
-     "intendedFor": "Scratch Card Ready Alert",
-     "note": "Integer in IREA since 2026-12-24. Before that it was Text."
-    },
-    {
-     "name": "ScratchCardsScratched",
-     "label": "ScratchCardsScratched",
-     "type": "Integer",
-     "description": "Scratch cards already scratched",
-     "allowedValues": "0 or more",
-     "intendedFor": "Scratch Card Ready Alert",
-     "note": "Integer in IREA since 2026-12-24. Before that it was Text."
-    },
-    {
      "name": "ReferralsCovered",
      "label": "ReferralsCovered",
      "type": "Integer",
@@ -2113,15 +2151,6 @@
      "allowedValues": "0 or more",
      "intendedFor": "Referral actions",
      "note": "Probably replaced by ReferralsConverted, see ruleWarnings. Added to IREA on 2026-12-23."
-    },
-    {
-     "name": "ReferralsConverted",
-     "label": "ReferralsConverted",
-     "type": "Integer",
-     "description": "Probably: referred friends who joined or opened an account",
-     "allowedValues": "0 or more",
-     "intendedFor": "Referral actions",
-     "note": "Added to IREA on 2026-12-24."
     },
     {
      "name": "ApplicationType",
@@ -2143,6 +2172,115 @@
      "maxLength": 256,
      "intendedFor": "Was used by AbandonedApplicationRetarget, NewtoBankTargetedOffer, ProspectLeadScoringOutreach until 2026-12-23. No rule uses it now.",
      "note": "Holds the journey identifier. The Instellars demo website fills it."
+    },
+    {
+     "name": "HasAPIBanking",
+     "label": "HasAPIBanking",
+     "type": "TrueFalse",
+     "description": "Business connects to the bank through APIs",
+     "allowedValues": "true / false",
+     "intendedFor": "API Banking Onboarding",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "NextTaxFilingDate",
+     "label": "NextTaxFilingDate",
+     "type": "Date",
+     "description": "Next VAT/GST filing deadline",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Tax Filing Reminder",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "IsImporterExporter",
+     "label": "IsImporterExporter",
+     "type": "Text",
+     "maxLength": 256,
+     "description": "Business imports or exports goods",
+     "allowedValues": "true / false",
+     "intendedFor": "Trade Finance / LC Nudge",
+     "note": "Added to IREA on 2026-12-24. Text in IREA, although its name says it is true or false, see ruleWarnings."
+    },
+    {
+     "name": "BusinessInsuranceRenewalDate",
+     "label": "BusinessInsuranceRenewalDate",
+     "type": "Date",
+     "description": "Renewal date of the business insurance policy",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Business Insurance Renewal Reminder",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "LastAdvisorySessionDate",
+     "label": "LastAdvisorySessionDate",
+     "type": "Date",
+     "description": "Date of the last SME advisory session",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "SME Advisory Session Booking",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "LastHealthCheckDate",
+     "label": "LastHealthCheckDate",
+     "type": "Date",
+     "description": "Date of the last business health check",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Business Health Check-In",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "HasLinkedWallet",
+     "label": "HasLinkedWallet",
+     "type": "TrueFalse",
+     "description": "An e-wallet or super-app is linked to the account",
+     "allowedValues": "true / false",
+     "intendedFor": "Super-App Wallet Link",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "HasRegularInvestmentPlan",
+     "label": "HasRegularInvestmentPlan",
+     "type": "TrueFalse",
+     "description": "Customer has a regular (monthly) investment plan",
+     "allowedValues": "true / false",
+     "intendedFor": "SIP / Regular Investment",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "HasFinancialGoalPlan",
+     "label": "HasFinancialGoalPlan",
+     "type": "TrueFalse",
+     "description": "Customer has a goal-based financial plan",
+     "allowedValues": "true / false",
+     "intendedFor": "Goal-Based Planning Prompt",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "LastPortfolioReviewDate",
+     "label": "LastPortfolioReviewDate",
+     "type": "Date",
+     "description": "Date of the last portfolio review",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Portfolio Health Check",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "TaxYearEnd",
+     "label": "Tax Year End",
+     "type": "Date",
+     "description": "Last day of the tax year",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Tax-Optimisation Reminder",
+     "note": "Added to IREA on 2026-12-24."
+    },
+    {
+     "name": "RiskProfileDate",
+     "label": "Risk Profile Date",
+     "type": "Date",
+     "description": "Date the risk profile was last completed",
+     "allowedValues": "M/D/YYYY",
+     "intendedFor": "Risk Profile Review",
+     "note": "Added to IREA on 2026-12-24."
     }
    ]
   },
@@ -2367,7 +2505,7 @@
   },
   {
    "actions": "Fields that no rule uses yet",
-   "warning": "CurrentHomeLoanRate was created in IREA as a Date, but its name says it is a rate: Decimal was probably meant. ReferralsCovered was probably replaced by ReferralsConverted, which was added a day later: use ReferralsConverted and leave ReferralsCovered out. Agree the names and types before you create them."
+   "warning": "CurrentHomeLoanRate was created in IREA as a Date, but its name says it is a rate: Decimal was probably meant. IsImporterExporter was created as Text, but its name asks a yes or no question: TrueFalse was probably meant. ReferralsCovered was probably replaced by ReferralsConverted, which was added a day later and is used in a rule: leave ReferralsCovered out. Agree the names and types before you create them."
   },
   {
    "actions": "HomeInsuranceCrossSell, LifeInsuranceNudge",
@@ -2438,8 +2576,8 @@
    "warning": "Eligibility looks for Lost, Stolen and Replacement in transit in the standard field Status. CardActivationReminder looks for Lost and Replacement in transit in AccountStatus. In the IREA sample accounts these values were put in AccountStatus. Use one field in both rules, or the action may never show."
   },
   {
-   "actions": "MissionCompleted, MissionCompletedSpreadTheWord, ScratchCardReadyAlert",
-   "warning": "They only check that the customer is registered for Scratch & Win. Nothing checks that a mission is completed or that a scratch card is ready, so every registered customer can get them. ScratchCardsEarned, ScratchCardsScratched and ReferralsConverted exist in IREA, but no rule uses them."
+   "actions": "MissionCompleted, MissionCompletedSpreadTheWord",
+   "warning": "They only check that the customer is registered for Scratch & Win. Nothing checks that a mission is completed, so every registered customer can get them. ActiveQuestProgressPct and ReferralsConverted are in IREA and could be used for this."
   },
   {
    "actions": "LoanDisbursementConfirmation",
@@ -2448,6 +2586,26 @@
   {
    "actions": "PreApprovedLoanOffer",
    "warning": "Has an SMS treatment, but the SMS channel is switched off for this action in IREA, so the message is not sent. Decide whether to switch SMS on."
+  },
+  {
+   "actions": "YouHaveA3CashbackVoucherOnTravelSpends",
+   "warning": "Suitability requires an OPEN fraud case (IsFraudCaseOpen is true). It was probably meant as false: no open fraud case."
+  },
+  {
+   "actions": "YouHaveA3CashbackVoucherOnTravelSpends, CardAllocationConfirmation, PrizeRevealNotification",
+   "warning": "Nothing checks that the customer has a voucher, was given a card or has a prize. They only check the registration for Scratch & Win, and PrizeRevealNotification also the app. Every registered customer who meets the other conditions can get them."
+  },
+  {
+   "actions": "TravelExpenseCategoriesThatQualifyForYourCashbackVoucher",
+   "warning": "Has no eligibility rule of its own. Nothing checks that the customer is registered for Scratch & Win or has a cashback voucher."
+  },
+  {
+   "actions": "ThisIsYourFirstScratchCard, YourSecondScratchCardKeepItUp, YourThirdScratchCardLooksLikeYoureAPro",
+   "warning": "They only count the cards already scratched. A customer without a card to scratch can get them too. To check that a card is waiting, add ScratchCardsEarned is greater than ScratchCardsScratched, as in ScratchCardReadyAlert."
+  },
+  {
+   "actions": "PointsEarned, PointsEarned2000",
+   "warning": "A customer with 2000 points or more meets both rules, so the message about 500 points can still show. If that is not wanted, add an upper limit of less than 2000 to PointsEarned."
   }
  ],
  "treatmentContent": {
@@ -6174,9 +6332,11 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2 AND E3)",
          "conditions": [
-          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ScratchCardsEarned (Customer.ScratchCardsEarned) is greater than Customer.ScratchCardsScratched",
+          "E3: AppInstalled (Customer.AppInstalled) is true"
          ]
         }
        }
@@ -6195,7 +6355,17 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is greater than 1",
+          "E3: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is less than or equal to 49"
+         ]
+        }
+       }
       },
       {
        "label": "Track your Progress for Spread the Word",
@@ -6211,7 +6381,17 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ReferralsSent (Customer.ReferralsSent) is greater than or equal to 1",
+          "E3: ReferralsConverted (Customer.ReferralsConverted) is less than 3"
+         ]
+        }
+       }
       }
      ]
     },
@@ -6233,7 +6413,16 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ScratchCardsScratched (Customer.ScratchCardsScratched) is equal to 0"
+         ]
+        }
+       }
       },
       {
        "label": "Your Second Scratch Card, Keep It Up",
@@ -6249,7 +6438,16 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ScratchCardsScratched (Customer.ScratchCardsScratched) is equal to 1"
+         ]
+        }
+       }
       },
       {
        "label": "Your Third Scratch Card, Looks Like You're a Pro",
@@ -6265,7 +6463,16 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ScratchCardsScratched (Customer.ScratchCardsScratched) is equal to 2"
+         ]
+        }
+       }
       }
      ]
     },
@@ -6287,7 +6494,16 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ScratchWinPoints (Customer.ScratchWinPoints) is greater than or equal to 500"
+         ]
+        }
+       }
       },
       {
        "label": "2000 points Earned",
@@ -6303,7 +6519,16 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ScratchWinPoints (Customer.ScratchWinPoints) is greater than or equal to 2000"
+         ]
+        }
+       }
       },
       {
        "label": "You Have a 3% Cashback Voucher on Travel Spends",
@@ -6320,7 +6545,21 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is true"
+         ]
+        }
+       }
       }
      ]
     },
@@ -6344,7 +6583,15 @@
        },
        "channelsInIREA": [
         "Mobile"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+         ]
+        }
+       }
       },
       {
        "label": "More Info on How Points Can be Redeemed",
@@ -6360,7 +6607,16 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ScratchWinPoints (Customer.ScratchWinPoints) is greater than or equal to 500"
+         ]
+        }
+       }
       },
       {
        "label": "Prize Reveal Notification",
@@ -6377,7 +6633,16 @@
        },
        "channelsInIREA": [
         "Mobile"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2)",
+         "conditions": [
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: AppInstalled (Customer.AppInstalled) is true"
+         ]
+        }
+       }
       },
       {
        "label": "Travel expense categories that Qualify for your Cashback voucher",
@@ -6393,7 +6658,15 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is false"
+         ]
+        }
+       }
       }
      ]
     }
