@@ -3095,6 +3095,24 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Checked:** the 7 rule filters and the 3 action groups saved on 24 Dec were read again. According to Pega's search, no journey, stage, treatment or When rule was saved on 24 Dec. All rules in the catalog match the live rules last read. Nothing was changed in Pega.
 
+## 184. Live IREA changes of 24 and 28 Dec 2026
+
+**Asked:** sync with live IREA again.
+
+**Changed in IREA since section 183:** six SME actions. MultiUserCardControls, AccountingSoftwareIntegration and APIBankingOnboarding got rules of their own for the first time. CorporateCardRewardNudge, PayrollAccountSetup and POSMerchantSetup were changed: PayrollAccountSetup has no applicability rule any more, and POSMerchantSetup now asks for a business of 16 months or younger. New When rule: AccountsCondition14 (Business Card and StatementCycleDate before Next 3 days).
+
+**New customer field:** CustomerType, listed under the standard customer fields. The SME rules need the value SME. MultiUserControlLsEnabled, InvoicingToolConnected, HasAPIBanking and StatementCycleDate moved from the additional to the custom fields, because rules use them now.
+
+**Catalog:** 117 of the 132 actions have their own rules; `ruleWarnings` now 65; 28 named conditions; 10 custom date periods; fields: 111 custom customer, 5 custom account, 20 standard customer, 13 standard account, 43 and 1 additional.
+
+**Without rules in IREA (15):** FestiveGreeting, BulkSalaryDisbursementSetup, DigitalInvoicingActivation, TermLoanTopUpNudge, TradeFinanceLCNudge, SMEAdvisorySessionBooking, BusinessInsurance, ReferralRewardForSME, SuperAppWalletLink, BillPayReminderSetup, SIPRegularInvestment, GoalBasedPlanningPrompt, PortfolioHealthCheck, RiskProfileReview and WealthMilestoneCelebration.
+
+**New in `ruleWarnings` (copied as they are in IREA):** AccountsCondition14, used by CorporateCardRewardNudge: StatementCycleDate is the start of the current cycle, so "before Next 3 days" is practically always true; "after Last 3 days" was probably meant. POSMerchantSetup: 16 months, the plan in the sample workbook says 6. The warnings of section 183 still apply: those rules were not changed in IREA.
+
+**Other files:** numbers in the setup prompt, slide 4 and the notes of slide 8 in the v6 deck (117), and two numbers in the online set-up guide. The guidance file and the sample workbook were not changed.
+
+**Checked:** the rules and tables that Pega's search shows as saved on 28 Dec, plus the Wealth, Investment, Lending and card filters, were read again. All rules in the catalog match the live rules last read. Nothing was changed in Pega.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*

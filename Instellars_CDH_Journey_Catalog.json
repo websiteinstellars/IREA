@@ -199,6 +199,7 @@
   "AccountsCondition11": "Product type is in list \"Life Insurance\" AND Is account active is true (no rule uses it yet, see ruleWarnings)",
   "AccountsCondition12": "Product type is in list \"Term Deposit\" AND Is account active is true",
   "AccountsCondition13": "Product type is in list \"Savings\" AND Average monthly balance is greater than or equal to 100000",
+  "AccountsCondition14": "Product type is in list \"Business Card\" AND StatementCycleDate is before Next 3 days (see ruleWarnings)",
   "IsAccountOpenDateBetween7and90": "Product type is in list \"Home Loan\" AND Account open date is after Next 7 days AND Account open date is before Last 90 days (can never be true, see ruleWarnings)",
   "IsAccountOpenDateBetween30and120": "Product type is in list \"Home Loan\" AND Account open date is after Next 30 days AND Account open date is before Last 120 days (can never be true, see ruleWarnings)",
   "IsMaturityDateBetween0and5": "Product type is in list \"Motor Insurance\" AND Maturity date is after Today AND Maturity date is before Next 5 days",
@@ -265,7 +266,8 @@
    {
     "value": "Next 3 days",
     "usedBy": [
-     "QuestCompletionNudge"
+     "QuestCompletionNudge",
+     "When rule AccountsCondition14 (CorporateCardRewardNudge)"
     ]
    },
    {
@@ -320,7 +322,8 @@
      "label": "Annual Turnover",
      "type": "Integer",
      "usedBy": [
-      "WorkingCapitalOffer"
+      "WorkingCapitalOffer",
+      "APIBankingOnboarding"
      ]
     },
     {
@@ -412,7 +415,8 @@
      "type": "Integer",
      "usedBy": [
       "WorkingCapitalOffer",
-      "OverdraftFacilityOffer"
+      "OverdraftFacilityOffer",
+      "POSMerchantSetup"
      ]
     },
     {
@@ -479,7 +483,9 @@
       "TaxFilingReminder",
       "BulkPaymentUploadNudge",
       "BusinessInsuranceRenewalReminder",
-      "MortgageRateLockReminder"
+      "MortgageRateLockReminder",
+      "APIBankingOnboarding",
+      "AccountingSoftwareIntegration"
      ]
     },
     {
@@ -570,7 +576,9 @@
      "type": "TrueFalse",
      "usedBy": [
       "BulkPaymentUploadNudge",
-      "CashFlowInsightAlert"
+      "CashFlowInsightAlert",
+      "APIBankingOnboarding",
+      "AccountingSoftwareIntegration"
      ]
     },
     {
@@ -622,7 +630,6 @@
      "label": "Has BusinessCard",
      "type": "TrueFalse",
      "usedBy": [
-      "CorporateCardRewardNudge",
       "SMECreditCard"
      ]
     },
@@ -712,7 +719,11 @@
       "WorkingCapitalOffer",
       "OverdraftFacilityOffer",
       "BusinessHealthCheckIn",
-      "SMEAnniversary"
+      "SMEAnniversary",
+      "APIBankingOnboarding",
+      "AccountingSoftwareIntegration",
+      "CorporateCardRewardNudge",
+      "MultiUserCardControls"
      ]
     },
     {
@@ -838,7 +849,9 @@
      "label": "Manual Payment Count in 30 days",
      "type": "Integer",
      "usedBy": [
-      "BulkPaymentUploadNudge"
+      "BulkPaymentUploadNudge",
+      "APIBankingOnboarding",
+      "AccountingSoftwareIntegration"
      ]
     },
     {
@@ -933,7 +946,8 @@
       "POSMerchantSetup",
       "InvoiceDiscountingOffer",
       "WorkingCapitalOffer",
-      "SMEAnniversary"
+      "SMEAnniversary",
+      "CorporateCardRewardNudge"
      ]
     },
     {
@@ -941,7 +955,8 @@
      "label": "Number of Employees",
      "type": "Integer",
      "usedBy": [
-      "PayrollAccountSetup"
+      "PayrollAccountSetup",
+      "MultiUserCardControls"
      ]
     },
     {
@@ -1459,6 +1474,34 @@
      "usedBy": [
       "TrackYourProgressForSpreadTheWord"
      ]
+    },
+    {
+     "name": "MultiUserControlLsEnabled",
+     "label": "Multi User Control ls Enabled",
+     "type": "TrueFalse",
+     "note": "The spelling \"Ls\" is as in IREA. The sample customer file uses the same name.",
+     "usedBy": [
+      "MultiUserCardControls"
+     ]
+    },
+    {
+     "name": "InvoicingToolConnected",
+     "label": "Invoicing Tool Connected",
+     "type": "TrueFalse",
+     "usedBy": [
+      "AccountingSoftwareIntegration"
+     ]
+    },
+    {
+     "name": "HasAPIBanking",
+     "label": "HasAPIBanking",
+     "type": "TrueFalse",
+     "description": "Business connects to the bank through APIs",
+     "allowedValues": "true / false",
+     "note": "Added to IREA on 2026-12-24.",
+     "usedBy": [
+      "APIBankingOnboarding"
+     ]
     }
    ]
   },
@@ -1503,6 +1546,17 @@
      "note": "Added to IREA on 2026-12-23. No description there: judged by its name, the rate of the loan.",
      "usedBy": [
       "HomeLoanRefinanceOffer"
+     ]
+    },
+    {
+     "name": "StatementCycleDate",
+     "label": "StatementCycleDate",
+     "type": "Date",
+     "description": "Start of the current statement cycle (last statement date)",
+     "allowedValues": "M/D/YYYY",
+     "filledBy": "Bank account extract",
+     "usedBy": [
+      "CorporateCardRewardNudge"
      ]
     }
    ]
@@ -1733,6 +1787,21 @@
      "usedBy": [
       "BirthdayGreeting"
      ]
+    },
+    {
+     "name": "CustomerType",
+     "label": "Customer type",
+     "type": "Text",
+     "allowedValues": "Individual, SME",
+     "note": "Comes with Customer Decision Hub itself (class PegaMKT-Data-Customer). IREA has had its own copy of this field since 2026-12-28, label Customer Type, maximum length 256. The SME rules need the value SME.",
+     "usedBy": [
+      "APIBankingOnboarding",
+      "AccountingSoftwareIntegration",
+      "CorporateCardRewardNudge",
+      "MultiUserCardControls",
+      "POSMerchantSetup",
+      "PayrollAccountSetup"
+     ]
     }
    ]
   },
@@ -1772,7 +1841,9 @@
       "LostCardReplacement",
       "OpenANewInvestmentAccount",
       "PersonalLoanOffer",
-      "UpgradeToPriorityBanking"
+      "UpgradeToPriorityBanking",
+      "CorporateCardRewardNudge",
+      "MultiUserCardControls"
      ]
     },
     {
@@ -1809,7 +1880,9 @@
       "LoanTopUpRefinance",
       "OpenANewInvestmentAccount",
       "PersonalLoanOffer",
-      "RegisterToWinExcitingGifts"
+      "RegisterToWinExcitingGifts",
+      "CorporateCardRewardNudge",
+      "MultiUserCardControls"
      ]
     },
     {
@@ -2065,19 +2138,6 @@
      "intendedFor": "Not known: IREA has no description. In the sample customer file."
     },
     {
-     "name": "MultiUserControlLsEnabled",
-     "label": "Multi User Control ls Enabled",
-     "type": "TrueFalse",
-     "note": "The spelling \"Ls\" is as in IREA. The sample customer file uses the same name.",
-     "intendedFor": "Not known: IREA has no description. In the sample customer file."
-    },
-    {
-     "name": "InvoicingToolConnected",
-     "label": "Invoicing Tool Connected",
-     "type": "TrueFalse",
-     "intendedFor": "Not known: IREA has no description. In the sample customer file."
-    },
-    {
      "name": "B2BInvoiceVolumeIn90Days",
      "label": "B2B Invoice Volume In 90 days",
      "type": "Integer",
@@ -2172,15 +2232,6 @@
      "maxLength": 256,
      "intendedFor": "Was used by AbandonedApplicationRetarget, NewtoBankTargetedOffer, ProspectLeadScoringOutreach until 2026-12-23. No rule uses it now.",
      "note": "Holds the journey identifier. The Instellars demo website fills it."
-    },
-    {
-     "name": "HasAPIBanking",
-     "label": "HasAPIBanking",
-     "type": "TrueFalse",
-     "description": "Business connects to the bank through APIs",
-     "allowedValues": "true / false",
-     "intendedFor": "API Banking Onboarding",
-     "note": "Added to IREA on 2026-12-24."
     },
     {
      "name": "NextTaxFilingDate",
@@ -2288,15 +2339,6 @@
    "note": "Added to the account class of IREA on 2026-12-22 and 2026-12-23. No rule uses them. Names and types match live IREA.",
    "items": [
     {
-     "name": "StatementCycleDate",
-     "label": "StatementCycleDate",
-     "type": "Date",
-     "description": "Start of the current statement cycle (last statement date)",
-     "allowedValues": "M/D/YYYY",
-     "intendedFor": "Credit Limit Warning: max 2 per statement cycle",
-     "filledBy": "Bank account extract"
-    },
-    {
      "name": "CurrentHomeLoanRate",
      "label": "CurrentHomeLoanRate",
      "type": "Date",
@@ -2348,7 +2390,9 @@
      "OpenANewInvestmentAccount",
      "PersonalLoanOffer",
      "RegisterToWinExcitingGifts",
-     "UpgradeToPriorityBanking"
+     "UpgradeToPriorityBanking",
+     "CorporateCardRewardNudge",
+     "MultiUserCardControls"
     ],
     "note": "Links the customer to the accounts. Needs an account table and a link to it, so the administrator sets it up. Do not create it."
    }
@@ -2468,7 +2512,7 @@
    "warning": "The fixed amount 200000 is in three When rules. Agree the amount for the customer and change it in all three."
   },
   {
-   "actions": "SurplusFDUpsell, RoundUpSavingsActivation, LoanDisbursementConfirmation, LoanTopUpRefinance, LostCardReplacement, UpgradeToPriorityBanking",
+   "actions": "SurplusFDUpsell, RoundUpSavingsActivation, LoanDisbursementConfirmation, LoanTopUpRefinance, LostCardReplacement, UpgradeToPriorityBanking, CorporateCardRewardNudge, MultiUserCardControls",
    "warning": "The account conditions are separate, so different accounts can meet them. For example, one account may be of the right type and another may have the balance or be the active one. To check one and the same account, put the conditions in one When rule."
   },
   {
@@ -2606,6 +2650,14 @@
   {
    "actions": "PointsEarned, PointsEarned2000",
    "warning": "A customer with 2000 points or more meets both rules, so the message about 500 points can still show. If that is not wanted, add an upper limit of less than 2000 to PointsEarned."
+  },
+  {
+   "actions": "CorporateCardRewardNudge",
+   "warning": "The When rule AccountsCondition14 checks that StatementCycleDate is before Next 3 days. StatementCycleDate is the start of the current statement cycle, so it is normally in the past and the check is true for every customer with that date. To limit the message to the first 3 days of a cycle, StatementCycleDate is after Last 3 days was probably meant."
+  },
+  {
+   "actions": "POSMerchantSetup",
+   "warning": "Applicability allows businesses up to 16 months old (BusinessVintageMonths is less than or equal to 16). The plan for this action in the sample workbook says 6 months, so 16 may be a typing error."
   }
  ],
  "treatmentContent": {
@@ -6698,21 +6750,26 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2 AND E3 AND E4)",
          "conditions": [
-          "E1: Has BusinessCard (Customer.HasBusinessCard) is true"
+          "E1: Customer type (Customer.CustomerType) is in list \"SME\"",
+          "E2: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E3: Product type (Customer.Accounts.ProductType) is in list \"Business Card\"",
+          "E4: Is account active (Customer.Accounts.IsAccountActive) is true"
          ]
         },
         "applicability": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: Reward Redemption Rate (Customer.RewardRedemptionRate) is less than 20"
+          "E1: Reward Redemption Rate (Customer.RewardRedemptionRate) is less than 20",
+          "E2: Accounts (Customer.Accounts) includes >= 1 instance(s) where AccountsCondition14 is true (see namedConditions)"
          ]
         },
         "suitability": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false"
+          "E1: Is financially vulnerable (Customer.IsFinanciallyVulnerable) is false",
+          "E2: NPA Flag (Customer.NPAFlag) is false"
          ]
         }
        }
@@ -6737,7 +6794,30 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3 AND E4)",
+         "conditions": [
+          "E1: Customer type (Customer.CustomerType) is in list \"SME\"",
+          "E2: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E3: Digital Banking Enrolled (Customer.DigitalBankingEnrolled) is true",
+          "E4: Invoicing Tool Connected (Customer.InvoicingToolConnected) is false"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Manual Payment Count in 30 days (Customer.ManualPaymentCountIn30Days) is greater than or equal to 15"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Compliance Holding Flag (Customer.ComplianceHoldingFlag) is false"
+         ]
+        }
+       }
       },
       {
        "label": "API Banking Onboarding",
@@ -6753,7 +6833,31 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3 AND E4 AND E5)",
+         "conditions": [
+          "E1: Customer type (Customer.CustomerType) is in list \"SME\"",
+          "E2: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E3: Digital Banking Enrolled (Customer.DigitalBankingEnrolled) is true",
+          "E4: HasAPIBanking (Customer.HasAPIBanking) is false",
+          "E5: Annual Turnover (Customer.AnnualTurnover) is greater than or equal to 2000000"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Manual Payment Count in 30 days (Customer.ManualPaymentCountIn30Days) is greater than or equal to 15"
+         ]
+        },
+        "suitability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: Compliance Holding Flag (Customer.ComplianceHoldingFlag) is false"
+         ]
+        }
+       }
       },
       {
        "label": "Multi-User Card Controls",
@@ -6769,7 +6873,20 @@
        ],
        "channelsInIREA": [
         "Web"
-       ]
+       ],
+       "rules": {
+        "eligibility": {
+         "logic": "(E1 AND E2 AND E3 AND E4 AND E5 AND E6)",
+         "conditions": [
+          "E1: Customer Type (Customer.CustomerType) is in list \"SME\"",
+          "E2: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
+          "E3: Product type (Customer.Accounts.ProductType) is in list \"Business Card\"",
+          "E4: Is account active (Customer.Accounts.IsAccountActive) is true",
+          "E5: Multi User Control ls Enabled (Customer.MultiUserControlLsEnabled) is false",
+          "E6: Number of Employees (Customer.NumberOfEmployees) is greater than or equal to 2"
+         ]
+        }
+       }
       },
       {
        "label": "Payroll Account Setup",
@@ -6788,16 +6905,12 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1 AND E2 AND E3 AND E4)",
          "conditions": [
           "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
-          "E2: Number of Employees (Customer.NumberOfEmployees) is greater than or equal to 1"
-         ]
-        },
-        "applicability": {
-         "logic": "(E1)",
-         "conditions": [
-          "E1: Has Payroll Account Linked (Customer.HasPayrollAccountLinked) is false"
+          "E2: Number of Employees (Customer.NumberOfEmployees) is greater than or equal to 1",
+          "E3: Customer Type (Customer.CustomerType) is in list \"SME\"",
+          "E4: Has Payroll Account Linked (Customer.HasPayrollAccountLinked) is false"
          ]
         },
         "suitability": {
@@ -6825,17 +6938,19 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1 AND E2 AND E3 AND E4 AND E5)",
          "conditions": [
           "E1: Is Business Account Active (Customer.IsBusinessAccountActive) is true",
-          "E2: Business Type (Customer.BusinessType) is equal to \"Retail/Merchant\""
+          "E2: Business Type (Customer.BusinessType) is equal to \"Retail/Merchant\"",
+          "E3: Customer Type (Customer.CustomerType) is in list \"SME\"",
+          "E4: Has POS Terminal (Customer.HasPOSTerminal) is false",
+          "E5: Has QR Merchant Code (Customer.HasQRMerchantCode) is false"
          ]
         },
         "applicability": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1)",
          "conditions": [
-          "E1: Has POS Terminal (Customer.HasPOSTerminal) is false",
-          "E2: Has QR Merchant Code (Customer.HasQRMerchantCode) is false"
+          "E1: Business Vintage Months (Customer.BusinessVintageMonths) is less than or equal to 16"
          ]
         },
         "suitability": {
