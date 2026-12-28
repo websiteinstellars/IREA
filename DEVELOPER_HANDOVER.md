@@ -3113,6 +3113,28 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Checked:** the rules and tables that Pega's search shows as saved on 28 Dec, plus the Wealth, Investment, Lending and card filters, were read again. All rules in the catalog match the live rules last read. Nothing was changed in Pega.
 
+## 185. Live IREA changes later on 28 Dec 2026
+
+**Asked:** sync with live IREA once more.
+
+**Changed in IREA since section 184:** 37 actions. Twelve of them got rules of their own for the first time: BulkSalaryDisbursementSetup, TermLoanTopUpNudge, SMEAdvisorySessionBooking, BusinessInsurance, ReferralRewardForSME, SuperAppWalletLink, BillPayReminderSetup, SIPRegularInvestment, GoalBasedPlanningPrompt, PortfolioHealthCheck, RiskProfileReview and WealthMilestoneCelebration. The other 25 were corrected, mostly Recovery, Onboarding Support, Resilience and the SME groups (these now ask for CustomerType SME).
+
+**Catalog:** 129 of the 132 actions have their own rules; `ruleWarnings` now 61; 31 named conditions (new: HasAccountBalanceGreaterthan100000, CardActivationReminder, IsActiveApplicationInactiveFor2Hours); 11 custom date periods (new: Next 31, 45 and 180 days; Last 2 and Last 21 days are no longer used); fields: 114 custom customer, 6 custom account, 20 standard customer, 13 standard account, 41 and 1 additional.
+
+**Fields:** new in IREA: IsTaxAdvantaged (customer) and CardDispatchDate on the account. Eight fields moved from additional to custom, because rules use them now. Six moved the other way: CustomerMarket, DaysToInsuranceRenewal, DepositMaturityWindow, HasBusinessCard, IsAccountAnniversaryMonth and SalaryCreditorFlag.
+
+**Without rules in IREA (3):** FestiveGreeting, DigitalInvoicingActivation and TradeFinanceLCNudge.
+
+**Solved in IREA, taken out of `ruleWarnings` (12):** ApplicationDropOffSMSNudge, HighValueApplicationCallbackTask, MortgageRateLockReminder, SalaryCreditSetup (salary flag), BillPayAutoDebit (only day 21), DayHealthCheck, BusinessInsuranceRenewalReminder, RiskProfileReview (benefits text), CardActivationReminder (timing), CreditLimitWarning, FinancialDistressOutreach and BudgetHealthCheckIn.
+
+**Changed in IREA, but still wrong:** StalledStepEmailFollowUp (dates in the future) and EKYCCompletionNudge (now asks for an open fraud case).
+
+**New in `ruleWarnings` (8):** PortfolioHealthCheck, SIPRegularInvestment, SMEAdvisorySessionBooking, RiskProfileReview, SuperAppWalletLink, TaxOptimisationReminder, WealthMilestoneCelebration and CardActivationReminder (dispatch date in two places).
+
+**Other files:** numbers in the setup prompt, slide 4 and the notes of slide 8 in the v6 deck (129), the online set-up guide and Instellars_IREA_Rule_Warnings.xlsx (renumbered; sheet Solved since the last version lists the 12 solved ones). The guidance file and the sample workbook were not changed.
+
+**Checked:** all 37 rule filters that Pega's search shows as saved on 28 Dec, and the changed When rules and fields, were read again. All rules in the catalog match them. Of the action tables, only Wealth and Investment, Wealth Adoption and Credit cards were read again: labels, benefits texts, channels and availability of the other groups are as last read before. Nothing was changed in Pega.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*
