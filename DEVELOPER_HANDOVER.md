@@ -3155,6 +3155,48 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Checked:** all 19 rule filters, 3 When rules and 2 fields that Pega's search shows as saved on 29 Dec were read. The filters saved on 28 Dec were all read after their last save. All rules in the catalog match live IREA. The action tables were not read again: labels, benefits texts, channels and availability are as last read before. Nothing was changed in Pega.
 
+## 187. Live IREA changes later on 29 Dec 2026
+
+**Asked:** sync with live IREA once more.
+
+**Changed in IREA since section 186:** the applicability rules of 2 actions. Both were in `ruleWarnings` and are solved now:
+
+- PortfolioHealthCheck: LastPortfolioReviewDate is empty OR before the last 180 days (was AND).
+- SpreadTheWord: ScratchWinRegisteredDate is before the last 14 days. So the action shows from two weeks after registration, to customers who have not sent a referral.
+
+**Catalog:** `ruleWarnings` 44 (was 46). Everything else is as in section 186: 129 of the 132 actions have their own rules, 34 named conditions, 10 custom date periods, and the same fields. IREA also has a new date period, Next 6 days (made on 29 Dec). No rule uses it, so it is not in the catalog.
+
+**Other files:** the number of warnings in the setup prompt and the online set-up guide, and Instellars_IREA_Rule_Warnings.xlsx (renumbered; the sheet Solved since last version lists these 2). The deck, guidance file and sample workbook did not need a change.
+
+**Checked:** Pega's search shows two rule filters saved after the last sync, and both were read. All rules in the catalog match live IREA. The action tables were not read again: labels, benefits texts, channels and availability are as last read before. Nothing was changed in Pega.
+
+## 188. Third IREA sync on 29 Dec 2026
+
+**Asked:** sync with live IREA once more.
+
+**Changed in IREA since section 187:** the eligibility rules of 3 actions.
+
+- **BirthdayGreeting (solved, taken out of `ruleWarnings`):** eligibility no longer checks Date_of_Birth. Only DateOfBirth is used now, through IsBirthdayToday. So DateOfBirth is the field to fill; no rule uses the standard Date_of_Birth any more.
+- **MissionCompleted and MissionCompletedSpreadTheWord (changed, still in `ruleWarnings` with a new text):** (ScratchWinStatus is Registered or Active AND ActiveQuestProgressPct is 100) OR ReferralsConverted is 1 or more. They can be met now. But the part after OR has no check on Scratch & Win, and both actions have the same rule, so they show together. Better: MissionCompleted on progress, MissionCompletedSpreadTheWord on referrals, each with the registration check.
+
+**Catalog:** `ruleWarnings` 43 (was 44). The number of actions with rules (129 of 132), named conditions, date periods and fields did not change; `usedBy` of Date_of_Birth and ReferralsConverted did.
+
+**Other files:** the number of warnings in the setup prompt and the online set-up guide, and Instellars_IREA_Rule_Warnings.xlsx. The deck, guidance file and sample workbook did not need a change.
+
+**Checked:** Pega's search shows two rule filters saved after the last sync, and both were read. All rules in the catalog match live IREA. The action tables were not read again: labels, benefits texts, channels and availability are as last read before. Nothing was changed in Pega.
+
+## 189. Fourth IREA sync on 29 Dec 2026
+
+**Asked:** sync with live IREA once more.
+
+**Changed in IREA since section 188:** the eligibility of MissionCompleted and MissionCompletedSpreadTheWord. It is now: ScratchWinStatus is Registered or Active AND (ActiveQuestProgressPct is 100 OR ReferralsConverted is 1 or more). So the Scratch & Win check now applies to every customer.
+
+**Catalog:** both rules updated. `ruleWarnings` stays at 43. Warning 34 has a new, milder text: the two actions still have the same rule, so a customer who meets it gets both messages. Confirm that this is meant.
+
+**Other files:** Instellars_IREA_Rule_Warnings.xlsx (no. 34 moved to type 4, check). The setup prompt and the online set-up guide did not need a change, because the numbers are the same.
+
+**Checked:** Pega's search shows one rule filter saved after the last sync, and it was read. All rules in the catalog match live IREA. The action tables were not read again: labels, benefits texts, channels and availability are as last read before. Nothing was changed in Pega.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*

@@ -210,7 +210,7 @@
   "IsActiveApplicationLastActivityTimeisBefore30Mins": "The last activity on the application was 30 minutes ago or more (When rule in the customer class, made with the expression @DateTime.DateTimeDifference(@CurrentDateTime(),.ActiveApplicationLastActivityTime,\"m\")>=30)",
   "IsActiveApplicationInactiveFor2Hours": "The last activity on the application was 2 hours ago or more (When rule in the customer class, made with the expression @DateTime.DateTimeDifference(@CurrentDateTime(),.ActiveApplicationLastActivityTime,\"h\")>=2, see ruleWarnings)",
   "IsAnniversaryDateTodayorWithin7Days": "AnniversaryDate is today or in the next 7 days (When rule in the customer class, made with the expression @DateTime.DateTimeDifference(@CurrentDateTime(),.AnniversaryDate,\"d\")>=0 && @DateTime.DateTimeDifference(@CurrentDateTime(),.AnniversaryDate,\"d\")<=7, see ruleWarnings)",
-  "IsBirthdayToday": "The month and the day of DateOfBirth are the same as today (When rule in the customer class, made with the expression @month(.DateOfBirth)==@month(@today())&&@day(.DateOfBirth)==@day(@today()), see ruleWarnings)",
+  "IsBirthdayToday": "The month and the day of DateOfBirth are the same as today (When rule in the customer class, made with the expression @month(.DateOfBirth)==@month(@today())&&@day(.DateOfBirth)==@day(@today()))",
   "IsNextExpectedSalaryDatePlus5DaysReached": "Current date and time is on or after NextExpectedSalaryDate plus 5 days (When rule in the customer class, made with the expression @DateTime.CurrentDateTime()>=.NextExpectedSalaryDate+5)"
  },
  "customDatePeriods": {
@@ -1468,7 +1468,9 @@
      "allowedValues": "0 or more",
      "note": "Added to IREA on 2026-12-24.",
      "usedBy": [
-      "TrackYourProgressForSpreadTheWord"
+      "TrackYourProgressForSpreadTheWord",
+      "MissionCompleted",
+      "MissionCompletedSpreadTheWord"
      ]
     },
     {
@@ -1609,7 +1611,7 @@
      "name": "DateOfBirth",
      "label": "DateOfBirth",
      "type": "Date",
-     "note": "Added to IREA on 2026-12-29. The standard field Date_of_Birth has the same meaning, see ruleWarnings.",
+     "note": "Added to IREA on 2026-12-29. BirthdayGreeting uses it. The standard field Date_of_Birth has the same meaning, but no rule uses that one, so fill this field.",
      "usedBy": [
       "BirthdayGreeting"
      ]
@@ -1906,10 +1908,8 @@
      "name": "Date_of_Birth",
      "label": "Date of Birth",
      "type": "Date",
-     "note": "Comes with Customer Decision Hub itself (class PegaMKT-Data-Customer).",
-     "usedBy": [
-      "BirthdayGreeting"
-     ]
+     "note": "Comes with Customer Decision Hub itself (class PegaMKT-Data-Customer). No journey action uses it in its rules since 2026-12-29: BirthdayGreeting uses the custom field DateOfBirth.",
+     "usedBy": []
     },
     {
      "name": "CustomerType",
@@ -2662,16 +2662,12 @@
    "warning": "Applicability uses DateTimeDifference with the current time first. Test that a time in the past (left more than 30 minutes ago, inactive for more than 2 hours, card sent 3, 10 or 21 days ago) gives true, and not a negative number."
   },
   {
-   "actions": "SpreadTheWord",
-   "warning": "Applicability can never be met. The registration date must be after today AND before the last 14 days. It was probably meant as registered between 1 and 14 days ago: after Last 14 days AND before Today."
-  },
-  {
    "actions": "LostCardReplacement",
    "warning": "Eligibility looks for Lost, Stolen and Replacement in transit in the standard field Status. CardActivationReminder looks for Lost and Replacement in transit in AccountStatus. In the IREA sample accounts these values were put in AccountStatus. Use one field in both rules, or the action may never show."
   },
   {
    "actions": "MissionCompleted, MissionCompletedSpreadTheWord",
-   "warning": "Eligibility can never be met. It checks that ActiveQuestProgressPct, a number from 0 to 100, is in the list of the words ActiveQuestProgressPct and ReferralsConverted. These are field names, not values. It was probably meant as ActiveQuestProgressPct is 100, or ReferralsConverted is 1 or more."
+   "warning": "The two actions have exactly the same eligibility: registered for Scratch & Win, and progress is 100 or ReferralsConverted is 1 or more. So a customer who meets it gets both messages. Confirm that this is meant. If not, use progress is 100 for MissionCompleted only, and ReferralsConverted is 1 or more for MissionCompletedSpreadTheWord only."
   },
   {
    "actions": "LoanDisbursementConfirmation",
@@ -2694,10 +2690,6 @@
    "warning": "The When rule AccountsCondition14 checks that StatementCycleDate is before Next 3 days. StatementCycleDate is the start of the current statement cycle, so it is normally in the past and the check is true for every customer with that date. To limit the message to the first 3 days of a cycle, StatementCycleDate is after Last 3 days was probably meant."
   },
   {
-   "actions": "PortfolioHealthCheck",
-   "warning": "Applicability can never be met: LastPortfolioReviewDate must be empty AND before the last 180 days. The two conditions need OR, not AND."
-  },
-  {
    "actions": "SIPRegularInvestment",
    "warning": "Applicability requires a last salary credit more than 5 days ago. If the action is meant for just after payday, it should be after Last 5 days, as in EasyCredit."
   },
@@ -2712,10 +2704,6 @@
   {
    "actions": "CardActivationReminder",
    "warning": "The dispatch date is now read from two places: eligibility checks CardDispatchDate on the customer, applicability checks the new CardDispatchDate on the account. Both must be filled, or use the account field in both rules."
-  },
-  {
-   "actions": "BirthdayGreeting",
-   "warning": "The date of birth is now read from two fields: eligibility checks Date_of_Birth, the standard field, and the When rule IsBirthdayToday uses the new field DateOfBirth. If only one is filled, the greeting never shows. Fill both, or use one field in both rules."
   }
  ],
  "treatmentContent": {
@@ -4466,10 +4454,9 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1)",
          "conditions": [
-          "E1: Date of birth (Customer.Date_of_Birth) is not empty",
-          "E2: Is customer active (Customer.IsCustomerActive) is true"
+          "E1: Is customer active (Customer.IsCustomerActive) is true"
          ]
         },
         "applicability": {
@@ -6165,10 +6152,9 @@
          ]
         },
         "applicability": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1)",
          "conditions": [
-          "E1: ScratchWinRegisteredDate (Customer.ScratchWinRegisteredDate) is after Today",
-          "E2: ScratchWinRegisteredDate (Customer.ScratchWinRegisteredDate) is before Last 14 days"
+          "E1: ScratchWinRegisteredDate (Customer.ScratchWinRegisteredDate) is before Last 14 days"
          ]
         },
         "suitability": {
@@ -6381,10 +6367,11 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "((E1 AND (E2 OR E3)))",
          "conditions": [
           "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
-          "E2: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is in list \"ActiveQuestProgressPct\",\"ReferralsConverted\""
+          "E2: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is equal to 100",
+          "E3: ReferralsConverted (Customer.ReferralsConverted) is greater than or equal to 1"
          ]
         }
        }
@@ -6406,10 +6393,11 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "((E1 AND (E2 OR E3)))",
          "conditions": [
           "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
-          "E2: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is in list \"ActiveQuestProgressPct\",\"ReferralsConverted\""
+          "E2: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is equal to 100",
+          "E3: ReferralsConverted (Customer.ReferralsConverted) is greater than or equal to 1"
          ]
         }
        }
@@ -8104,7 +8092,7 @@
          ]
         },
         "applicability": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1) OR (E2)",
          "conditions": [
           "E1: LastPortfolioReviewDate (Customer.LastPortfolioReviewDate) is empty",
           "E2: LastPortfolioReviewDate (Customer.LastPortfolioReviewDate) is before Last 180 days"
