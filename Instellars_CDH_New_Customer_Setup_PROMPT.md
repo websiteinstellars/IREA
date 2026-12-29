@@ -147,7 +147,7 @@ Build the plan from the catalog, after applying `JOURNEYS` and `LEAVE_OUT`. Show
     from the CDH administrator.
 - **Customer and account fields** checked in phase 1. Show only those that need something:
   - **To create for the rules:** name, label, type, class and the actions that need it, from `customFields`
-    (customer class) and `customAccountFields` (account class). A new lab may need up to 120.
+    (customer class) and `customAccountFields` (account class). A new lab may need up to 122.
   - **To create as additional fields:** up to 41 for customers and 1 for accounts, with `intendedFor`. Say that no journey action uses
     them in its rules yet, and let the user leave any of them out.
   - **Another type or another name:** say which field you propose to use. Never change the type of an existing field.
@@ -333,7 +333,7 @@ Do steps 1 to 4 during phase 2, so that the rules are part of the same plan and 
 2. **Show the rule plan** as a table: action, rule type, IREA condition, customer's field, value to use, and status (ready, needs
    an answer, field to create, no data yet, or no matching field). Limits such as age, credit score, income and loan amount are the customer's business
    decision. Ask them to confirm each one.
-3. **Show `ruleWarnings`** (61 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
+3. **Show `ruleWarnings`** (46 entries). These rules look wrong in IREA and were copied as they are. Ask for a decision on each
    one, and don't create any of them without an answer.
 4. **Ask separately about `rulesForManyActions`.** They affect every action in the group, or in the application, including
    actions that were there before. Create them only if the user approves them by name.

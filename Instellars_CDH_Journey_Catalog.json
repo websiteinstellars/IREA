@@ -1,7 +1,7 @@
 {
  "about": {
   "what": "All customer journeys of the Instellars IREA banking app, for recreating them in a customer CDH application. Used by Instellars_CDH_New_Customer_Setup_PROMPT.md.",
-  "source": "Read from live Pega, IREA 01.01.01 on instellars02, on 2026-12-16 and checked again on 2026-12-17, 2026-12-23, 2026-12-24 and 2026-12-28. No export files or website texts were used.",
+  "source": "Read from live Pega, IREA 01.01.01 on instellars02, on 2026-12-16 and checked again on 2026-12-17, 2026-12-23, 2026-12-24, 2026-12-28 and 2026-12-29. No export files or website texts were used.",
   "journeys": 21,
   "stages": 73,
   "actions": 132,
@@ -197,8 +197,10 @@
   "IsDormancyDateAfter7or30DaysToday": "DormancyDate is exactly 7 days from today OR exactly 30 days from today (When rule in the account class, made with the expression @if(.DormancyDate==@DateTime.FormatDateTime(@DateTime.addToDate(@CurrentDateTime(),\"7\",\"0\",\"0\",\"0\"),\"yyyyMMdd\",\"\",\"\")||.DormancyDate==@DateTime.FormatDateTime(@DateTime.addToDate(@CurrentDateTime(),\"30\",\"0\",\"0\",\"0\"),\"yyyyMMdd\",\"\",\"\"),true,false))",
   "IsRateGreaterthanCurrentHomeLoanRate": "Rate is greater than 7.5 (a fixed number, see ruleWarnings)",
   "AccountsCondition10": "Product type is in list \"Home Insurance\" AND Is account active is true",
-  "AccountsCondition11": "Product type is in list \"Life Insurance\" AND Is account active is true (no rule uses it yet, see ruleWarnings)",
+  "AccountsCondition11": "Product type is in list \"Life Insurance\" AND Is account active is true",
   "AccountsCondition12": "Product type is in list \"Term Deposit\" AND Is account active is true",
+  "IsProductTypeIsInInvestment": "Product type is in list \"Investment\"",
+  "IsProductNotinHomeLoan": "Product type is in list \"Home Loan\" (the name says NOT in, but the condition is IN the list; the rule counts 0 of these accounts, so together they are right)",
   "AccountsCondition13": "Product type is in list \"Savings\" AND Average monthly balance is greater than or equal to 100000",
   "AccountsCondition14": "Product type is in list \"Business Card\" AND StatementCycleDate is before Next 3 days (see ruleWarnings)",
   "CardActivationReminder": "CardDispatchDate is exactly 3, 10 or 21 days ago (When rule in the account class, made with the expression @DateTime.DateTimeDifference(@CurrentDateTime(),.CardDispatchDate,\"d\")==3 || @DateTime.DateTimeDifference(@CurrentDateTime(),.CardDispatchDate,\"d\")==10 || @DateTime.DateTimeDifference(@CurrentDateTime(),.CardDispatchDate,\"d\")==21, see ruleWarnings)",
@@ -208,6 +210,7 @@
   "IsActiveApplicationLastActivityTimeisBefore30Mins": "The last activity on the application was 30 minutes ago or more (When rule in the customer class, made with the expression @DateTime.DateTimeDifference(@CurrentDateTime(),.ActiveApplicationLastActivityTime,\"m\")>=30)",
   "IsActiveApplicationInactiveFor2Hours": "The last activity on the application was 2 hours ago or more (When rule in the customer class, made with the expression @DateTime.DateTimeDifference(@CurrentDateTime(),.ActiveApplicationLastActivityTime,\"h\")>=2, see ruleWarnings)",
   "IsAnniversaryDateTodayorWithin7Days": "AnniversaryDate is today or in the next 7 days (When rule in the customer class, made with the expression @DateTime.DateTimeDifference(@CurrentDateTime(),.AnniversaryDate,\"d\")>=0 && @DateTime.DateTimeDifference(@CurrentDateTime(),.AnniversaryDate,\"d\")<=7, see ruleWarnings)",
+  "IsBirthdayToday": "The month and the day of DateOfBirth are the same as today (When rule in the customer class, made with the expression @month(.DateOfBirth)==@month(@today())&&@day(.DateOfBirth)==@day(@today()), see ruleWarnings)",
   "IsNextExpectedSalaryDatePlus5DaysReached": "Current date and time is on or after NextExpectedSalaryDate plus 5 days (When rule in the customer class, made with the expression @DateTime.CurrentDateTime()>=.NextExpectedSalaryDate+5)"
  },
  "customDatePeriods": {
@@ -222,6 +225,12 @@
     ]
    },
    {
+    "value": "Last 2 days",
+    "usedBy": [
+     "StalledStepEmailFollowUp"
+    ]
+   },
+   {
     "value": "Last 3 days",
     "usedBy": [
      "BankMoreWithUs"
@@ -232,7 +241,8 @@
     "usedBy": [
      "EasyCredit",
      "BudgetHealthCheckIn",
-     "SurplusFDUpsell"
+     "SurplusFDUpsell",
+     "SIPRegularInvestment"
     ]
    },
    {
@@ -243,15 +253,10 @@
     ]
    },
    {
-    "value": "Next 1 days",
+    "value": "Last 180 days",
     "usedBy": [
-     "SpreadTheWord"
-    ]
-   },
-   {
-    "value": "Next 2 days",
-    "usedBy": [
-     "StalledStepEmailFollowUp"
+     "SMEAdvisorySessionBooking",
+     "PortfolioHealthCheck"
     ]
    },
    {
@@ -265,7 +270,6 @@
     "value": "Next 5 days",
     "usedBy": [
      "MortgageRateLockReminder",
-     "SIPRegularInvestment",
      "When rule IsMaturityDateBetween0and5 (MotorInsuranceRenewal)"
     ]
    },
@@ -279,13 +283,6 @@
     "value": "Next 45 days",
     "usedBy": [
      "TaxOptimisationReminder"
-    ]
-   },
-   {
-    "value": "Next 180 days",
-    "usedBy": [
-     "SMEAdvisorySessionBooking",
-     "PortfolioHealthCheck"
     ]
    }
   ]
@@ -1138,8 +1135,7 @@
      "filledBy": "Bank customer extract",
      "usedBy": [
       "BudgetHealthCheckIn",
-      "SurplusFDUpsell",
-      "LifeInsuranceNudge"
+      "SurplusFDUpsell"
      ]
     },
     {
@@ -1406,7 +1402,9 @@
      "note": "Added to IREA on 2026-12-23.",
      "usedBy": [
       "QuestCompletionNudge",
-      "TrackYourProgress"
+      "TrackYourProgress",
+      "MissionCompleted",
+      "MissionCompletedSpreadTheWord"
      ]
     },
     {
@@ -1442,7 +1440,10 @@
      "allowedValues": "0 or more",
      "note": "Integer in IREA since 2026-12-24. Before that it was Text.",
      "usedBy": [
-      "ScratchCardReadyAlert"
+      "ScratchCardReadyAlert",
+      "ThisIsYourFirstScratchCard",
+      "YourSecondScratchCardKeepItUp",
+      "YourThirdScratchCardLooksLikeYoureAPro"
      ]
     },
     {
@@ -1591,6 +1592,27 @@
      "usedBy": [
       "RiskProfileReview"
      ]
+    },
+    {
+     "name": "HasVoucher",
+     "label": "HasVoucher",
+     "type": "TrueFalse",
+     "note": "Added to IREA on 2026-12-29. No description there.",
+     "usedBy": [
+      "CardAllocationConfirmation",
+      "PrizeRevealNotification",
+      "TravelExpenseCategoriesThatQualifyForYourCashbackVoucher",
+      "YouHaveA3CashbackVoucherOnTravelSpends"
+     ]
+    },
+    {
+     "name": "DateOfBirth",
+     "label": "DateOfBirth",
+     "type": "Date",
+     "note": "Added to IREA on 2026-12-29. The standard field Date_of_Birth has the same meaning, see ruleWarnings.",
+     "usedBy": [
+      "BirthdayGreeting"
+     ]
     }
    ]
   },
@@ -1613,8 +1635,7 @@
      "type": "Decimal",
      "note": "Only needed if the When rule AccountsCondition7 is copied as it is. Better: use Customer.AnnualIncome there, see ruleWarnings.",
      "usedBy": [
-      "SurplusFDUpsell",
-      "LifeInsuranceNudge"
+      "SurplusFDUpsell"
      ]
     },
     {
@@ -2058,7 +2079,6 @@
      "type": "Decimal",
      "usedBy": [
       "SurplusFDUpsell",
-      "LifeInsuranceNudge",
       "PortfolioHealthCheck"
      ]
     },
@@ -2518,20 +2538,12 @@
    "warning": "The group rule requires a prospect, but CardActivationReminder needs a customer who already has a card, and LoanDisbursementConfirmation a customer with an active loan."
   },
   {
-   "actions": "StalledStepEmailFollowUp",
-   "warning": "Applicability can never be met. The last activity must be after the next 2 days AND before the next 7 days, so in the future. It was probably meant as between 2 and 7 days ago: after Last 7 days AND before Last 2 days."
-  },
-  {
    "actions": "WelcomeAppDownload",
    "warning": "Targets customers without the app, but suitability requires onboarding through the app."
   },
   {
    "actions": "SalaryCreditSetup",
    "warning": "Eligibility leaves out the segments Pensioner and Student, but the IREA customer data holds only Affluent, Mass, Senior and Young Professional (seen on 2026-12-17). As it is, the condition leaves nobody out. Use the segment values of the customer's own data."
-  },
-  {
-   "actions": "EKYCCompletionNudge",
-   "warning": "Suitability now asks for an OPEN fraud case OR complete KYC. Eligibility already requires KYC not complete, so only customers with an open fraud case get the reminder. It was probably meant as: no open fraud case."
   },
   {
    "actions": "BillPayAutoDebit",
@@ -2602,10 +2614,6 @@
    "warning": "The device or contact change must be more than 1 day ago while the pause is still running. A pause of 24 hours has ended by then, so it almost never shows. It was probably meant as within the last day. It also has no treatment and no channel yet."
   },
   {
-   "actions": "UnusualActivityAlert",
-   "warning": "Suitability requires an OPEN fraud case. Check that this is meant, because other actions leave these customers out."
-  },
-  {
    "actions": "RewardsEstimatorCashbackMatch, TravelCalculatorMilesCardOffer",
    "warning": "They leave out customers who already have such a card by comparing Account description with fixed words: Cashback, or Travels and Miles. LifestyleCardRecommendation uses the word Recommended Card in the same field. Check that the account data holds exactly these words, or the check never finds a card."
   },
@@ -2626,10 +2634,6 @@
    "warning": "Suitability requires a missed payment in the last 90 days, but also no account in arrears. It was probably meant as no missed payment. IsRateGreaterthanCurrentHomeLoanRate compares Rate with a fixed 7.5, not with CurrentHomeLoanRate: agree the rate for the customer."
   },
   {
-   "actions": "RemittancetoSavingsGoal, LoanRepaymentMilestone",
-   "warning": "Suitability requires a customer who IS in the resilience (hardship) journey. It was probably meant to leave them out: IsInResilienceJourney is false."
-  },
-  {
    "actions": "RemittancetoSavingsGoal",
    "warning": "Eligibility requires that a savings goal is already set. Check that this is meant, because the action offers to start one."
   },
@@ -2638,20 +2642,8 @@
    "warning": "Eligibility needs an account that is NOT active and is another product than the one offered. It was probably meant as: the customer has no active account of this product. Use a When rule that counts accounts = 0, as TimeDeposit does with AccountsCondition12."
   },
   {
-   "actions": "HomeLoanPreQualificationOffer, OFWHousingLoanPreQual",
-   "warning": "Product type is not in list Home Loan is true as soon as one account is another product, so customers who already have a home loan can still see the offer. Use a When rule that counts home loan accounts = 0."
-  },
-  {
-   "actions": "OFWHousingLoanPreQual",
-   "warning": "AvgRemittanceAmount6M must be 30 or more. For an amount of money that leaves almost nobody out, so a larger amount was probably meant, such as 30000."
-  },
-  {
-   "actions": "LifeInsuranceNudge",
-   "warning": "Eligibility leaves out customers with AccountsCondition7, which is about a high balance. AccountsCondition11 (an active life insurance) was probably meant: it was made on the same day and no rule uses it."
-  },
-  {
-   "actions": "BirthdayGreeting",
-   "warning": "Applicability compares the whole date of birth, with the year, with today. That is never true for a customer of 18 or older. Compare only the month and the day."
+   "actions": "HomeLoanPreQualificationOffer",
+   "warning": "Product type is not in list Home Loan is true as soon as one account is another product, so customers who already have a home loan can still see the offer. Count the home loan accounts instead, as OFWHousingLoanPreQual now does: 0 accounts where IsProductNotinHomeLoan is true."
   },
   {
    "actions": "AccountAnniversary, SMEAnniversary",
@@ -2662,12 +2654,8 @@
    "warning": "Shows to every customer with a savings goal, also when the goal is not reached yet. Nothing checks the progress."
   },
   {
-   "actions": "ProspectLeadScoringOutreach",
-   "warning": "Applicability requires a lead created more than 30 days ago. For a first contact it was probably meant as within the last 30 days."
-  },
-  {
    "actions": "RewardsPageDwellTimeNudge",
-   "warning": "Suitability requires that an application is running (ActiveApplicationStatus is not empty). It was probably meant as empty. It also uses the word Credit card, while other rules write Credit Card."
+   "warning": "Suitability requires that an application is running (ActiveApplicationStatus is not empty). It was probably meant as empty."
   },
   {
    "actions": "DropOffReasonDiagnosticAlert, ApplicationDropOffSMSNudge, CardActivationReminder",
@@ -2675,11 +2663,7 @@
   },
   {
    "actions": "SpreadTheWord",
-   "warning": "Applicability can never be met. The registration date must be after the next 1 day AND before the last 14 days. It was probably meant as registered between 1 and 14 days ago."
-  },
-  {
-   "actions": "EasyCredit",
-   "warning": "Applicability requires a last salary credit more than 5 days ago. If the offer is meant for just after payday, it should be after Last 5 days."
+   "warning": "Applicability can never be met. The registration date must be after today AND before the last 14 days. It was probably meant as registered between 1 and 14 days ago: after Last 14 days AND before Today."
   },
   {
    "actions": "LostCardReplacement",
@@ -2687,7 +2671,7 @@
   },
   {
    "actions": "MissionCompleted, MissionCompletedSpreadTheWord",
-   "warning": "They only check that the customer is registered for Scratch & Win. Nothing checks that a mission is completed, so every registered customer can get them. ActiveQuestProgressPct and ReferralsConverted are in IREA and could be used for this."
+   "warning": "Eligibility can never be met. It checks that ActiveQuestProgressPct, a number from 0 to 100, is in the list of the words ActiveQuestProgressPct and ReferralsConverted. These are field names, not values. It was probably meant as ActiveQuestProgressPct is 100, or ReferralsConverted is 1 or more."
   },
   {
    "actions": "LoanDisbursementConfirmation",
@@ -2698,64 +2682,40 @@
    "warning": "Has an SMS treatment, but the SMS channel is switched off for this action in IREA, so the message is not sent. Decide whether to switch SMS on."
   },
   {
-   "actions": "YouHaveA3CashbackVoucherOnTravelSpends",
-   "warning": "Suitability requires an OPEN fraud case (IsFraudCaseOpen is true). It was probably meant as false: no open fraud case."
-  },
-  {
-   "actions": "YouHaveA3CashbackVoucherOnTravelSpends, CardAllocationConfirmation, PrizeRevealNotification",
-   "warning": "Nothing checks that the customer has a voucher, was given a card or has a prize. They only check the registration for Scratch & Win, and PrizeRevealNotification also the app. Every registered customer who meets the other conditions can get them."
-  },
-  {
-   "actions": "TravelExpenseCategoriesThatQualifyForYourCashbackVoucher",
-   "warning": "Has no eligibility rule of its own. Nothing checks that the customer is registered for Scratch & Win or has a cashback voucher."
-  },
-  {
-   "actions": "ThisIsYourFirstScratchCard, YourSecondScratchCardKeepItUp, YourThirdScratchCardLooksLikeYoureAPro",
-   "warning": "They only count the cards already scratched. A customer without a card to scratch can get them too. To check that a card is waiting, add ScratchCardsEarned is greater than ScratchCardsScratched, as in ScratchCardReadyAlert."
+   "actions": "CardAllocationConfirmation, PrizeRevealNotification",
+   "warning": "They now check HasVoucher. Check that this field is also true for a customer who was given a card or has a prize, not only a voucher. If not, use a field of its own for each."
   },
   {
    "actions": "PointsEarned, PointsEarned2000",
-   "warning": "A customer with 2000 points or more meets both rules, so the message about 500 points can still show. If that is not wanted, add an upper limit of less than 2000 to PointsEarned."
+   "warning": "PointsEarned now asks for more than 500 and up to 2000 points. A customer with exactly 2000 points still meets both rules, and a customer with exactly 500 points meets neither. It was probably meant as 500 or more and less than 2000."
   },
   {
    "actions": "CorporateCardRewardNudge",
    "warning": "The When rule AccountsCondition14 checks that StatementCycleDate is before Next 3 days. StatementCycleDate is the start of the current statement cycle, so it is normally in the past and the check is true for every customer with that date. To limit the message to the first 3 days of a cycle, StatementCycleDate is after Last 3 days was probably meant."
   },
   {
-   "actions": "POSMerchantSetup",
-   "warning": "Applicability allows businesses up to 16 months old (BusinessVintageMonths is less than or equal to 16). The plan for this action in the sample workbook says 6 months, so 16 may be a typing error."
-  },
-  {
    "actions": "PortfolioHealthCheck",
-   "warning": "Applicability can never be met: LastPortfolioReviewDate must be empty AND after the next 180 days. It was probably meant as empty OR before the last 180 days."
+   "warning": "Applicability can never be met: LastPortfolioReviewDate must be empty AND before the last 180 days. The two conditions need OR, not AND."
   },
   {
    "actions": "SIPRegularInvestment",
-   "warning": "Applicability requires a LAST salary credit after the next 5 days, so in the future. It never applies. It was probably meant as within the last 5 days."
-  },
-  {
-   "actions": "SMEAdvisorySessionBooking",
-   "warning": "Applicability accepts an empty LastAdvisorySessionDate or a date after the next 180 days. A last session is in the past, so only customers who never had a session get the action. The second part was probably meant as before the last 180 days."
+   "warning": "Applicability requires a last salary credit more than 5 days ago. If the action is meant for just after payday, it should be after Last 5 days, as in EasyCredit."
   },
   {
    "actions": "RiskProfileReview",
-   "warning": "Applicability requires RiskProfileDate after the next 30 days. If the field holds the date of the last risk profile, this is never true, and customers without a date, whom eligibility lets in, never pass. Check what the date means. It was probably meant as empty OR older than an agreed period."
-  },
-  {
-   "actions": "SuperAppWalletLink",
-   "warning": "Eligibility requires that a wallet is ALREADY linked (HasLinkedWallet is true). For an action that asks to link a wallet, false was probably meant."
-  },
-  {
-   "actions": "TaxOptimisationReminder",
-   "warning": "Product type is not in list Investment is true as soon as one account is another product, so customers who already have an investment account can still see it. If they should be left out, use a When rule that counts investment accounts = 0."
+   "warning": "Applicability requires a RiskProfileDate more than 30 days ago. Customers without a date, whom eligibility lets in, never pass: add OR RiskProfileDate is empty. Check also that 30 days is meant, because a risk profile is usually reviewed once a year."
   },
   {
    "actions": "WealthMilestoneCelebration",
-   "warning": "Shows to every customer with an active savings, term deposit or investment account. Nothing checks that a milestone is reached."
+   "warning": "Shows to every customer with an active savings, term deposit or investment account. The word Milestone was added to the list of product types, but that is not a product and does not check that a milestone is reached."
   },
   {
    "actions": "CardActivationReminder",
    "warning": "The dispatch date is now read from two places: eligibility checks CardDispatchDate on the customer, applicability checks the new CardDispatchDate on the account. Both must be filled, or use the account field in both rules."
+  },
+  {
+   "actions": "BirthdayGreeting",
+   "warning": "The date of birth is now read from two fields: eligibility checks Date_of_Birth, the standard field, and the When rule IsBirthdayToday uses the new field DateOfBirth. If only one is filled, the greeting never shows. Fill both, or use one field in both rules."
   }
  ],
  "treatmentContent": {
@@ -3406,8 +3366,8 @@
         "applicability": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: ActiveApplicationLastActivityTime (Customer.ActiveApplicationLastActivityTime) is after Next 2 days",
-          "E2: ActiveApplicationLastActivityTime (Customer.ActiveApplicationLastActivityTime) is before Next 7 days"
+          "E1: ActiveApplicationLastActivityTime (Customer.ActiveApplicationLastActivityTime) is after Last 7 days",
+          "E2: ActiveApplicationLastActivityTime (Customer.ActiveApplicationLastActivityTime) is before Last 2 days"
          ]
         }
        }
@@ -3636,7 +3596,7 @@
         "suitability": {
          "logic": "(E1 OR E2)",
          "conditions": [
-          "E1: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is true",
+          "E1: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is false",
           "E2: KYCStatus (Customer.KYCStatus) is true"
          ]
         }
@@ -3916,7 +3876,7 @@
         "suitability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is true"
+          "E1: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is false"
          ]
         }
        }
@@ -3997,7 +3957,7 @@
         "suitability": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: ActiveApplicationProduct (Customer.ActiveApplicationProduct) is not in list \"Credit card\"",
+          "E1: ActiveApplicationProduct (Customer.ActiveApplicationProduct) is not in list \"Credit Card\"",
           "E2: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is not empty"
          ]
         }
@@ -4368,7 +4328,7 @@
          "conditions": [
           "E1: Age (Customer.Age) is greater than 21",
           "E2: Age (Customer.Age) is less than 60",
-          "E3: Accounts (Customer.Accounts) includes = 0 instance(s) where AccountsCondition7 is true (see namedConditions)",
+          "E3: Accounts (Customer.Accounts) includes = 0 instance(s) where AccountsCondition11 is true (see namedConditions)",
           "E4: Number Of Dependents (Customer.NumberOfDependents) is greater than or equal to 1",
           "E5: Product type (Customer.Accounts.ProductType) is in list \"Home Loan\",\"Personal Loan\"",
           "E6: Is account active (Customer.Accounts.IsAccountActive) is true"
@@ -4515,7 +4475,7 @@
         "applicability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: Date of birth (Customer.Date_of_Birth) is equal to Today"
+          "E1: IsBirthdayToday (IsBirthdayToday) is true"
          ]
         },
         "suitability": {
@@ -4573,7 +4533,7 @@
         "suitability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is true"
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is false"
          ]
         }
        }
@@ -4659,7 +4619,7 @@
         "applicability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: Lead Created Date (Customer.LeadCreatedDate) is before Last 30 days"
+          "E1: Lead Created Date (Customer.LeadCreatedDate) is after Last 30 days"
          ]
         },
         "suitability": {
@@ -4871,7 +4831,7 @@
         "suitability": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is true",
+          "E1: IsInResilienceJourney (Customer.IsInResilienceJourney) is false",
           "E2: LowBalanceDaysIn30Days (Customer.LowBalanceDaysIn30Days) is less than 10"
          ]
         }
@@ -4978,8 +4938,8 @@
          "conditions": [
           "E1: IsOFWBeneficiary (Customer.IsOFWBeneficiary) is true",
           "E2: RemittanceCount6M (Customer.RemittanceCount6M) is greater than or equal to 6",
-          "E3: AvgRemittanceAmount6M (Customer.AvgRemittanceAmount6M) is greater than or equal to 30",
-          "E4: Product type (Customer.Accounts.ProductType) is not in list \"Home Loan\""
+          "E3: AvgRemittanceAmount6M (Customer.AvgRemittanceAmount6M) is greater than or equal to 30000",
+          "E4: Accounts (Customer.Accounts) includes = 0 instance(s) where IsProductNotinHomeLoan is true (see namedConditions)"
          ]
         },
         "suitability": {
@@ -5195,7 +5155,7 @@
         "applicability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: LastSalaryCreditDate (Customer.LastSalaryCreditDate) is before Last 5 days"
+          "E1: LastSalaryCreditDate (Customer.LastSalaryCreditDate) is after Last 5 days"
          ]
         },
         "suitability": {
@@ -6207,7 +6167,7 @@
         "applicability": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: ScratchWinRegisteredDate (Customer.ScratchWinRegisteredDate) is after Next 1 days",
+          "E1: ScratchWinRegisteredDate (Customer.ScratchWinRegisteredDate) is after Today",
           "E2: ScratchWinRegisteredDate (Customer.ScratchWinRegisteredDate) is before Last 14 days"
          ]
         },
@@ -6421,9 +6381,10 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is in list \"ActiveQuestProgressPct\",\"ReferralsConverted\""
          ]
         }
        }
@@ -6445,9 +6406,10 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: ActiveQuestProgressPct (Customer.ActiveQuestProgressPct) is in list \"ActiveQuestProgressPct\",\"ReferralsConverted\""
          ]
         }
        }
@@ -6559,6 +6521,12 @@
           "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
           "E2: ScratchCardsScratched (Customer.ScratchCardsScratched) is equal to 0"
          ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ScratchCardsEarned (Customer.ScratchCardsEarned) is greater than Customer.ScratchCardsScratched"
+         ]
         }
        }
       },
@@ -6584,6 +6552,12 @@
           "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
           "E2: ScratchCardsScratched (Customer.ScratchCardsScratched) is equal to 1"
          ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ScratchCardsEarned (Customer.ScratchCardsEarned) is greater than Customer.ScratchCardsScratched"
+         ]
         }
        }
       },
@@ -6608,6 +6582,12 @@
          "conditions": [
           "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
           "E2: ScratchCardsScratched (Customer.ScratchCardsScratched) is equal to 2"
+         ]
+        },
+        "applicability": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: ScratchCardsEarned (Customer.ScratchCardsEarned) is greater than Customer.ScratchCardsScratched"
          ]
         }
        }
@@ -6635,10 +6615,11 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1 AND E2 AND E3)",
          "conditions": [
           "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
-          "E2: ScratchWinPoints (Customer.ScratchWinPoints) is greater than or equal to 500"
+          "E2: ScratchWinPoints (Customer.ScratchWinPoints) is greater than 500",
+          "E3: ScratchWinPoints (Customer.ScratchWinPoints) is less than or equal to 2000"
          ]
         }
        }
@@ -6686,15 +6667,16 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: HasVoucher (Customer.HasVoucher) is true"
          ]
         },
         "suitability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is true"
+          "E1: IsFraudCaseOpen (Customer.IsFraudCaseOpen) is false"
          ]
         }
        }
@@ -6724,9 +6706,10 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1)",
+         "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\""
+          "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
+          "E2: HasVoucher (Customer.HasVoucher) is true"
          ]
         }
        }
@@ -6774,10 +6757,11 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1 AND E2 AND E3)",
          "conditions": [
           "E1: ScratchWinStatus (Customer.ScratchWinStatus) is in list \"Registered\",\"Active\"",
-          "E2: AppInstalled (Customer.AppInstalled) is true"
+          "E2: AppInstalled (Customer.AppInstalled) is true",
+          "E3: HasVoucher (Customer.HasVoucher) is true"
          ]
         }
        }
@@ -6798,6 +6782,12 @@
         "Web"
        ],
        "rules": {
+        "eligibility": {
+         "logic": "(E1)",
+         "conditions": [
+          "E1: HasVoucher (Customer.HasVoucher) is true"
+         ]
+        },
         "suitability": {
          "logic": "(E1)",
          "conditions": [
@@ -7036,7 +7026,7 @@
         "applicability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: Business Vintage Months (Customer.BusinessVintageMonths) is less than or equal to 16"
+          "E1: Business Vintage Months (Customer.BusinessVintageMonths) is less than or equal to 6"
          ]
         },
         "suitability": {
@@ -7568,7 +7558,7 @@
          "logic": "(E1) OR (E2)",
          "conditions": [
           "E1: LastAdvisorySessionDate (Customer.LastAdvisorySessionDate) is empty",
-          "E2: LastAdvisorySessionDate (Customer.LastAdvisorySessionDate) is after Next 180 days"
+          "E2: LastAdvisorySessionDate (Customer.LastAdvisorySessionDate) is before Last 180 days"
          ]
         },
         "suitability": {
@@ -7817,7 +7807,7 @@
          "logic": "(E1 AND E2 AND E3)",
          "conditions": [
           "E1: AppInstalled (Customer.AppInstalled) is true",
-          "E2: HasLinkedWallet (Customer.HasLinkedWallet) is true",
+          "E2: HasLinkedWallet (Customer.HasLinkedWallet) is false",
           "E3: DigitalTransactionsPerMonth (Customer.DigitalTransactionsPerMonth) is greater than or equal to 1"
          ]
         },
@@ -8032,7 +8022,7 @@
         "applicability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: LastSalaryCreditDate (Customer.LastSalaryCreditDate) is after Next 5 days"
+          "E1: LastSalaryCreditDate (Customer.LastSalaryCreditDate) is before Last 5 days"
          ]
         },
         "suitability": {
@@ -8117,7 +8107,7 @@
          "logic": "(E1 AND E2)",
          "conditions": [
           "E1: LastPortfolioReviewDate (Customer.LastPortfolioReviewDate) is empty",
-          "E2: LastPortfolioReviewDate (Customer.LastPortfolioReviewDate) is after Next 180 days"
+          "E2: LastPortfolioReviewDate (Customer.LastPortfolioReviewDate) is before Last 180 days"
          ]
         }
        }
@@ -8202,7 +8192,7 @@
          "conditions": [
           "E1: Tax Year End (Customer.TaxYearEnd) is after Today",
           "E2: Tax Year End (Customer.TaxYearEnd) is before Next 45 days",
-          "E3: Product type (Customer.Accounts.ProductType) is not in list \"Investment\"",
+          "E3: Accounts (Customer.Accounts) includes = 0 instance(s) where IsProductTypeIsInInvestment is true (see namedConditions)",
           "E4: IsTaxAdvantaged (Customer.IsTaxAdvantaged) is false"
          ]
         },
@@ -8252,7 +8242,7 @@
         "applicability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: Risk Profile Date (Customer.RiskProfileDate) is after Next 30 days"
+          "E1: Risk Profile Date (Customer.RiskProfileDate) is before Last 30 days"
          ]
         }
        }
@@ -8284,7 +8274,7 @@
         "eligibility": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: Product type (Customer.Accounts.ProductType) is in list \"Savings\",\"Term Deposit\",\"Investment\"",
+          "E1: Product type (Customer.Accounts.ProductType) is in list \"Savings\",\"Term Deposit\",\"Investment\",\"Milestone\"",
           "E2: Is account active (Customer.Accounts.IsAccountActive) is true"
          ]
         },

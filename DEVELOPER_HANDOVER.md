@@ -3135,6 +3135,26 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Checked:** all 37 rule filters that Pega's search shows as saved on 28 Dec, and the changed When rules and fields, were read again. All rules in the catalog match them. Of the action tables, only Wealth and Investment, Wealth Adoption and Credit cards were read again: labels, benefits texts, channels and availability of the other groups are as last read before. Nothing was changed in Pega.
 
+## 186. Live IREA changes on 29 Dec 2026
+
+**Asked:** sync with live IREA once more.
+
+**Changed in IREA since section 185:** the rules of 30 actions, nearly all corrections of rules that were in `ruleWarnings`. No action got its first rules: 129 of the 132 have rules of their own. Still without: FestiveGreeting, DigitalInvoicingActivation and TradeFinanceLCNudge.
+
+**Catalog:** `ruleWarnings` 46 (was 61); 34 named conditions (new: IsBirthdayToday, IsProductTypeIsInInvestment, IsProductNotinHomeLoan); 10 custom date periods (new: Last 2 and Last 180 days; no longer used: Next 1, 2 and 180 days); fields: 116 custom customer (new: HasVoucher and DateOfBirth), 6 custom account, 20 standard customer, 13 standard account, 41 and 1 additional.
+
+**IsProductNotinHomeLoan:** the name says NOT in, but the condition is that the product IS a Home Loan. The rule of OFWHousingLoanPreQual counts 0 of these accounts, so together they are right.
+
+**Solved in IREA, taken out of `ruleWarnings` (16):** StalledStepEmailFollowUp, EKYCCompletionNudge, UnusualActivityAlert, RemittancetoSavingsGoal and LoanRepaymentMilestone (resilience journey), OFWHousingLoanPreQual (amount), LifeInsuranceNudge (AccountsCondition11), BirthdayGreeting (year), ProspectLeadScoringOutreach, EasyCredit, YouHaveA3CashbackVoucherOnTravelSpends (fraud case), TravelExpenseCategoriesThatQualifyForYourCashbackVoucher, the three scratch card messages (first, second and third), POSMerchantSetup, SMEAdvisorySessionBooking, SuperAppWalletLink and TaxOptimisationReminder.
+
+**Changed in IREA, but not right yet:** SpreadTheWord (never met), MissionCompleted and MissionCompletedSpreadTheWord (a number is compared with field names, so never met), PortfolioHealthCheck (AND must be OR), SIPRegularInvestment, RiskProfileReview, WealthMilestoneCelebration, PointsEarned (exactly 500 and exactly 2000), RewardsPageDwellTimeNudge, and CardAllocationConfirmation and PrizeRevealNotification (HasVoucher).
+
+**New in `ruleWarnings` (1):** BirthdayGreeting reads the date of birth from two fields, Date_of_Birth and DateOfBirth.
+
+**Other files:** numbers in the setup prompt, the online set-up guide and Instellars_IREA_Rule_Warnings.xlsx (renumbered; the sheet Solved since last version lists the 16 solved ones). The v6 deck, the guidance file and the sample workbook did not need a change.
+
+**Checked:** all 19 rule filters, 3 When rules and 2 fields that Pega's search shows as saved on 29 Dec were read. The filters saved on 28 Dec were all read after their last save. All rules in the catalog match live IREA. The action tables were not read again: labels, benefits texts, channels and availability are as last read before. Nothing was changed in Pega.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*
