@@ -161,7 +161,7 @@ Build the plan from the catalog, after applying `JOURNEYS` and `LEAVE_OUT`. Show
 - Names that already exist in the customer's application, with a suggested solution for each.
 - **Content file,** if there is one: per channel, how many treatments are ready, how many aren't approved, and how many have something missing or
   wrong, with a list of those rows. Show the approved texts of the pilot journey in full, and say where the others can be read. For rows
-  that aren't ready, ask once: wait for the customer, leave them out, or use drafts. Skip the questions below for texts, image addresses and
+  that aren't ready, ask once: wait for the customer, leave them out, or use drafts. Say that adding content after the build costs extra time and tokens. Skip the questions below for texts, image addresses and
   links that the file already answers.
 - Texts that are missing. The catalog holds exactly what is stored in IREA, and only 9 of the 132 actions have a real benefits
   text (`benefitsStatus` is `text`). Even those describe the action for the bank's staff, not for its customers. For `label`
@@ -318,6 +318,10 @@ Things to watch for:
   forms for the other channels. Create one, add it to its action, run the checks, show the user, and wait for their answer
   before you create more in that channel. If the form differs from the guidance file, or the treatment can't be added to its
   action, stop and ask.
+- **The first image address and link are a test too.** Instellars has never entered these with Claude: its test treatments had only a name.
+  Save one treatment with an image address and a link, read both back, and show the user before you do the rest.
+- **Enter all content in one go.** Fill in the image address, link and language while you create the treatment, not in a second round. Opening
+  every treatment again takes many extra steps.
 - **Create SMS and email treatments before you check out the action.** They are separate records with their own issue, group and
   ruleset.
 - **WhatsApp:** set **Template type** to **DB** and pick the template in `WHATSAPP_TEMPLATE`. If the plan includes creating that
