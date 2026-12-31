@@ -3197,6 +3197,62 @@ Not checked: `WebTreatments` and `OfferTreatmentsJoin` were not read again after
 
 **Checked:** Pega's search shows one rule filter saved after the last sync, and it was read. All rules in the catalog match live IREA. The action tables were not read again: labels, benefits texts, channels and availability are as last read before. Nothing was changed in Pega.
 
+## 190. Fifth IREA sync on 29 Dec 2026
+
+**Asked:** sync with live IREA once more.
+
+**Changed in IREA since section 189:** the rules of 7 actions.
+
+Solved, taken out of `ruleWarnings`:
+
+- **WelcomeAppDownload:** the suitability check on onboarding through the app is gone. The action has eligibility only now.
+- **QRSpendChallenge:** exactly 2 QR payments in 30 days, written as one condition.
+- **ScamAwarenessEducation:** age 60 or more (was 60 or less).
+- **RewardsPageDwellTimeNudge:** ActiveApplicationStatus is empty (was not empty).
+
+Changed, still in `ruleWarnings` with a new text:
+
+- **WinBackAfterInactivity:** more than 61 days (was more than 60). DormancyPreventionAlert still has no end, so both can apply from 62 to 180 days. Give DormancyPreventionAlert an upper limit of 61 days.
+- **ServiceRecoveryOffer:** suitability is RecoveryCap 400 or less (was GestureValue 400 or less). Nothing compares the gesture with the cap. Probably meant: GestureValue is less than or equal to RecoveryCap.
+- **RiskProfileReview:** eligibility no longer lets in customers without a RiskProfileDate. Applicability still needs a date more than 30 days ago, so customers who never completed a risk profile never get the action. Confirm.
+
+**Catalog:** `ruleWarnings` 39 (was 43). RecoveryCap moved to `customFields`; GestureValue and OnboardingChannel moved to `additionalCustomerFields`, because no rule uses them any more. That makes 115 custom and 42 additional customer fields. The number of actions with rules (129 of 132), named conditions and date periods did not change.
+
+**Other files:** the numbers in the setup prompt (39 warnings, up to 121 fields for the rules, 42 additional) and the number of warnings in the online set-up guide; the demo prompt no longer checks for OnboardingChannel; Instellars_IREA_Rule_Warnings.xlsx. The deck, guidance file and sample workbook did not need a change.
+
+**Checked:** Pega's search shows seven rule filters saved after the last sync, and all were read. All rules in the catalog match live IREA. The action tables were not read again: labels, benefits texts, channels and availability are as last read before. Nothing was changed in Pega.
+
+## 191. Sixth IREA sync on 29 Dec 2026
+
+**Asked:** sync with live IREA once more.
+
+**Changed in IREA since section 190:** the rules of 3 actions.
+
+- **ServiceRecoveryOffer (solved, taken out of `ruleWarnings`):** suitability is GestureValue less than or equal to RecoveryCap.
+- **WinBackAfterInactivity (changed, warning stays):** 60 to 180 days without a transaction (was more than 61). DormancyPreventionAlert still has no end, so both can apply from 60 to 180 days. Give DormancyPreventionAlert an upper limit of 59 days.
+- **RiskProfileReview (changed, warning now more serious):** eligibility requires that RiskProfileDate is empty, but applicability requires a date more than 30 days ago. Both can't be true, so the action never shows. Better: take the date out of eligibility, and in applicability use a date before the last 30 days OR an empty date.
+
+**Catalog:** `ruleWarnings` 38 (was 39). GestureValue moved back to `customFields`: 116 custom and 41 additional customer fields. The number of actions with rules (129 of 132), named conditions and date periods did not change.
+
+**Other files:** the numbers in the setup prompt (38 warnings, up to 122 fields for the rules, 41 additional), the number of warnings in the online set-up guide, and Instellars_IREA_Rule_Warnings.xlsx. The deck, guidance file, demo prompts and sample workbook did not need a change.
+
+**Checked:** Pega's search shows three rule filters saved after the last sync, and all were read. All rules in the catalog match live IREA. The action tables were not read again: labels, benefits texts, channels and availability are as last read before. Nothing was changed in Pega.
+
+## 192. IREA sync on 31 Dec 2026
+
+**Asked:** sync with live IREA once more.
+
+**Changed in IREA since section 191:** the eligibility of 2 actions, both saved on 29 December.
+
+- **RiskProfileReview (half solved, warning now milder):** the check on an empty RiskProfileDate is gone from eligibility, so the action can show again. Applicability still requires a date more than 30 days ago. Customers who never completed a risk profile never get the action, unless applicability also accepts an empty date.
+- **DormancyPreventionAlert (changed, warning stays):** DaysSinceLastTransaction is 59 or more (was 45 or more). It now starts one day before WinBackAfterInactivity (60 to 180 days) and still has no end. The 59 was probably meant as the upper limit: 45 or more AND 59 or less.
+
+**Catalog:** both rules, the texts of warnings 4 and 36, and the read date in `about`. `ruleWarnings` stays at 38. Fields, named conditions, date periods and the number of actions with rules (129 of 132) did not change.
+
+**Other files:** Instellars_IREA_Rule_Warnings.xlsx and the read date in the online set-up guide. The setup prompt did not need a change, because the numbers are the same.
+
+**Checked:** Pega's search shows two rule filters saved after the last sync, and both were read. None were saved on 30 or 31 December. All rules in the catalog match live IREA. The action tables were not read again: labels, benefits texts, channels and availability are as last read before. Nothing was changed in Pega.
+
 ---
 
 *This document reflects the state of the project as of the end of this session. Verify current file contents directly before making further changes — several fixes in this session were themselves responses to earlier assumptions (§3.4's CORS note, §1's byte-identical convention) turning out to be stale or environment-specific, not permanent facts about this app.*

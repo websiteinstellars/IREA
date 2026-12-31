@@ -1,7 +1,7 @@
 {
  "about": {
   "what": "All customer journeys of the Instellars IREA banking app, for recreating them in a customer CDH application. Used by Instellars_CDH_New_Customer_Setup_PROMPT.md.",
-  "source": "Read from live Pega, IREA 01.01.01 on instellars02, on 2026-12-16 and checked again on 2026-12-17, 2026-12-23, 2026-12-24, 2026-12-28 and 2026-12-29. No export files or website texts were used.",
+  "source": "Read from live Pega, IREA 01.01.01 on instellars02, on 2026-12-16 and checked again on 2026-12-17, 2026-12-23, 2026-12-24, 2026-12-28, 2026-12-29 and 2026-12-31. No export files or website texts were used.",
   "journeys": 21,
   "stages": 73,
   "actions": 132,
@@ -600,14 +600,6 @@
      ]
     },
     {
-     "name": "GestureValue",
-     "label": "Gesture Value",
-     "type": "Integer",
-     "usedBy": [
-      "ServiceRecoveryOffer"
-     ]
-    },
-    {
      "name": "GSTFilingComplete",
      "label": "GST Filing Complete",
      "type": "TrueFalse",
@@ -951,15 +943,6 @@
       "PayrollAccountSetup",
       "MultiUserCardControls",
       "BulkSalaryDisbursementSetup"
-     ]
-    },
-    {
-     "name": "OnboardingChannel",
-     "label": "OnboardingChannel",
-     "type": "Text",
-     "maxLength": 256,
-     "usedBy": [
-      "WelcomeAppDownload"
      ]
     },
     {
@@ -1615,6 +1598,24 @@
      "usedBy": [
       "BirthdayGreeting"
      ]
+    },
+    {
+     "name": "RecoveryCap",
+     "label": "Recovery Cap",
+     "type": "Integer",
+     "description": "Highest value of a service recovery gesture. ServiceRecoveryOffer compares GestureValue with it",
+     "note": "Added in IREA on 2026-12-17. Not from the New Fields sheet. ServiceRecoveryOffer uses it since 2026-12-29.",
+     "usedBy": [
+      "ServiceRecoveryOffer"
+     ]
+    },
+    {
+     "name": "GestureValue",
+     "label": "Gesture Value",
+     "type": "Integer",
+     "usedBy": [
+      "ServiceRecoveryOffer"
+     ]
     }
    ]
   },
@@ -2260,14 +2261,6 @@
      "filledBy": "Set by Pega from application events"
     },
     {
-     "name": "RecoveryCap",
-     "label": "Recovery Cap",
-     "type": "Integer",
-     "description": "Probably the highest value of a service recovery gesture",
-     "intendedFor": "Service Recovery Offer",
-     "note": "Added in IREA on 2026-12-17. Not from the New Fields sheet."
-    },
-    {
      "name": "Journey",
      "label": "Journey",
      "type": "Text",
@@ -2456,6 +2449,13 @@
      "label": "SalaryCreditorFlag",
      "type": "TrueFalse",
      "intendedFor": "Was used by SalaryCreditSetup until 2026-12-28. No journey action uses it now."
+    },
+    {
+     "name": "OnboardingChannel",
+     "label": "OnboardingChannel",
+     "type": "Text",
+     "maxLength": 256,
+     "note": "No rule uses it since 2026-12-29: WelcomeAppDownload no longer checks it."
     }
    ]
   },
@@ -2538,10 +2538,6 @@
    "warning": "The group rule requires a prospect, but CardActivationReminder needs a customer who already has a card, and LoanDisbursementConfirmation a customer with an active loan."
   },
   {
-   "actions": "WelcomeAppDownload",
-   "warning": "Targets customers without the app, but suitability requires onboarding through the app."
-  },
-  {
    "actions": "SalaryCreditSetup",
    "warning": "Eligibility leaves out the segments Pensioner and Student, but the IREA customer data holds only Affluent, Mass, Senior and Young Professional (seen on 2026-12-17). As it is, the condition leaves nobody out. Use the segment values of the customer's own data."
   },
@@ -2551,7 +2547,7 @@
   },
   {
    "actions": "DormancyPreventionAlert, WinBackAfterInactivity",
-   "warning": "Both can apply from 61 to 180 days without a transaction: the first starts at 45 days and has no end, the second covers 61 to 180 days. Give the first an upper limit, such as 60 days."
+   "warning": "Both start at about the same day and can apply up to 180 days without a transaction: DormancyPreventionAlert from 59 days with no end, WinBackAfterInactivity from 60 to 180 days. The 59 was probably meant as the upper limit. Use two conditions in DormancyPreventionAlert: DaysSinceLastTransaction is greater than or equal to 45 AND less than or equal to 59."
   },
   {
    "actions": "MarketOpportunityAlert, TaxOptimisationReminder",
@@ -2572,10 +2568,6 @@
   {
    "actions": "ApplicationDropOffSMSNudge, DigitalApplicationNudge, AbandonedApplicationRetarget",
    "warning": "Suitability compares NoRecentDecline with the word ActiveApplicationProduct. The field ActiveApplicationProduct was probably meant, not the word, so this never matches."
-  },
-  {
-   "actions": "ServiceRecoveryOffer",
-   "warning": "Suitability compares GestureValue with a fixed 400. The new field RecoveryCap is not used by any rule. Check whether it should replace the 400."
   },
   {
    "actions": "Actions that use ComplianceHoldFlag, ConsentToEmail or ConsentToSMS",
@@ -2600,14 +2592,6 @@
   {
    "actions": "SavingsGoalSetup",
    "warning": "Applicability requires that no salary was ever credited. Check that this is meant, because a savings goal usually suits customers with a salary."
-  },
-  {
-   "actions": "QRSpendChallenge",
-   "warning": "More than 1 and less than 3 QR payments means exactly 2."
-  },
-  {
-   "actions": "ScamAwarenessEducation",
-   "warning": "Suitability leaves out customers older than 60. If the action is meant for older customers, it should be 60 or more."
   },
   {
    "actions": "TransactionPauseExplainer",
@@ -2654,10 +2638,6 @@
    "warning": "Shows to every customer with a savings goal, also when the goal is not reached yet. Nothing checks the progress."
   },
   {
-   "actions": "RewardsPageDwellTimeNudge",
-   "warning": "Suitability requires that an application is running (ActiveApplicationStatus is not empty). It was probably meant as empty."
-  },
-  {
    "actions": "DropOffReasonDiagnosticAlert, ApplicationDropOffSMSNudge, CardActivationReminder",
    "warning": "Applicability uses DateTimeDifference with the current time first. Test that a time in the past (left more than 30 minutes ago, inactive for more than 2 hours, card sent 3, 10 or 21 days ago) gives true, and not a negative number."
   },
@@ -2695,7 +2675,7 @@
   },
   {
    "actions": "RiskProfileReview",
-   "warning": "Applicability requires a RiskProfileDate more than 30 days ago. Customers without a date, whom eligibility lets in, never pass: add OR RiskProfileDate is empty. Check also that 30 days is meant, because a risk profile is usually reviewed once a year."
+   "warning": "Applicability requires a RiskProfileDate more than 30 days ago. So a customer with an investment account who never completed a risk profile has no date and never gets the action. Check that this is meant. If not, add OR RiskProfileDate is empty to applicability, not to eligibility. Check also that 30 days is meant, because a risk profile is usually reviewed once a year."
   },
   {
    "actions": "WealthMilestoneCelebration",
@@ -3531,12 +3511,6 @@
           "E1: AppInstalled (Customer.AppInstalled) is false",
           "E2: Relationship length in days (Customer.RelationshipLengthDays) is less than or equal to 7"
          ]
-        },
-        "suitability": {
-         "logic": "(E1)",
-         "conditions": [
-          "E1: OnboardingChannel (Customer.OnboardingChannel) is in list \"App\""
-         ]
         }
        }
       }
@@ -3831,7 +3805,7 @@
         "suitability": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: Age (Customer.Age) is less than or equal to 60",
+          "E1: Age (Customer.Age) is greater than or equal to 60",
           "E2: FirstAppLoginDate (Customer.FirstAppLoginDate) is after Last 90 days"
          ]
         }
@@ -3946,7 +3920,7 @@
          "logic": "(E1 AND E2)",
          "conditions": [
           "E1: ActiveApplicationProduct (Customer.ActiveApplicationProduct) is not in list \"Credit Card\"",
-          "E2: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is not empty"
+          "E2: ActiveApplicationStatus (Customer.ActiveApplicationStatus) is empty"
          ]
         }
        }
@@ -5692,7 +5666,7 @@
         "eligibility": {
          "logic": "(E1 AND E2 AND E3)",
          "conditions": [
-          "E1: DaysSinceLastTransaction (Customer.DaysSinceLastTransaction) is greater than 60",
+          "E1: DaysSinceLastTransaction (Customer.DaysSinceLastTransaction) is greater than or equal to 60",
           "E2: DaysSinceLastTransaction (Customer.DaysSinceLastTransaction) is less than or equal to 180",
           "E3: Is customer active (Customer.IsCustomerActive) is true"
          ]
@@ -5741,7 +5715,7 @@
         "suitability": {
          "logic": "(E1)",
          "conditions": [
-          "E1: Gesture Value (Customer.GestureValue) is less than or equal to 400"
+          "E1: Gesture Value (Customer.GestureValue) is less than or equal to Customer.RecoveryCap"
          ]
         }
        }
@@ -5982,7 +5956,7 @@
         "eligibility": {
          "logic": "(E1 AND E2)",
          "conditions": [
-          "E1: DaysSinceLastTransaction (Customer.DaysSinceLastTransaction) is greater than or equal to 45",
+          "E1: DaysSinceLastTransaction (Customer.DaysSinceLastTransaction) is greater than or equal to 59",
           "E2: Accounts (Customer.Accounts) includes >= 1 instance(s) where IsDormancyDateAfterToday is true (see namedConditions)"
          ]
         },
@@ -7829,10 +7803,9 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2)",
+         "logic": "(E1)",
          "conditions": [
-          "E1: QRPaymentsIn30Days (Customer.QRPaymentsIn30Days) is greater than 1",
-          "E2: QRPaymentsIn30Days (Customer.QRPaymentsIn30Days) is less than 3"
+          "E1: QRPaymentsIn30Days (Customer.QRPaymentsIn30Days) is equal to 2"
          ]
         },
         "suitability": {
@@ -8220,11 +8193,10 @@
        ],
        "rules": {
         "eligibility": {
-         "logic": "(E1 AND E2) OR (E3)",
+         "logic": "(E1 AND E2)",
          "conditions": [
           "E1: Product type (Customer.Accounts.ProductType) is in list \"Investment\"",
-          "E2: Is account active (Customer.Accounts.IsAccountActive) is true",
-          "E3: Risk Profile Date (Customer.RiskProfileDate) is empty"
+          "E2: Is account active (Customer.Accounts.IsAccountActive) is true"
          ]
         },
         "applicability": {

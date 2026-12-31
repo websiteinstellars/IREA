@@ -128,7 +128,7 @@ The catalog lists `ruleWarnings` for some of these actions. Build the rules as t
    Celebrate and Nurture. List what is missing in the plan. Create a missing group only if the user approves the plan.
 6. Check that the customer fields of the rules exist, and their types (listed in `ruleFields`): `AppInstalled`, `AutoDebitCount`, `BillerCount`,
    `DigitalTransactionsPerMonth`, `IsFinanciallyVulnerable`, `IsFraudCaseOpen`, `IsInActiveComplaint`, `IsInResilienceJourney`, `KYCStatus`,
-   `LastAppLoginDate`, `LastSalaryCreditDate`, `OnboardingChannel`, `QRPaymentsIn30Days`, `RelationshipLengthDays`, `SalaryCreditCount6M`,
+   `LastAppLoginDate`, `LastSalaryCreditDate`, `QRPaymentsIn30Days`, `RelationshipLengthDays`, `SalaryCreditCount6M`,
    `SalaryCreditorFlag` and `Segment`. Also check the three When rules in the account class: `AccountsCondition_2`, `AccountsCondition_3` and
    `IsAccountActive`. Compare them with `namedConditions`.
    If one is missing, don't create it in the demo. Ask whether to leave out the rules of the actions that use it.
